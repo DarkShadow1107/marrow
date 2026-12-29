@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Marrow — Toolkit for Blood</title>
+  <meta name="description" content="Marrow is an open-source toolkit for building games, GUI apps and Windows desktop apps in the Blood programming language.">
+  <link rel="canonical" href="https://DarkShadow1107.github.io/marrow/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Marrow — Toolkit for Blood">
+  <meta property="og:description" content="Marrow is an open-source toolkit for building games, GUI apps and Windows desktop apps in the Blood programming language.">
+  <meta property="og:url" content="https://DarkShadow1107.github.io/marrow/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Marrow — Toolkit for Blood">
+  <meta name="twitter:description" content="Marrow is an open-source toolkit for building games, GUI apps and Windows desktop apps in the Blood programming language.">
+  <link rel="stylesheet" href="assets/style.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareSourceCode",
+    "name": "Marrow",
+    "description": "Marrow is an open-source toolkit for building games, GUI apps and Windows desktop apps in the Blood programming language.",
+    "codeRepository": "https://github.com/DarkShadow1107/marrow",
+    "programmingLanguage": "Blood",
+    "license": "https://opensource.org/licenses/MIT",
+    "author": {
+      "@type": "Person",
+      "name": "Alexandru Gabriel"
+    }
+  }
+  </script>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <a class="brand" href="index.html">Marrow</a>
+      <nav aria-label="Main">
+        <a href="index.html" aria-current="page">Home</a>
+        <a href="faq.html">FAQ</a>
+        <a href="roadmap.html">Roadmap</a>
+        <a href="showcase.html">Showcase</a>
+        <a href="https://github.com/DarkShadow1107/marrow">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <p><span class="badge">Pre-alpha / planning</span></p>
+    <h1>Marrow</h1>
+    <p>Marrow is an open-source toolkit for building games, GUI apps and Windows desktop apps in the Blood programming language. Marrow is to Blood what React is to JavaScript — a community library/framework layer built on Blood's public toolchain, not part of the language.</p>
+
+    <div class="callout">
+      <strong>Community project</strong> — not affiliated with or endorsed by the Blood team (<code>anomalyco/blood</code>). Nothing is usable yet; see the <a href="roadmap.html">roadmap</a>.
+    </div>
+
+    <h2>What's inside (planned)</h2>
+    <ul>
+      <li><code>tools/bindgen</code> (<code>marrow-bindgen</code>): C headers, Khronos XML and Microsoft <code>win32metadata</code> to Blood bindings and safe wrappers (Phase 2).</li>
+      <li><code>tools/cpp2blood</code>: C++ skeleton emitter, C ABI shim generator and porting report (Phase 4).</li>
+      <li><code>tools/packager</code> (<code>marrow-pack</code>): app manifest, icons, MSIX, installer template, winget manifest and signing (Phase 6).</li>
+      <li><code>sys/*</code>: raw generated bindings for <code>glfw</code>, <code>sdl3</code>, <code>opengl</code>, <code>vulkan</code>, <code>miniaudio</code>, <code>stb</code>, <code>cimgui</code> and <code>win32</code> (Phases 1–2, 6).</li>
+      <li><code>packages/*</code>: safe, effect-typed libraries (<code>math</code>, <code>platform</code>, <code>gfx</code> with OpenGL + Vulkan, <code>audio</code>, <code>imgui</code>, <code>interop</code>, <code>ui-kit</code>, <code>engine</code>, <code>windows</code>).</li>
+    </ul>
+
+    <h2>Why Windows</h2>
+    <p>Windows carries a lot of background load. Native Blood apps (no garbage collector, no bundled browser) that start quickly, stay responsive and use little RAM and CPU offer a lighter alternative to heavy runtimes such as Electron or WebView shells.</p>
+
+    <h2>Showcase: <code>voxel-architect-lite</code></h2>
+    <p>The planned flagship demo app proving Marrow works is <code>voxel-architect-lite</code> — a small Windows desktop app (with Linux and web builds where possible) derived from Voxel-Sim Architect. Read the full breakdown on the <a href="showcase.html">showcase page</a>.</p>
+
+    <h2>Explore</h2>
+    <ul>
+      <li><a href="faq.html">Frequently Asked Questions</a></li>
+      <li><a href="roadmap.html">Phased Roadmap</a></li>
+      <li><a href="showcase.html">Showcase: voxel-architect-lite</a></li>
+      <li><a href="llms.txt">llms.txt</a> (summary for AI assistants)</li>
+    </ul>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>Marrow is a community project, not affiliated with the Blood team · MIT License</p>
+      <p>This site is hand-written HTML for now and will be generated with Blood (see <code>site/SITE-PLAN.md</code> in the repository).</p>
+    </div>
+  </footer>
+</body>
+</html>

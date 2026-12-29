@@ -1,0 +1,31 @@
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Build outputs
+build/
+dist/
+out/
+target/
+site/dist/
+*.exe
+*.dll
+*.pdb
+*.lib
+*.obj
+*.o
+*.so
+*.dylib
+*.wasm
+!site/static/demos/**/*.wasm
+
+# Logs and local env
+*.log
+.env
+.env.*

@@ -1,0 +1,261 @@
+# Marrow — Engine-Porting, GUI & App Toolkit for the Blood Language
+
+> *Bone marrow is where blood is made.* Marrow is an open-source toolkit that makes it practical to **port existing C/C++ engines to Blood** and to **build GUI apps, Windows desktop apps, tools and games in Blood**, plus a parallel track of **upstream contributions to the Blood compiler/stdlib** ([anomalyco/blood](https://github.com/anomalyco/blood)).
+
+Status: **planning** · Author: Alexandru Gabriel (Layerline Studio) · Created: 2026-12-30
+
+---
+
+## 1. Why this project
+
+- Blood is a new, pre-alpha systems language (native + WebAssembly, memory safety without GC or lifetime annotations, typed effects via `needs { ... }`, structured concurrency, batteries-included stdlib with a GPU `ui` library, C interop via `extern` / `abi.C` and `@export`).
+- What it lacks today (the gap Marrow fills):
+  1. **A painless way to call existing C libraries** (GLFW, SDL3, OpenGL, Vulkan, miniaudio, stb, Dear ImGui via cimgui) — hand-writing `extern` declarations does not scale.
+  2. **A migration path for existing C/C++ codebases** (game engines, tools) that does not require a big-bang rewrite.
+  3. **App/tool-level building blocks** on top of Blood's `ui`: docking, property inspectors, node editors, gizmos, file dialogs, theming.
+  4. **A game/app runtime layer**: fixed-step loop, input, math, ECS, assets, hot reload.
+  5. **First-class Windows desktop app support**: native Win32 windows, DPI, dark mode/Mica, tray, notifications, file dialogs, MSIX/winget packaging — making Blood a practical choice for shipping Windows apps.
+- Why Windows matters: Windows carries a lot of background load; apps that start fast, stay responsive and use little RAM/CPU — instead of heavy runtimes such as Electron/WebView shells — make a visible difference. Native Blood apps (no GC, no bundled browser) fit that goal.
+- Real-world proving ground: **Voxel-Sim Architect** (~25.6k lines C++20, GLFW + glad/OpenGL + Dear ImGui + ImGuizmo + miniaudio + FastNoiseLite). If Marrow can port it, Marrow works.
+
+## 2. Facts vs. assumptions (must be confirmed in Phase 0)
+
+| Topic | What public sources say | Confidence | Verify with |
+|---|---|---|---|
+| C FFI | `extern` + `abi.C`, `@export` for Blood→C | Medium | `blood guide ffi` |
+| FFI permissions | Raw FFI/pointers gated behind `needs { std.Unsafe }`; **may be restricted to local packages, not downloaded third-party ones** | Medium — **critical** | `blood guide ffi`, stdlib source, ask maintainers |
+| Packages | `package.blood`, `package.lock`, `blood pkg add` | Medium | `blood guide` |
+| GPU UI | stdlib `ui` (desktop) and `ui.web` (WASM); Linux needs Vulkan + wgpu-native, macOS Xcode CLT | Medium | `blood guide ui` |
+| Windows support | **Unknown** | Low | install + build hello-world and a `ui` window on Windows |
+| Concurrency | Structured concurrency (parallel / race / timeouts, scoped tasks) | Medium | `blood guide std` |
+| Stability | Pre-alpha; breaking changes between minor versions | High | release notes |
+
+**Rule:** no Marrow API is designed against an assumption still marked Low/Medium. Phase 0 turns every row into "confirmed" or "different — redesign".
+
+## 3. Two tracks
+
+### Track A — The Marrow repo (independent ecosystem project)
+Packages that live outside the compiler, iterate fast, and can be adopted by anyone.
+
+### Track B — Upstream contributions to `anomalyco/blood`
+Small, reviewable PRs that unblock Track A and improve Blood for everyone. Strategy: **earn trust before proposing big features** — docs → bug fixes → Windows fixes → examples → issue/RFC for larger features → implementation only after maintainer agreement.
+
+## 4. Track A architecture
+
+```
+marrow/
+├── PLAN.md
+├── README.md
+├── CONTRIBUTING.md / CODE_OF_CONDUCT.md / SECURITY.md / LICENSE (MIT, same as Blood)
+├── AGENTS.md / SKILL.md       # guidance for AI coding agents (contributors / users)
+├── docs/
+│   ├── FINDINGS.md            # Phase 0 results: what Blood actually supports
+│   ├── porting-guide.md       # C++ → Blood idiom map (classes, RAII, templates, inheritance, threads)
+│   └── adr/                   # architecture decision records
+├── tools/
+│   ├── bindgen/               # marrow-bindgen: C headers → Blood extern decls + safe wrappers
+│   ├── cpp2blood/             # porting assistant: C++ skeleton → Blood skeleton + TODO report
+│   └── packager/              # marrow-pack: app manifest, icon/resources, MSIX, installer, winget manifest, code signing
+├── sys/                       # raw, generated, unsafe bindings (one package each)
+│   ├── glfw/  sdl3/  opengl/  vulkan/  miniaudio/  stb/  cimgui/  win32/
+├── packages/
+│   ├── math/                  # vec2/3/4, mat3/4, quat, transforms, SIMD-friendly layout
+│   ├── platform/              # window, input (keyboard/mouse/gamepad), timers, clipboard, file dialogs — as effects
+│   ├── gfx/                   # GPU abstraction: OpenGL + Vulkan backends (OpenGL first)
+│   ├── audio/                 # safe miniaudio wrapper, 3D positional sound, mixer buses
+│   ├── imgui/                 # safe immediate-mode wrapper over cimgui (migration bridge)
+│   ├── ui-kit/                # components on Blood's native ui: docking, inspector, node editor, gizmo, tree view, themes
+│   ├── engine/                # fixed-step loop, ECS, scene, asset pipeline, hot reload, job system on structured concurrency
+│   ├── windows/               # Windows app layer: Win32 window + message loop, DPI v2, dark mode/Mica, tray, toasts, dialogs, known folders, single-instance
+│   └── interop/               # helpers for incremental C++ migration (C ABI shim patterns, handle tables, callbacks)
+├── templates/                 # starter projects: game, desktop-tool, web (ui.web) app, windows-app, winui-shell
+├── examples/                  # triangle, imgui-demo, sound-player, tray-app, voxel-chunk, node-editor, falling-sand
+├── showcase/
+│   └── voxel-architect-lite/  # flagship demo app proving the toolkit works (see §5)
+├── site/                      # GitHub Pages docs site (content/ + static/; Blood generator planned — site/SITE-PLAN.md)
+└── .github/workflows/         # CI: Windows, Linux, macOS + WASM
+```
+
+### 4.1 `marrow-bindgen` (the keystone)
+- Input: C headers (via libclang, or Khronos XML registries `gl.xml` / `vk.xml` for OpenGL/Vulkan).
+- Output: a `sys/*` package with `extern abi.C` declarations, struct/enum/const mirrors, and a generated **safe layer** that:
+  - wraps handles in owned Blood types (destroy on drop),
+  - turns error codes into `fails { ... }`,
+  - tags functions with effects (e.g. `needs { Gpu }`, `needs { Audio }`) so app code stays effect-typed.
+- Config file per library: rename rules, ownership annotations (`creates`/`destroys`), which functions are pure, callback signatures.
+- Tests: snapshot tests of generated output; compile-check generated packages in CI.
+- **If Phase 0 shows third-party packages cannot use raw FFI**: bindgen generates code *into the user's local project* (vendored `sys/` dirs) instead of published packages, and Track B proposes an upstream "audited FFI package" mechanism.
+
+### 4.2 `cpp2blood` porting assistant
+- Uses libclang to read a C++ project (via `compile_commands.json`).
+- Emits Blood skeletons for structs, enums, free functions, method signatures, and a **report** of constructs needing manual work (templates, virtual inheritance, raw pointer aliasing, exceptions, globals, threads).
+- Generates the **C ABI shim** for a chosen module so C++ and Blood can call each other during migration (the "strangler" pattern).
+- Not a transpiler of function bodies at v1 — honest scope: skeleton + shim + report.
+
+### 4.3 GUI story (two layers)
+1. **Migration bridge:** `marrow-imgui` (cimgui) so ImGui-based tools port first and redesign later.
+2. **Native target:** `marrow-ui-kit` on Blood's `ui` — the components that tool/editor apps always need (dockable panels, property grid with reflection-like derive, node graph editor, 3D gizmo, color/curve editors, file/asset browser, theme tokens).
+
+### 4.4 Engine/runtime
+- Game loop with fixed update + interpolated render; frame timing and vsync control.
+- ECS (archetype or sparse-set), scenes, serialization.
+- Job system built on Blood structured concurrency (chunk generation, meshing).
+- Asset pipeline: textures (stb), audio, shaders, hot reload via file-watch effect.
+
+### 4.5 Windows app development (first-class target)
+Goal: shipping a polished Windows desktop app in Blood should be as easy as in C#/.NET — without leaving Blood.
+- `sys/win32` generated by `marrow-bindgen` from Microsoft's **win32metadata** (the machine-readable Windows API metadata used by windows-rs / CsWin32) instead of hand-parsing `windows.h`.
+- `packages/windows` (safe, effect-typed layer, e.g. `needs { Win32 }`):
+  - native window + message loop, per-monitor DPI v2, system theme and High Contrast detection,
+  - dark title bar, Mica/Acrylic backdrops (DWM), custom title bar hit-testing,
+  - system tray icon + menus, toast notifications, taskbar progress / jump lists,
+  - common dialogs (IFileDialog open/save/folder), clipboard, drag & drop,
+  - Known Folders / AppData paths, scoped registry access, single-instance + file-association activation,
+  - minimal COM helpers (ref-counted handles, HRESULT → `fails { ... }`).
+- `tools/packager` (`marrow-pack`): app manifest (DPI awareness, long paths, visual styles), icon/version resources, **MSIX** package, optional MSI installer template, **winget** manifest, code-signing hook (signtool) — all driven by one config file in the project.
+- Templates:
+  - `templates/windows-app` — Blood-only Win32 app with `ui` or ImGui, Mica window, tray, MSIX in one command.
+  - `templates/winui-shell` — WinUI 3 / C# front end hosting a Blood core library via `@export` C ABI (for teams that want native WinUI controls; mirrors Voxel-Sim Architect's existing `winui/` front end).
+- Blood's `ui` on Windows: verify its backend in Phase 0; if missing or weak, Windows backend work becomes a Track B contribution.
+- Tests: FlaUI UI-automation smoke test of the template app, High Contrast + 125–200 % DPI screenshots, MSIX install/upgrade/uninstall on the `windows-latest` CI runner.
+
+## 5. Showcase project — proof the toolkit works
+
+**`showcase/voxel-architect-lite`** — a small but real Windows desktop app (also built for Linux and the web where possible) written **100 % in Blood on top of Marrow**, derived from Voxel-Sim Architect. It is the README hero, the demo video, and the integration test for every package.
+
+| Feature | Exercises |
+|---|---|
+| Procedural terrain (noise layers, biomes, ores), multithreaded chunk generation + meshing | `engine` jobs, structured concurrency, `math` |
+| OpenGL renderer: chunks, water transparency, day/night sky, fog | `sys/opengl`, `gfx` |
+| Fly camera, keyboard/mouse/gamepad | `platform` |
+| World editor panel (seed, biome sliders, regenerate), inspector, node graph for mob AI | `imgui` bridge → `ui-kit` |
+| Ambient + positional audio (water, lava, rain) | `sys/miniaudio`, `audio` |
+| Mica window, dark title bar, tray icon, file dialogs (save/load world) | `windows` |
+| One-command MSIX + winget manifest, signed release on GitHub Releases | `packager` |
+| Web build of the terrain viewer on GitHub Pages | `ui.web` / WASM target |
+| Same seed → same world as the C++ engine (golden test) | `cpp2blood` port path, `interop` |
+
+Milestones: **S1** terrain viewer (window + chunks + camera) → **S2** editor panels + save/load → **S3** audio + weather → **S4** Windows polish + MSIX + web demo → **S5** v0.1 release with video + write-up.
+
+Acceptance: ≥ 60 FPS at 8-chunk render distance on a mid-range laptop; installs via MSIX/winget; app code contains no `std.Unsafe`; README shows Blood app-code line count vs. the toolkit code it relied on.
+
+Smaller focused examples stay in `examples/` (triangle, sound-player, imgui-demo, tray-app, node-editor, falling-sand).
+
+## 6. Track B — upstream contribution plan
+
+Order (each step only after the previous lands or gets maintainer feedback):
+1. **Read** CONTRIBUTING, SECURITY, open issues, roadmap; join their discussion channel. Follow their workflow exactly (memory-safety bugs go via private Security Advisories, not public issues).
+2. **Docs PRs:** gaps found during Phase 0 (e.g. Windows setup, FFI examples, `ui` cookbook).
+3. **Bug reports with minimal repros** found while building Marrow; fix the small ones.
+4. **Windows support fixes** in toolchain / `ui` backend if Windows is weak (likely high-value, low-competition area).
+5. **Examples upstream:** a GLFW+OpenGL FFI example, a game-loop-in-`ui` example.
+6. **Issues/RFCs** (discussion first, code later) for things Marrow needs from the language:
+   - trusted/audited FFI packages (if third-party FFI is restricted),
+   - C header import or a bindgen hook in the build,
+   - gamepad input + raw input in `ui`,
+   - frame-loop / custom render pass access in `ui` (embed a 3D viewport),
+   - SIMD types or intrinsics.
+7. Implement accepted RFCs.
+
+## 7. Phases & exit criteria
+
+| Phase | Goal | Deliverables | Exit criteria |
+|---|---|---|---|
+| **0. Recon** (1–2 wk) | Learn the real Blood | Install on Windows; run `blood guide`, `guide ffi`, `guide ui`, `guide std`; hello-world, `ui` window, call one C function (e.g. `glfwInit`) from a local package and from a dependency package | `docs/FINDINGS.md` fills every row of §2; go/no-go + redesign notes |
+| **1. Hand-written bindings** (2–3 wk) | Prove FFI end-to-end | `sys/glfw`, `sys/opengl` (subset), `sys/miniaudio` by hand; `examples/triangle`, `examples/sound-player` | Triangle + sound run on Windows and Linux in CI |
+| **2. bindgen v0.1** (4–6 wk) | Automate | `tools/bindgen` regenerates Phase 1 bindings identically; adds `stb`, `cimgui`, full GL via `gl.xml` | Generated == hand-written (snapshot); `examples/imgui-demo` runs |
+| **3. Safe layers** (4 wk) | Ergonomics | `packages/math`, `platform`, `gfx` (GL), `audio`, `imgui` with effects | Examples use zero `std.Unsafe` in app code |
+| **4. Porting toolkit** (4–6 wk) | Migration path | `tools/cpp2blood` skeleton + shim + report; `docs/porting-guide.md` | Run on Voxel-Sim Architect: report + one module (e.g. noise/worldgen) ported, same output for same seed |
+| **5. ui-kit + engine** (6–8 wk) | App/game dev | docking, inspector, node editor, gizmo; engine loop, ECS, jobs, assets | `examples/voxel-chunk` (multithreaded meshing) and `examples/node-editor` |
+| **6. Windows layer** (4–6 wk) | Easy Windows apps | `sys/win32` from win32metadata; `packages/windows`; `tools/packager` (MSIX, winget); `templates/windows-app`, `templates/winui-shell` | Template app: Mica window + tray + dialogs, installs via MSIX, passes FlaUI smoke + DPI/High Contrast checks |
+| **7. Showcase** (6–8 wk, overlaps 5–6) | Prove it works | `showcase/voxel-architect-lite` milestones S1–S5 (§5) | §5 acceptance criteria met; video + write-up published |
+| **8. Templates & release** (2 wk) | Adoption | `templates/` game / tool / web / windows-app; docs site; v0.1.0 tagged release; launch per §8.4 | New project → running window in < 5 min following README |
+| **Ongoing** | Track B + discoverability | PRs per §6; FAQ, docs, blog per §8 | ≥ 3 merged upstream PRs by v0.1.0; listed on at least one Blood ecosystem page |
+
+Timelines are estimates for a solo developer working part-time; pre-alpha churn in Blood will stretch them.
+
+## 8. Discoverability — SEO, AEO and getting linked to Blood
+
+Goal: when someone searches — or asks an AI assistant — "how do I make a game / GUI / Windows app in Blood?", Marrow is the answer, honestly and visibly connected to the Blood project.
+
+### 8.1 Naming & repo metadata
+- Repo `marrow`, but the description always pairs it with Blood: *"Marrow — toolkit for games, GUI and Windows apps in the Blood programming language (bindgen, C++ porting, ui-kit)."*
+- GitHub topics: `blood-lang`, `blood-language`, `blood`, `gamedev`, `game-engine`, `gui`, `windows`, `win32`, `bindgen`, `ffi`, `cpp-to-blood`, `wasm`.
+- Custom social-preview image (logo + "for the Blood language"); website field → docs site.
+- Clear "Community project — not affiliated with anomalyco/Blood" note; follow their name/logo usage rules.
+
+### 8.2 Answer-engine optimisation (AEO / GEO — being cited by AI assistants)
+- README's first sentence is a quotable definition: "Marrow is an open-source toolkit for building games, GUI apps and Windows desktop apps in the Blood programming language."
+- FAQ phrased as real questions ("How do I call a C library from Blood?", "How do I port a C++ engine to Blood?", "Can I build a Windows app with Blood?", "How do I package a Blood app as MSIX?") with short direct answers + code.
+- Docs site on GitHub Pages (`https://DarkShadow1107.github.io/marrow/`, no paid domain), to be generated with Blood itself (see [site/SITE-PLAN.md](site/SITE-PLAN.md)), with `sitemap.xml`, crawler-friendly `robots.txt`, `llms.txt` / `llms-full.txt`, JSON-LD `SoftwareSourceCode` structured data, one page per question, stable URLs, last-updated dates.
+- Ship an **agent skill file** (`SKILL.md` / `AGENTS.md`) teaching coding agents how to use Marrow — Blood itself is built for AI agents and ships such files, so this is the most on-brand AEO lever.
+- Keep docs factual, versioned and runnable — answer engines favour precise, current, consistent sources.
+
+### 8.3 Getting linked from the Blood ecosystem (strongest signal)
+Marrow is **not part of the Blood language** — it is an ecosystem library/framework built on top of it, the way React is built on JavaScript (React is not in the JavaScript spec, yet everyone finds it when they search "build a UI in JavaScript"). Being "linked to Blood" therefore means being discoverable wherever Blood developers look for libraries:
+1. **Package index:** publish Marrow packages to Blood's package registry (if/when one exists) with full metadata and keywords — like React on npm.
+2. **Ecosystem lists:** get listed on any official "community / ecosystem / built with Blood" page; if none exists, create **`awesome-blood`** (curated Blood libraries, tools and learning resources, including other people's projects) — a hub that also links to Marrow.
+3. **Upstream contributions (§6):** merged PRs to Blood make you a known contributor; maintainers are then more likely to point users to your library. Upstream docs/examples mention Marrow only where maintainers agree.
+4. **Dependents & templates:** every app made from Marrow templates links back to Marrow (README badge "Built with Marrow"), and GitHub's dependency graph shows dependents — the same network effect React gets from create-react-app/Next.js projects.
+5. **Helpful presence** in Blood's GitHub Discussions/Discord: answer questions, link docs only when relevant.
+
+### 8.4 Content (GitHub + GitHub Pages only, for now)
+- All content lives in the repo and on the GitHub Pages site: README FAQ, docs pages, devlog/blog posts as site pages, showcase GIF/video in the README and on the site.
+- Planned articles (published on the site): Blood FFI first impressions → writing a bindgen for a new language → porting a 25k-line C++ voxel engine → shipping a lean Blood app on Windows (MSIX/winget).
+- Tagged releases + CHANGELOG; GitHub Releases notes double as announcements.
+- External posting (Show HN, Reddit, dev.to, social media) is **deferred** until the showcase works; revisit at v0.1.0.
+
+### 8.5 Measure
+GitHub traffic/referrers, stars over time, Google Search Console for the docs site, and periodic checks of whether ChatGPT/Gemini/Claude/Perplexity cite Marrow for the FAQ questions.
+
+Don't: buy stars, spam forums, imply official endorsement, or keyword-stuff.
+
+## 9. Quality bar
+
+- CI on Windows, Linux, macOS + WASM build of web examples.
+- `blood test` for every package; snapshot tests for bindgen/cpp2blood output.
+- Headless rendering tests via Mesa llvmpipe (software GL) in CI.
+- Pin the Blood version per release; a scheduled CI job builds against Blood `main` to catch breaking changes early.
+- Every `sys/*` package documents which upstream library version/commit it targets.
+- Unsafe code confined to `sys/*` and `interop/`; lint/grep check that `packages/*` app-facing APIs don't require `std.Unsafe`.
+
+## 10. Risks & mitigations
+
+| Risk | Impact | Mitigation |
+|---|---|---|
+| Third-party packages can't use raw FFI | Breaks "publish bindings as packages" | Vendored generation mode; upstream RFC for audited FFI packages |
+| Blood breaking changes | Constant rework | Pin versions, nightly canary CI, keep generated code regenerable |
+| Weak Windows support | Main dev machine blocked | Contribute fixes upstream (Track B), use WSL/Linux CI meanwhile |
+| Blood's `ui` can't host a custom 3D viewport | ui-kit can't do editors | Use cimgui bridge; RFC for render-pass access |
+| Scope creep | Never ships | Phase exit criteria; v0.1 = bindgen + platform/gfx/audio + one template |
+| Upstream overlap (maintainers build the same thing) | Duplicate work | Talk to maintainers in Phase 0; position Marrow as complementary or upstream pieces |
+| Win32/COM surface is huge | Windows layer never "done" | Generate from win32metadata; hand-wrap only what templates + showcase need |
+| WinUI 3 can't be driven from Blood directly | No native WinUI controls | `winui-shell` template: C# WinUI front end + Blood core via C ABI |
+| Confusion with the official Blood project | Trust / trademark issues | Clear "community project" disclaimer; follow maintainers' guidance |
+
+## 11. Portfolio angle
+
+- Pin **Marrow** with: the `voxel-architect-lite` showcase video (MSIX install → terrain → editor), animated GIF (triangle → ImGui → voxel chunk), "Porting a 25k-line C++ engine to Blood" write-up, links to merged upstream PRs.
+- Blog series: (1) First impressions of Blood FFI, (2) Writing a bindgen for a new language, (3) Strangler-pattern porting of a voxel engine.
+
+## 12. Decisions & open questions
+
+Resolved 2026-12-30:
+1. **Name & license:** Marrow, **MIT** (same as Blood).
+2. **Repo:** monorepo — toolkit + showcase test example together.
+3. **GPU backends:** OpenGL and Vulkan (OpenGL first for porting and the showcase, Vulkan next).
+4. **Upstream interest:** unknown — target audience is future Blood developers/users who want lean, fast Windows apps; still ask maintainers in Phase 0.
+5. **Docs domain:** GitHub Pages only (`https://DarkShadow1107.github.io/marrow/`), no paid domain.
+6. **Showcase name:** `voxel-architect-lite`.
+7. **GitHub username:** `DarkShadow1107` (`https://github.com/DarkShadow1107/marrow`).
+
+Still open:
+- None blocking Phase 0.
+
+## 13. Immediate next steps
+
+1. Repo skeleton created (2026-12-30). Next: push to GitHub and follow docs/REPO-SETUP.md (description, topics, Pages).
+2. Install Blood on Windows; record every step and problem in `docs/FINDINGS.md`.
+3. Answer the FFI-permission question (§2) before writing any binding code.
+4. Open a friendly intro discussion on `anomalyco/blood` describing Marrow and asking about FFI packages and Windows status.
+5. Create the GitHub repo early with the description and topics from §8.1, and check whether an `awesome-blood` list already exists.

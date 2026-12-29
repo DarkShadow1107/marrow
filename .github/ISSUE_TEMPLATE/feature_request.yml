@@ -1,0 +1,31 @@
+name: Feature request
+description: Suggest a feature, binding, template or documentation improvement
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or goal
+      description: What are you trying to build or solve with Marrow?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe the feature, API idea or doc page you have in mind.
+    validations:
+      required: true
+  - type: input
+    id: package
+    attributes:
+      label: Area / package
+      placeholder: e.g. packages/gfx, packages/windows, tools/bindgen, site
+    validations:
+      required: false
+  - type: textarea
+    id: blood-version
+    attributes:
+      label: Blood version / OS context (if relevant)
+    validations:
+      required: false

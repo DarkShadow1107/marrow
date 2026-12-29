@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Showcase — voxel-architect-lite — Marrow</title>
+  <meta name="description" content="Planned flagship Blood desktop app proving Marrow works end-to-end: procedural terrain, OpenGL rendering, audio, editor UI and MSIX packaging.">
+  <link rel="canonical" href="https://DarkShadow1107.github.io/marrow/showcase.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Showcase — voxel-architect-lite">
+  <meta property="og:description" content="Planned flagship Blood desktop app proving Marrow works end-to-end: procedural terrain, OpenGL rendering, audio, editor UI and MSIX packaging.">
+  <meta property="og:url" content="https://DarkShadow1107.github.io/marrow/showcase.html">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Showcase — voxel-architect-lite">
+  <meta name="twitter:description" content="Planned flagship Blood desktop app proving Marrow works end-to-end: procedural terrain, OpenGL rendering, audio, editor UI and MSIX packaging.">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <a class="brand" href="index.html">Marrow</a>
+      <nav aria-label="Main">
+        <a href="index.html">Home</a>
+        <a href="faq.html">FAQ</a>
+        <a href="roadmap.html">Roadmap</a>
+        <a href="showcase.html" aria-current="page">Showcase</a>
+        <a href="https://github.com/DarkShadow1107/marrow">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <p><span class="badge">Coming soon — Phase 7</span></p>
+    <h1>Showcase: <code>voxel-architect-lite</code></h1>
+    <p><code>voxel-architect-lite</code> is a small but real Windows desktop app (also built for Linux and the web where possible) written <strong>100 % in Blood on top of Marrow</strong>, derived from Voxel-Sim Architect. It is the integration test for every Marrow package.</p>
+
+    <h2>Features exercised</h2>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Feature</th>
+            <th>Exercises</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Procedural terrain (noise layers, biomes, ores), multithreaded chunk generation + meshing</td>
+            <td><code>engine</code> jobs, structured concurrency, <code>math</code></td>
+          </tr>
+          <tr>
+            <td>OpenGL renderer: chunks, water transparency, day/night sky, fog</td>
+            <td><code>sys/opengl</code>, <code>gfx</code></td>
+          </tr>
+          <tr>
+            <td>Fly camera, keyboard/mouse/gamepad</td>
+            <td><code>platform</code></td>
+          </tr>
+          <tr>
+            <td>World editor panel (seed, biome sliders, regenerate), inspector, node graph for mob AI</td>
+            <td><code>imgui</code> bridge → <code>ui-kit</code></td>
+          </tr>
+          <tr>
+            <td>Ambient + positional audio (water, lava, rain)</td>
+            <td><code>sys/miniaudio</code>, <code>audio</code></td>
+          </tr>
+          <tr>
+            <td>Mica window, dark title bar, tray icon, file dialogs (save/load world)</td>
+            <td><code>windows</code></td>
+          </tr>
+          <tr>
+            <td>One-command MSIX + winget manifest, signed release on GitHub Releases</td>
+            <td><code>packager</code></td>
+          </tr>
+          <tr>
+            <td>Web build of the terrain viewer on GitHub Pages</td>
+            <td><code>ui.web</code> / WASM target</td>
+          </tr>
+          <tr>
+            <td>Same seed → same world as the C++ engine (golden test)</td>
+            <td><code>cpp2blood</code> port path, <code>interop</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Milestones</h2>
+    <ul>
+      <li><strong>S1</strong> — Terrain viewer (window + chunks + camera)</li>
+      <li><strong>S2</strong> — Editor panels + save/load</li>
+      <li><strong>S3</strong> — Audio + weather</li>
+      <li><strong>S4</strong> — Windows polish + MSIX + web demo</li>
+      <li><strong>S5</strong> — v0.1 release with video + write-up</li>
+    </ul>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>Marrow is a community project, not affiliated with the Blood team · MIT License</p>
+      <p>This site is hand-written HTML for now and will be generated with Blood (see <code>site/SITE-PLAN.md</code> in the repository).</p>
+    </div>
+  </footer>
+</body>
+</html>

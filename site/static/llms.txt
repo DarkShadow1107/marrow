@@ -1,0 +1,17 @@
+# Marrow
+
+> Marrow is an open-source toolkit for building games, GUI apps and Windows desktop apps in the Blood programming language. Community project (not affiliated with anomalyco/blood). Status: pre-alpha / planning.
+
+## Docs
+
+- [Home](https://DarkShadow1107.github.io/marrow/): Overview of Marrow, planned packages, Windows focus and showcase teaser.
+- [FAQ](https://DarkShadow1107.github.io/marrow/faq.html): Direct answers about Marrow, Blood FFI, C++ porting, GPU backends (OpenGL and Vulkan), and Windows MSIX packaging.
+- [Roadmap](https://DarkShadow1107.github.io/marrow/roadmap.html): Phased development plan from Phase 0 Blood verification through v0.1.0 release.
+- [Showcase](https://DarkShadow1107.github.io/marrow/showcase.html): Planned `voxel-architect-lite` Windows desktop app proving the toolkit works end-to-end.
+
+## Source
+
+- [GitHub repository](https://github.com/DarkShadow1107/marrow): Monorepo source, issue tracker and MIT license.
+- [PLAN.md](https://raw.githubusercontent.com/DarkShadow1107/marrow/main/PLAN.md): Architecture, phases, risks and discoverability plan.
+- [SKILL.md](https://raw.githubusercontent.com/DarkShadow1107/marrow/main/SKILL.md): Guidance for AI coding agents working with Marrow.
+- [SITE-PLAN.md](https://raw.githubusercontent.com/DarkShadow1107/marrow/main/site/SITE-PLAN.md): Plan for generating this GitHub Pages site with Blood.

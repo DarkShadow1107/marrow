@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://DarkShadow1107.github.io/marrow/sitemap.xml

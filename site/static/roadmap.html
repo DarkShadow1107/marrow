@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Roadmap — Marrow</title>
+  <meta name="description" content="Phased development roadmap for Marrow, from Phase 0 Blood verification through Windows packaging, voxel-architect-lite showcase and v0.1.0 release.">
+  <link rel="canonical" href="https://DarkShadow1107.github.io/marrow/roadmap.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Roadmap — Marrow">
+  <meta property="og:description" content="Phased development roadmap for Marrow, from Phase 0 Blood verification through Windows packaging, voxel-architect-lite showcase and v0.1.0 release.">
+  <meta property="og:url" content="https://DarkShadow1107.github.io/marrow/roadmap.html">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Roadmap — Marrow">
+  <meta name="twitter:description" content="Phased development roadmap for Marrow, from Phase 0 Blood verification through Windows packaging, voxel-architect-lite showcase and v0.1.0 release.">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <a class="brand" href="index.html">Marrow</a>
+      <nav aria-label="Main">
+        <a href="index.html">Home</a>
+        <a href="faq.html">FAQ</a>
+        <a href="roadmap.html" aria-current="page">Roadmap</a>
+        <a href="showcase.html">Showcase</a>
+        <a href="https://github.com/DarkShadow1107/marrow">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h1>Roadmap</h1>
+    <p>Timelines are estimates for a solo developer working part-time; pre-alpha churn in Blood will stretch them.</p>
+
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Phase</th>
+            <th>Goal</th>
+            <th>Deliverables</th>
+            <th>Exit criteria</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>0. Recon</strong> (1–2 wk)</td>
+            <td>Learn the real Blood</td>
+            <td>Install on Windows; run <code>blood guide</code>, <code>guide ffi</code>, <code>guide ui</code>, <code>guide std</code>; hello-world, <code>ui</code> window, call one C function from a local package and from a dependency package</td>
+            <td><code>docs/FINDINGS.md</code> verified; go/no-go + redesign notes</td>
+          </tr>
+          <tr>
+            <td><strong>1. Hand-written bindings</strong> (2–3 wk)</td>
+            <td>Prove FFI end-to-end</td>
+            <td><code>sys/glfw</code>, <code>sys/opengl</code> (subset), <code>sys/miniaudio</code> by hand; <code>examples/triangle</code>, <code>examples/sound-player</code></td>
+            <td>Triangle + sound run on Windows and Linux in CI</td>
+          </tr>
+          <tr>
+            <td><strong>2. bindgen v0.1</strong> (4–6 wk)</td>
+            <td>Automate</td>
+            <td><code>tools/bindgen</code> regenerates Phase 1 bindings identically; adds <code>stb</code>, <code>cimgui</code>, full GL via <code>gl.xml</code></td>
+            <td>Generated == hand-written (snapshot); <code>examples/imgui-demo</code> runs</td>
+          </tr>
+          <tr>
+            <td><strong>3. Safe layers</strong> (4 wk)</td>
+            <td>Ergonomics</td>
+            <td><code>packages/math</code>, <code>platform</code>, <code>gfx</code> (OpenGL + Vulkan), <code>audio</code>, <code>imgui</code> with effects</td>
+            <td>Examples use zero <code>std.Unsafe</code> in app code</td>
+          </tr>
+          <tr>
+            <td><strong>4. Porting toolkit</strong> (4–6 wk)</td>
+            <td>Migration path</td>
+            <td><code>tools/cpp2blood</code> skeleton + shim + report; <code>docs/porting-guide.md</code></td>
+            <td>Run on Voxel-Sim Architect: report + one module ported, same output for same seed</td>
+          </tr>
+          <tr>
+            <td><strong>5. ui-kit + engine</strong> (6–8 wk)</td>
+            <td>App/game dev</td>
+            <td>Docking, inspector, node editor, gizmo; engine loop, ECS, jobs, assets</td>
+            <td><code>examples/voxel-chunk</code> and <code>examples/node-editor</code></td>
+          </tr>
+          <tr>
+            <td><strong>6. Windows layer</strong> (4–6 wk)</td>
+            <td>Easy Windows apps</td>
+            <td><code>sys/win32</code> from win32metadata; <code>packages/windows</code>; <code>tools/packager</code> (MSIX, winget); <code>templates/windows-app</code>, <code>templates/winui-shell</code></td>
+            <td>Template app: Mica window + tray + dialogs, installs via MSIX, passes FlaUI smoke + DPI/High Contrast checks</td>
+          </tr>
+          <tr>
+            <td><strong>7. Showcase</strong> (6–8 wk, overlaps 5–6)</td>
+            <td>Prove it works</td>
+            <td><code>showcase/voxel-architect-lite</code> milestones S1–S5</td>
+            <td>Acceptance criteria met; video + write-up published</td>
+          </tr>
+          <tr>
+            <td><strong>8. Templates &amp; release</strong> (2 wk)</td>
+            <td>Adoption</td>
+            <td><code>templates/</code> game / tool / web / windows-app; docs site; v0.1.0 tagged release</td>
+            <td>New project to running window in &lt; 5 min following README</td>
+          </tr>
+          <tr>
+            <td><strong>Ongoing</strong></td>
+            <td>Upstream + discoverability</td>
+            <td>PRs to Blood; FAQ, docs, site articles</td>
+            <td>≥ 3 merged upstream PRs by v0.1.0; listed on at least one Blood ecosystem page</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <p>Marrow is a community project, not affiliated with the Blood team · MIT License</p>
+      <p>This site is hand-written HTML for now and will be generated with Blood (see <code>site/SITE-PLAN.md</code> in the repository).</p>
+    </div>
+  </footer>
+</body>
+</html>

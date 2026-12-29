@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  repo-check:
+    name: Repository integrity check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Verify required files exist
+        run: |
+          set -euo pipefail
+          for f in \
+            README.md \
+            LICENSE \
+            PLAN.md \
+            CONTRIBUTING.md \
+            SECURITY.md \
+            AGENTS.md \
+            SKILL.md \
+            site/static/index.html \
+            site/static/sitemap.xml \
+            site/static/robots.txt \
+            site/static/llms.txt; do
+            test -f "$f" || { echo "Missing required file: $f"; exit 1; }
+          done
+          echo "All required files present."
+
+# Blood build and test jobs will be added after Phase 0 confirms installation on CI runners.
