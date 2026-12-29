@@ -1,16 +1,25 @@
 # `tools/bindgen` (`marrow-bindgen`)
 
-**Status:** Planned — Phase 2
+**Status:** Phase 2 — v0.1 implemented in pure Blood.
 
-## Purpose
+## What v0.1 does
 
-Generate Blood FFI bindings (`sys/*`) and safe, effect-typed wrappers from C headers (via libclang), Khronos XML registries (`gl.xml` / `vk.xml`), and Microsoft `win32metadata`.
+- Reads a JSON config (`bindgen.json`) specifying `module_ns`, `service_name`, `header`, `symbol_prefix`, `const_prefix`, `const_type`, `strip_prefix`, and optional `out_file`.
+- Parses C `#define` integer/hex constants (skipping function-like macros) and top-level C function declarations/definitions.
+- Collapses `(const uint8_t* name, size_t name_len)` slice pairs into Blood `[u8]` parameters.
+- Maps core C and OpenGL scalar types to Blood types and converts `CamelCase` method names to `snake_case`.
+- Emits deterministic Blood `pub const` + `pub extern service` bindings with `--out PATH` and `--check` drift detection.
 
-## Planned contents
+## Usage
 
-- Header / XML / metadata parsers
-- Config format for rename rules, ownership annotations (`creates`/`destroys`), pure functions and callback signatures
-- Snapshot tests comparing generated output against hand-written Phase 1 bindings
-- Vendored local-generation mode in case Phase 0 finds third-party packages cannot use raw FFI
+```powershell
+blood build tools.bindgen.main -o build/marrow-bindgen.exe
+.\build\marrow-bindgen.exe sys/miniaudio/bindgen.json
+.\build\marrow-bindgen.exe sys/glfw/bindgen.json
+```
 
-See [PLAN.md §4.1](../../PLAN.md#41-marrow-bindgen-the-keystone).
+## Planned next (v0.2+)
+
+- Khronos `gl.xml` / `vk.xml` registry importer for full OpenGL and Vulkan bindings
+- Microsoft `win32metadata` importer for `sys/win32`
+- Automatic safe-wrapper generation (owned handles, typed effects, error mapping)

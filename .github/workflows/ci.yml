@@ -25,6 +25,7 @@ jobs:
             SECURITY.md \
             AGENTS.md \
             SKILL.md \
+            workspace.blood \
             site/static/index.html \
             site/static/sitemap.xml \
             site/static/robots.txt \
@@ -33,4 +34,36 @@ jobs:
           done
           echo "All required files present."
 
-# Blood build and test jobs will be added after Phase 0 confirms installation on CI runners.
+  blood-windows:
+    name: Blood check & tests (Windows)
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Blood v0.0.26
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $dl = Join-Path $env:RUNNER_TEMP 'blood-dl'
+          $dest = Join-Path $env:RUNNER_TEMP 'blood'
+          New-Item -ItemType Directory -Force -Path $dl, $dest | Out-Null
+          $zip = Join-Path $dl 'blood-0.0.26-windows-x86_64.zip'
+          curl.exe -fsSL -o $zip "https://github.com/anomalyco/blood/releases/download/v0.0.26/blood-0.0.26-windows-x86_64.zip"
+          $hash = (Get-FileHash -Path $zip -Algorithm SHA256).Hash.ToLower()
+          $expected = '99ce754484151e748bb0a02d67c5e2889c25ba56f1b1a805a28bc4d96d3f3cbb'
+          if ($hash -ne $expected) {
+            throw "SHA256 mismatch: got $hash, expected $expected"
+          }
+          Expand-Archive -Path $zip -DestinationPath $dest -Force
+          $bin = (Get-ChildItem -Path $dest -Recurse -Filter 'blood.exe' | Select-Object -First 1).DirectoryName
+          Add-Content -Path $env:GITHUB_PATH -Value $bin
+
+      - name: Verify Blood version
+        run: blood --version
+
+      - name: Check workspace
+        run: blood check
+
+      - name: Run non-GPU tests
+        run: blood test sys.opengl sys.miniaudio sys.glfw tools.bindgen examples.sound_player

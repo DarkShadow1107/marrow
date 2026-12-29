@@ -1,0 +1,186 @@
+namespace tools.bindgen
+
+fn is_digit(b: u8) -> bool {
+    b >= 48u8 && b <= 57u8
+}
+
+fn is_ident_char(b: u8) -> bool {
+    (b >= 65u8 && b <= 90u8) || (b >= 97u8 && b <= 122u8) || is_digit(b) || b == 95u8
+}
+
+fn is_int_literal(s: str) -> bool {
+    let t = s.trim()
+    if t.len() == 0u64 {
+        return false
+    }
+    let first = t.byte(0u64)
+    if !is_digit(first) && first != 45u8 {
+        return false
+    }
+    let start = if first == 45u8 { 1u64 } else { 0u64 }
+    if start >= t.len() {
+        return false
+    }
+    let i = start
+    while i < t.len() {
+        let b = t.byte(i)
+        let ok = is_digit(b) || b == 120u8 || b == 88u8 || (b >= 65u8 && b <= 70u8) || (b >= 97u8 && b <= 102u8)
+        if !ok {
+            return false
+        }
+        i = i + 1u64
+    }
+    true
+}
+
+pub fn parse_constants(source: str, prefix: str) -> Vec<CConst> {
+    let out: Vec<CConst> = Vec.new()
+    let lines = source.lines()
+    for line in lines {
+        let t = line.trim()
+        if t.starts_with("#define ") {
+            let rest = t[8u64..t.len()].clone().trim()
+            // Split macro name from value at first whitespace
+            let name_end = 0u64
+            while name_end < rest.len() {
+                let b = rest.byte(name_end)
+                if b == 32u8 || b == 9u8 {
+                    break
+                }
+                name_end = name_end + 1u64
+            }
+            if name_end > 0u64 && name_end < rest.len() {
+                let name = rest[0u64..name_end].clone()
+                // Skip function-like macros such as FOO(x)
+                if !name.contains("(") {
+                    let matches_prefix = prefix.len() == 0u64 || name.starts_with(prefix)
+                    if matches_prefix {
+                        let val_raw = rest[name_end..rest.len()].clone().trim()
+                        // Strip trailing line comment if present
+                        let val = try {
+                            let idx = val_raw.find("//")?
+                            val_raw[0u64..idx].clone().trim()
+                        } catch {
+                            _ => val_raw
+                        }
+                        if is_int_literal(val) {
+                            out.push(CConst { name: name, value: val })
+                        }
+                    }
+                }
+            }
+        }
+    }
+    out
+}
+
+fn split_last_ident(decl: str) -> (str, str) {
+    let t = normalize_type_str(decl)
+    let end = t.len()
+    if end == 0u64 {
+        return ("", "")
+    }
+    let start = end
+    while start > 0u64 && is_ident_char(t.byte(start - 1u64)) {
+        start = start - 1u64
+    }
+    if start == end {
+        return (t, "")
+    }
+    let name = t[start..end].clone()
+    let ty = t[0u64..start].clone().trim()
+    (ty, name)
+}
+
+fn parse_params(raw_params: str) -> Vec<CParam> {
+    let trimmed = raw_params.trim()
+    let raw_list: Vec<CParam> = Vec.new()
+    if trimmed.len() == 0u64 || trimmed == "void" {
+        return raw_list
+    }
+    let parts = trimmed.split(",")
+    for part in parts {
+        let p = part.trim()
+        if p.len() > 0u64 {
+            let (ty, name) = split_last_ident(p)
+            if name.len() > 0u64 {
+                raw_list.push(CParam { name: name, c_type: ty })
+            }
+        }
+    }
+    // Collapse (const uint8_t* foo, size_t foo_len) pairs into foo: [u8]
+    let out: Vec<CParam> = Vec.new()
+    let i = 0u64
+    let n = raw_list.len()
+    while i < n {
+        let cur_ty = raw_list[i].c_type.clone()
+        let cur_name = raw_list[i].name.clone()
+        let collapsed = false
+        if i + 1u64 < n {
+            let next_ty = raw_list[i + 1u64].c_type.clone()
+            let next_name = raw_list[i + 1u64].name.clone()
+            let is_byte_ptr = cur_ty.contains("uint8_t") && cur_ty.contains("*")
+            let is_size = normalize_type_str(next_ty) == "size_t"
+            let is_len_name = next_name == "${cur_name}_len"
+            if is_byte_ptr && is_size && is_len_name {
+                out.push(CParam { name: cur_name.clone(), c_type: "[u8]" })
+                i = i + 2u64
+                collapsed = true
+            }
+        }
+        if !collapsed {
+            out.push(CParam { name: cur_name, c_type: cur_ty })
+            i = i + 1u64
+        }
+    }
+    out
+}
+
+pub fn parse_functions(source: str, symbol_prefix: str) -> Vec<CFunc> {
+    let out: Vec<CFunc> = Vec.new()
+    let lines = source.lines()
+    for line in lines {
+        let t = line.trim()
+        let skip = t.len() == 0u64
+            || t.starts_with("#")
+            || t.starts_with("//")
+            || t.starts_with("static ")
+            || t.starts_with("typedef ")
+            || t.starts_with("struct ")
+            || t.starts_with("return ")
+            || t.starts_with("if ")
+            || t.starts_with("if(")
+            || t.starts_with("while ")
+            || t.starts_with("while(")
+            || t.starts_with("for ")
+            || t.starts_with("for(")
+            || t.starts_with("switch ")
+            || t.starts_with("}")
+        if !skip && (t.ends_with(";") || t.ends_with("{")) {
+            let parsed: Option<CFunc> = try {
+                let open = t.find("(")?
+                let close = t.find_from(")", open + 1u64)?
+                let head = t[0u64..open].clone().trim()
+                let params_raw = t[open + 1u64..close].clone()
+                let (ret_raw, name) = split_last_ident(head)
+                let ok_head = ret_raw.len() > 0u64 && name.len() > 0u64
+                let ok_prefix = symbol_prefix.len() == 0u64 || name.starts_with(symbol_prefix)
+                if ok_head && ok_prefix {
+                    Option.Some(CFunc {
+                        c_name: name,
+                        ret_type: normalize_type_str(ret_raw),
+                        params: parse_params(params_raw),
+                    })
+                } else {
+                    Option.None<CFunc>
+                }
+            } catch {
+                _ => Option.None<CFunc>
+            }
+            if parsed is .Some(f) {
+                out.push(f)
+            }
+        }
+    }
+    out
+}

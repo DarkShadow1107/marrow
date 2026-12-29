@@ -4,6 +4,7 @@ Workspace {
         "sys/glfw",
         "sys/opengl",
         "sys/miniaudio",
+        "tools/bindgen",
         "examples/sound-player",
         "examples/triangle",
     ]

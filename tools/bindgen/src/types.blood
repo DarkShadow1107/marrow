@@ -1,0 +1,145 @@
+namespace tools.bindgen
+
+@derive(std.Json)
+pub struct BindgenConfig {
+    module_ns: str
+    service_name: str
+    header: str
+    symbol_prefix: str = ""
+    const_prefix: str = ""
+    const_type: str = "i32"
+    strip_prefix: str = ""
+    out_file: str = ""
+}
+
+pub struct CConst {
+    name: str
+    value: str
+}
+
+pub struct CParam {
+    name: str
+    c_type: str
+}
+
+pub struct CFunc {
+    c_name: str
+    ret_type: str
+    params: Vec<CParam>
+}
+
+pub fn normalize_type_str(raw: str) -> str {
+    let trimmed = raw.trim()
+    let out = std.bytes.Bytes.new()
+    let prev_space = false
+    let i = 0u64
+    let n = trimmed.len()
+    while i < n {
+        let b = trimmed.byte(i)
+        let is_ws = b == 32u8 || b == 9u8 || b == 13u8 || b == 10u8
+        if is_ws {
+            if !prev_space && out.len() > 0u64 {
+                out.push_byte(32u8)
+                prev_space = true
+            }
+        } else {
+            out.push_byte(b)
+            prev_space = false
+        }
+        i = i + 1u64
+    }
+    let s = try { out.to_str()? } catch { _ => "" }
+    s.trim()
+}
+
+pub fn map_c_type(c_type: str) -> str {
+    let t = normalize_type_str(c_type)
+    if t == "[u8]" {
+        return "[u8]"
+    }
+    if t == "void" {
+        return ""
+    }
+    if t.contains("*") {
+        return "u64"
+    }
+    let clean = t
+    if clean.starts_with("const ") {
+        clean = clean[6u64..clean.len()].clone().trim()
+    }
+    if clean == "int" || clean == "int32_t" || clean == "GLint" || clean == "GLsizei" {
+        return "i32"
+    }
+    if clean == "unsigned int" || clean == "uint32_t" || clean == "GLuint" || clean == "GLenum" || clean == "GLbitfield" {
+        return "u32"
+    }
+    if clean == "int64_t" || clean == "long long" {
+        return "i64"
+    }
+    if clean == "uint64_t" || clean == "unsigned long long" || clean == "size_t" {
+        return "u64"
+    }
+    if clean == "int16_t" || clean == "short" {
+        return "i16"
+    }
+    if clean == "uint16_t" || clean == "unsigned short" {
+        return "u16"
+    }
+    if clean == "int8_t" || clean == "signed char" {
+        return "i8"
+    }
+    if clean == "uint8_t" || clean == "unsigned char" {
+        return "u8"
+    }
+    if clean == "float" || clean == "GLfloat" {
+        return "f32"
+    }
+    if clean == "double" || clean == "GLdouble" {
+        return "f64"
+    }
+    if clean == "bool" || clean == "_Bool" {
+        return "bool"
+    }
+    clean
+}
+
+pub fn is_upper_ascii(b: u8) -> bool {
+    b >= 65u8 && b <= 90u8
+}
+
+pub fn is_lower_ascii(b: u8) -> bool {
+    b >= 97u8 && b <= 122u8
+}
+
+pub fn to_lower_ascii(b: u8) -> u8 {
+    if is_upper_ascii(b) {
+        return b + 32u8
+    }
+    b
+}
+
+pub fn blood_method_name(c_name: str, strip_prefix: str) -> str {
+    let base = c_name.clone()
+    if strip_prefix.len() > 0u64 && base.starts_with(strip_prefix) {
+        base = base[strip_prefix.len()..base.len()].clone()
+    }
+    let out = std.bytes.Bytes.new()
+    let i = 0u64
+    let n = base.len()
+    while i < n {
+        let b = base.byte(i)
+        if is_upper_ascii(b) {
+            if i > 0u64 {
+                let prev = base.byte(i - 1u64)
+                if is_lower_ascii(prev) || (prev >= 48u8 && prev <= 57u8) {
+                    out.push_byte(95u8)
+                }
+            }
+            out.push_byte(to_lower_ascii(b))
+        } else {
+            out.push_byte(b)
+        }
+        i = i + 1u64
+    }
+    try { out.to_str()? } catch { _ => base.clone() }
+}
