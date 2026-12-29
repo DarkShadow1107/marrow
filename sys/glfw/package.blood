@@ -1,0 +1,50 @@
+Package {
+    name: "sys.glfw"
+    caps: []
+    ffi: .Some { value: Ffi {
+        symbols: ["marrow_glfw_*"]
+        common: Link {
+            c_sources: [
+                "csrc/glfw_shim.c",
+                "csrc/glfw/src/context.c",
+                "csrc/glfw/src/init.c",
+                "csrc/glfw/src/input.c",
+                "csrc/glfw/src/monitor.c",
+                "csrc/glfw/src/vulkan.c",
+                "csrc/glfw/src/window.c",
+            ]
+            include_dirs: ["csrc/glfw/include", "csrc/glfw/src"]
+        }
+        windows: Link {
+            c_sources: [
+                "csrc/glfw/src/win32_init.c",
+                "csrc/glfw/src/win32_joystick.c",
+                "csrc/glfw/src/win32_monitor.c",
+                "csrc/glfw/src/win32_time.c",
+                "csrc/glfw/src/win32_thread.c",
+                "csrc/glfw/src/win32_window.c",
+                "csrc/glfw/src/wgl_context.c",
+                "csrc/glfw/src/egl_context.c",
+                "csrc/glfw/src/osmesa_context.c",
+            ]
+            c_flags: ["-D_GLFW_WIN32", "-DUNICODE", "-D_UNICODE"]
+            libs: ["user32", "gdi32", "shell32"]
+        }
+        linux: Link {
+            c_sources: [
+                "csrc/glfw/src/x11_init.c",
+                "csrc/glfw/src/x11_monitor.c",
+                "csrc/glfw/src/x11_window.c",
+                "csrc/glfw/src/xkb_unicode.c",
+                "csrc/glfw/src/posix_time.c",
+                "csrc/glfw/src/posix_thread.c",
+                "csrc/glfw/src/glx_context.c",
+                "csrc/glfw/src/egl_context.c",
+                "csrc/glfw/src/osmesa_context.c",
+                "csrc/glfw/src/linux_joystick.c",
+            ]
+            c_flags: ["-D_GLFW_X11"]
+            libs: ["X11", "pthread", "m", "dl"]
+        }
+    } }
+}

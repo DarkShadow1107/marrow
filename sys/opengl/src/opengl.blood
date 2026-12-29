@@ -14,6 +14,12 @@ pub extern service Gl {
     fn viewport(x: i32, y: i32, width: i32, height: i32) = "glViewport"
     fn get_error() -> u32 = "glGetError"
     fn draw_arrays(mode: u32, first: i32, count: i32) = "glDrawArrays"
+    fn begin(mode: u32) = "glBegin"
+    fn end() = "glEnd"
+    fn color3f(r: f32, g: f32, b: f32) = "glColor3f"
+    fn vertex2f(x: f32, y: f32) = "glVertex2f"
+    fn flush() = "glFlush"
+    fn finish() = "glFinish"
 }
 
 test "opengl core constants" {

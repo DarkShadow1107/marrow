@@ -1,0 +1,57 @@
+namespace sys.glfw
+
+pub const GLFW_FALSE: i32 = 0i32
+pub const GLFW_TRUE: i32 = 1i32
+pub const GLFW_RESIZABLE: i32 = 0x00020003i32
+pub const GLFW_VISIBLE: i32 = 0x00020004i32
+pub const GLFW_CONTEXT_VERSION_MAJOR: i32 = 0x00022002i32
+pub const GLFW_CONTEXT_VERSION_MINOR: i32 = 0x00022003i32
+
+pub extern service Glfw {
+    fn version_major() -> u32 = "marrow_glfw_version_major"
+    fn version_minor() -> u32 = "marrow_glfw_version_minor"
+    fn version_rev() -> u32 = "marrow_glfw_version_rev"
+    fn init_raw() -> i32 = "marrow_glfw_init"
+    fn terminate() = "marrow_glfw_terminate"
+    fn window_hint(hint: i32, value: i32) = "marrow_glfw_window_hint"
+    fn create_window_raw(w: i32, h: i32, title: [u8]) -> u64 = "marrow_glfw_create_window"
+    fn destroy_window(win: u64) = "marrow_glfw_destroy_window"
+    fn window_should_close_raw(win: u64) -> i32 = "marrow_glfw_window_should_close"
+    fn set_window_should_close(win: u64, value: i32) = "marrow_glfw_set_window_should_close"
+    fn make_context_current(win: u64) = "marrow_glfw_make_context_current"
+    fn swap_buffers(win: u64) = "marrow_glfw_swap_buffers"
+    fn swap_interval(interval: i32) = "marrow_glfw_swap_interval"
+    fn poll_events() = "marrow_glfw_poll_events"
+    fn get_framebuffer_width(win: u64) -> i32 = "marrow_glfw_get_framebuffer_width"
+    fn get_framebuffer_height(win: u64) -> i32 = "marrow_glfw_get_framebuffer_height"
+    fn get_time() -> f64 = "marrow_glfw_get_time"
+}
+
+pub fn version_string() -> str needs { Glfw } {
+    let maj = Glfw.version_major()
+    let min = Glfw.version_minor()
+    let rev = Glfw.version_rev()
+    "${maj}.${min}.${rev}"
+}
+
+pub fn init() -> bool needs { Glfw } {
+    Glfw.init_raw() == GLFW_TRUE
+}
+
+pub fn create_window(w: i32, h: i32, title: str) -> u64 needs { Glfw } {
+    let bytes = std.bytes.of_str(title)
+    Glfw.create_window_raw(w, h, bytes)
+}
+
+pub fn window_should_close(win: u64) -> bool needs { Glfw } {
+    Glfw.window_should_close_raw(win) != 0i32
+}
+
+test "glfw version and init" {
+    provide { Glfw } {
+        assert Glfw.version_major() == 3u32
+        assert Glfw.version_minor() == 3u32
+        assert init()
+        Glfw.terminate()
+    }
+}

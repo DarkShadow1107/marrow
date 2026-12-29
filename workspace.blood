@@ -1,8 +1,10 @@
 Workspace {
     toolchain: "0.0.26"
     members: [
+        "sys/glfw",
         "sys/opengl",
         "sys/miniaudio",
         "examples/sound-player",
+        "examples/triangle",
     ]
 }

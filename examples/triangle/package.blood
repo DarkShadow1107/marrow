@@ -1,0 +1,8 @@
+Package {
+    name: "examples.triangle"
+    entry: "examples.triangle.main"
+    deps: [
+        Dep { name: "sys.glfw", allow_ffi: true }
+        Dep { name: "sys.opengl", allow_ffi: true }
+    ]
+}
