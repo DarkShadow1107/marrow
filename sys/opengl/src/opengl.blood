@@ -1,0 +1,24 @@
+namespace sys.opengl
+
+pub const GL_COLOR_BUFFER_BIT: u32 = 0x00004000u32
+pub const GL_DEPTH_BUFFER_BIT: u32 = 0x00000100u32
+pub const GL_TRIANGLES: u32 = 0x0004u32
+pub const GL_NO_ERROR: u32 = 0u32
+pub const GL_VENDOR: u32 = 0x1F00u32
+pub const GL_RENDERER: u32 = 0x1F01u32
+pub const GL_VERSION: u32 = 0x1F02u32
+
+pub extern service Gl {
+    fn clear_color(r: f32, g: f32, b: f32, a: f32) = "glClearColor"
+    fn clear(mask: u32) = "glClear"
+    fn viewport(x: i32, y: i32, width: i32, height: i32) = "glViewport"
+    fn get_error() -> u32 = "glGetError"
+    fn draw_arrays(mode: u32, first: i32, count: i32) = "glDrawArrays"
+}
+
+test "opengl core constants" {
+    assert GL_NO_ERROR == 0u32
+    assert GL_TRIANGLES == 4u32
+    assert GL_COLOR_BUFFER_BIT == 0x4000u32
+    assert GL_DEPTH_BUFFER_BIT == 0x0100u32
+}

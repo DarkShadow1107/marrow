@@ -1,0 +1,29 @@
+namespace examples.sound_player
+
+pub fn main() fails { std.sys.IoError } {
+    provide { std.sys.Host } {
+        provide { sys.miniaudio.Miniaudio } {
+            let ver = sys.miniaudio.version_string()
+            let ok = sys.miniaudio.probe_ok()
+            std.sys.Stdio.write_out("miniaudio ${ver} context_ok=${ok}\n")?
+
+            let args = std.os.args()
+            let should_play = false
+            for arg in args {
+                if arg == "--play" {
+                    should_play = true
+                }
+            }
+            if should_play {
+                let played = sys.miniaudio.play_tone(440.0, 250u32, 0.2f32)
+                std.sys.Stdio.write_out("play_tone_440hz_250ms=${played}\n")?
+            }
+        }
+    }
+}
+
+test "sound-player accesses sys.miniaudio via allow_ffi" {
+    provide { sys.miniaudio.Miniaudio } {
+        assert sys.miniaudio.probe_ok()
+    }
+}

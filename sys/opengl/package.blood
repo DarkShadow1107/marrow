@@ -1,0 +1,10 @@
+Package {
+    name: "sys.opengl"
+    caps: []
+    ffi: .Some { value: Ffi {
+        symbols: ["gl*"]
+        windows: Link { libs: ["opengl32"] }
+        linux: Link { libs: ["GL"] }
+        macos: Link { frameworks: ["OpenGL"] }
+    } }
+}
