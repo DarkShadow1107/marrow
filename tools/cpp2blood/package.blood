@@ -1,0 +1,4 @@
+Package {
+    name: "tools.cpp2blood"
+    entry: "tools.cpp2blood.main"
+}

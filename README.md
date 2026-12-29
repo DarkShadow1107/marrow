@@ -1,30 +1,39 @@
 # Marrow
 
+[![Blood v0.0.26](https://img.shields.io/badge/Blood-v0.0.26-a61e2a.svg)](https://github.com/anomalyco/blood)
+[![CI](https://github.com/DarkShadow1107/marrow/actions/workflows/ci.yml/badge.svg)](https://github.com/DarkShadow1107/marrow/actions/workflows/ci.yml)
+[![Docs](https://img.shields.io/badge/docs-GitHub%20Pages-blue.svg)](https://DarkShadow1107.github.io/marrow/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20macOS%20%7C%20WASM-informational.svg)](PLAN.md)
+
 Toolkit for games, GUI apps and Windows desktop apps in the Blood programming language.
+
+Tags: `blood-lang` · `blood-language` · `gamedev` · `gui` · `windows` · `win32` · `opengl` · `vulkan` · `bindgen` · `ffi` · `cpp-to-blood` · `wasm`
 
 Marrow is an open-source toolkit for building games, GUI apps and Windows desktop apps in the Blood programming language. Marrow is to Blood what React is to JavaScript — a community library/framework layer built on Blood's public toolchain, not part of the language.
 
 > **Community project** — not affiliated with or endorsed by the Blood team (`anomalyco/blood`).
 >
-> **Status:** pre-alpha / planning — nothing is usable yet. See [PLAN.md](PLAN.md).
+> **Status:** pre-alpha — Phases 0–4 v0.1 implemented (`sys/glfw`, `sys/opengl`, `sys/miniaudio`, `tools/bindgen`, `tools/cpp2blood`, `packages/platform`, `packages/gfx`, `packages/audio`, `packages/interop`); Phases 5–7 planned. See [PLAN.md](PLAN.md).
 
-## What's inside (planned)
+## What's inside
 
-| Package / tool | Purpose | Phase |
+| Package / tool | Purpose | Status |
 |---|---|---|
-| `tools/bindgen` | `marrow-bindgen`: C headers (and Khronos XML / win32metadata) to Blood bindings + safe wrappers | Phase 2 |
-| `tools/cpp2blood` | C++ to Blood skeleton, C ABI shim and porting report | Phase 4 |
-| `tools/packager` | `marrow-pack`: manifest, icons, MSIX, installer template, winget manifest, code signing | Phase 6 |
-| `sys/*` | Raw, generated bindings (`glfw`, `sdl3`, `opengl`, `vulkan`, `miniaudio`, `stb`, `cimgui`, `win32`) | Phases 1–2, 6 |
-| `packages/math` | Vectors, matrices, quaternions, transforms | Phase 3 |
-| `packages/platform` | Window, input (keyboard/mouse/gamepad), timers, clipboard, file dialogs as effects | Phase 3 |
-| `packages/gfx` | GPU abstraction: OpenGL first, then Vulkan | Phase 3 |
-| `packages/audio` | Safe miniaudio wrapper, 3D positional audio, mixer buses | Phase 3 |
-| `packages/imgui` | Safe immediate-mode wrapper over cimgui (migration bridge) | Phase 3 |
-| `packages/interop` | Helpers for incremental C++ migration (C ABI shims, handle tables, callbacks) | Phase 4 |
-| `packages/ui-kit` | Components on Blood's native `ui`: docking, inspector, node editor, gizmo, themes | Phase 5 |
-| `packages/engine` | Fixed-step loop, ECS, scenes, asset pipeline, hot reload, structured-concurrency jobs | Phase 5 |
-| `packages/windows` | Win32 window/message loop, DPI v2, dark mode/Mica, tray, toasts, dialogs, known folders | Phase 6 |
+| `sys/glfw`, `sys/opengl`, `sys/miniaudio` | Hand-written bindings (`GLFW 3.3.8`, GL subset, `miniaudio 0.11.23`) | **v0.1** (Phase 1) |
+| `examples/triangle`, `examples/sound-player` | Verified OpenGL triangle + miniaudio probe/tone examples | **v0.1** (Phase 1) |
+| `tools/bindgen` | `marrow-bindgen`: JSON-driven C header/shim to Blood `extern service` + `pub const` | **v0.1** (Phase 2) |
+| `packages/platform` | Safe, effect-typed windowing wrapper over `sys.glfw` (zero `std.Unsafe`) | **v0.1** (Phase 3) |
+| `packages/gfx` | Safe GPU abstraction: OpenGL v0.1 (Vulkan planned) | **v0.1** (Phase 3) |
+| `packages/audio` | Safe, effect-typed audio wrapper over `sys.miniaudio` | **v0.1** (Phase 3) |
+| `packages/interop` | ABI version checks, status helpers and generational `HandleTable<T>` | **v0.1** (Phase 4) |
+| `tools/cpp2blood` | C++ header analyzer emitting Blood skeletons + porting hazard reports | **v0.1** (Phase 4) |
+| `sys/sdl3`, `sys/vulkan`, `sys/stb`, `sys/cimgui`, `sys/win32` | Additional generated bindings | Planned (Phases 2, 6) |
+| `packages/imgui` | Safe immediate-mode wrapper over cimgui (migration bridge) | Planned (Phase 3) |
+| `packages/ui-kit` | Components on Blood's native `ui`: docking, inspector, node editor, gizmo, themes | Planned (Phase 5) |
+| `packages/engine` | Fixed-step loop, ECS, scenes, asset pipeline, hot reload, structured-concurrency jobs | Planned (Phase 5) |
+| `packages/windows` | Win32 window/message loop, DPI v2, dark mode/Mica, tray, toasts, dialogs, known folders | Planned (Phase 6) |
+| `tools/packager` | `marrow-pack`: manifest, MSIX, installer template, winget manifest, code signing | Planned (Phase 6) |
 
 ## Showcase: `voxel-architect-lite`
 
@@ -70,7 +79,7 @@ OpenGL and Vulkan. OpenGL comes first (to match the porting target and initial s
 
 ### Can I use Marrow today?
 
-Not yet. The repository is currently in the planning / skeleton stage (pre-alpha). Phase 0 will verify Blood on Windows and fill in `docs/FINDINGS.md` before any bindings or APIs are written.
+Parts of it, yes — Marrow is pre-alpha, with v0.1 foundations working on Windows (`sys/glfw`, `sys/opengl`, `sys/miniaudio`, `examples/triangle`, `examples/sound-player`, `tools/bindgen`, `tools/cpp2blood`, `packages/platform`, `packages/gfx`, `packages/audio`, `packages/interop`). Phases 5–7 (`ui-kit`, `engine`, `windows`, `packager`, `voxel-architect-lite`) are still planned.
 
 ### How can I help?
 

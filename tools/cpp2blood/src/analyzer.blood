@@ -1,0 +1,276 @@
+namespace tools.cpp2blood
+
+pub struct Hazard {
+    line: u64
+    kind: str
+    snippet: str
+}
+
+pub struct CppField {
+    name: str
+    cpp_type: str
+}
+
+pub struct CppStruct {
+    name: str
+    fields: Vec<CppField>
+}
+
+pub struct CppMethod {
+    owner: str
+    name: str
+    ret_type: str
+    raw_params: str
+    is_static: bool
+}
+
+pub struct Analysis {
+    structs: Vec<CppStruct>
+    methods: Vec<CppMethod>
+    hazards: Vec<Hazard>
+}
+
+fn is_ident(b: u8) -> bool {
+    (b >= 65u8 && b <= 90u8) || (b >= 97u8 && b <= 122u8) || (b >= 48u8 && b <= 57u8) || b == 95u8
+}
+
+fn strip_prefix_word(s: str, prefix: str) -> str {
+    if s.starts_with(prefix) {
+        return s[prefix.len()..s.len()].clone().trim()
+    }
+    s.clone()
+}
+
+pub fn map_cpp_type(raw: str) -> str {
+    let t = raw.trim()
+    t = strip_prefix_word(t, "const ")
+    if t.ends_with("&") {
+        t = t[0u64..t.len() - 1u64].clone().trim()
+    }
+    if t == "void" {
+        return ""
+    }
+    if t.starts_with("std::vector<") && t.ends_with(">") {
+        let inner = t[12u64..t.len() - 1u64].clone()
+        return "Vec<${map_cpp_type(inner)}>"
+    }
+    if t == "std::string" {
+        return "str"
+    }
+    if t == "uint8_t" || t == "unsigned char" {
+        return "u8"
+    }
+    if t == "int8_t" || t == "signed char" {
+        return "i8"
+    }
+    if t == "uint16_t" || t == "unsigned short" {
+        return "u16"
+    }
+    if t == "int16_t" || t == "short" {
+        return "i16"
+    }
+    if t == "uint32_t" || t == "unsigned int" {
+        return "u32"
+    }
+    if t == "int32_t" || t == "int" {
+        return "i32"
+    }
+    if t == "uint64_t" || t == "unsigned long long" || t == "size_t" {
+        return "u64"
+    }
+    if t == "int64_t" || t == "long long" {
+        return "i64"
+    }
+    if t == "float" {
+        return "f32"
+    }
+    if t == "double" {
+        return "f64"
+    }
+    if t == "bool" {
+        return "bool"
+    }
+    if t.contains("*") {
+        return "u64 /* raw pointer */"
+    }
+    t
+}
+
+fn split_last_ident(s: str) -> (str, str) {
+    let t = s.trim()
+    let end = t.len()
+    if end == 0u64 {
+        return ("", "")
+    }
+    let start = end
+    while start > 0u64 && is_ident(t.byte(start - 1u64)) {
+        start = start - 1u64
+    }
+    if start == end {
+        return (t, "")
+    }
+    (t[0u64..start].clone().trim(), t[start..end].clone())
+}
+
+fn extract_name_after(s: str, kw: str) -> str {
+    let rest = s[kw.len()..s.len()].clone().trim()
+    let end = 0u64
+    while end < rest.len() && is_ident(rest.byte(end)) {
+        end = end + 1u64
+    }
+    if end == 0u64 {
+        return ""
+    }
+    rest[0u64..end].clone()
+}
+
+pub fn analyze_cpp(source: str) -> Analysis {
+    let structs: Vec<CppStruct> = Vec.new()
+    let methods: Vec<CppMethod> = Vec.new()
+    let hazards: Vec<Hazard> = Vec.new()
+
+    let in_struct = false
+    let cur_struct_name = ""
+    let cur_fields: Vec<CppField> = Vec.new()
+    let in_class = false
+    let cur_class_name = ""
+    let line_no = 0u64
+
+    let lines = source.lines()
+    for line in lines {
+        line_no = line_no + 1u64
+        let t = line.trim()
+
+        if t.len() == 0u64 || t.starts_with("//") || t.starts_with("#") {
+            continue
+        }
+
+        // Hazard scan
+        if t.contains("template") {
+            hazards.push(Hazard { line: line_no, kind: "template", snippet: t.clone() })
+        }
+        if t.contains("virtual ") || t.contains("override") {
+            hazards.push(Hazard { line: line_no, kind: "virtual-dispatch", snippet: t.clone() })
+        }
+        if t.contains("throw ") || t.contains("try ") || t.contains("catch ") {
+            hazards.push(Hazard { line: line_no, kind: "exception", snippet: t.clone() })
+        }
+        if t.contains("std::thread") || t.contains("std::mutex") {
+            hazards.push(Hazard { line: line_no, kind: "threading", snippet: t.clone() })
+        }
+        if t.contains("std::unordered_map") {
+            hazards.push(Hazard { line: line_no, kind: "stl-map", snippet: t.clone() })
+        }
+        if t.contains("*") {
+            hazards.push(Hazard { line: line_no, kind: "raw-pointer", snippet: t.clone() })
+        }
+
+        if t.starts_with("struct ") && t.ends_with("{") {
+            in_struct = true
+            cur_struct_name = extract_name_after(t, "struct ")
+            cur_fields = Vec.new()
+            continue
+        }
+
+        if t.starts_with("class ") && t.ends_with("{") {
+            in_class = true
+            cur_class_name = extract_name_after(t, "class ")
+            continue
+        }
+
+        if t.starts_with("};") {
+            if in_struct {
+                structs.push(CppStruct { name: cur_struct_name.clone(), fields: move cur_fields })
+                cur_fields = Vec.new()
+                in_struct = false
+            }
+            if in_class {
+                in_class = false
+            }
+            continue
+        }
+
+        if in_struct && t.ends_with(";") && !t.contains("(") {
+            let decl = t[0u64..t.len() - 1u64].clone().trim()
+            let (ty, name) = split_last_ident(decl)
+            if ty.len() > 0u64 && name.len() > 0u64 {
+                cur_fields.push(CppField { name: name, cpp_type: ty })
+            }
+            continue
+        }
+
+        if in_class && t.ends_with(";") && t.contains("(") && t.contains(")") && !t.starts_with("public:") && !t.starts_with("private:") && !t.starts_with("protected:") {
+            let decl = t[0u64..t.len() - 1u64].clone().trim()
+            let is_static = decl.starts_with("static ")
+            if is_static {
+                decl = strip_prefix_word(decl, "static ")
+            }
+            let parsed_m: Option<CppMethod> = try {
+                let open = decl.find("(")?
+                let close = decl.find_from(")", open + 1u64)?
+                let head = decl[0u64..open].clone().trim()
+                let params_raw = decl[open + 1u64..close].clone().trim()
+                let (ret_raw, mname) = split_last_ident(head)
+                if mname.len() > 0u64 {
+                    Option.Some(CppMethod {
+                        owner: cur_class_name.clone(),
+                        name: mname,
+                        ret_type: ret_raw,
+                        raw_params: params_raw,
+                        is_static: is_static,
+                    })
+                } else {
+                    Option.None<CppMethod>
+                }
+            } catch {
+                _ => Option.None<CppMethod>
+            }
+            if parsed_m is .Some(m) {
+                methods.push(m)
+            }
+        }
+    }
+
+    Analysis { structs: move structs, methods: move methods, hazards: move hazards }
+}
+
+pub fn emit_skeleton(module_ns: str, a: Analysis) -> str {
+    let out = std.bytes.Bytes.new()
+    out.push_str("// Skeleton generated by marrow-cpp2blood — port bodies manually.\n")
+    out.push_str("namespace ${module_ns}\n\n")
+
+    for s in a.structs {
+        out.push_str("pub struct ${s.name} {\n")
+        for f in s.fields {
+            out.push_str("    ${f.name}: ${map_cpp_type(f.cpp_type)}\n")
+        }
+        out.push_str("}\n\n")
+    }
+
+    for m in a.methods {
+        let ret = map_cpp_type(m.ret_type)
+        let prefix = if m.owner.len() > 0u64 { "${m.owner}." } else { "" }
+        out.push_str("pub fn ${prefix}${m.name}(/* ${m.raw_params} */)")
+        if ret.len() > 0u64 {
+            out.push_str(" -> ${ret}")
+        }
+        out.push_str(" {\n    // TODO: port body from C++\n}\n\n")
+    }
+    try { out.to_str()? } catch { _ => "" }
+}
+
+pub fn emit_report(path: str, a: Analysis) -> str {
+    let out = std.bytes.Bytes.new()
+    out.push_str("# Porting Report: ${path}\n\n")
+    out.push_str("- Structs found: ${a.structs.len()}\n")
+    out.push_str("- Methods found: ${a.methods.len()}\n")
+    out.push_str("- Hazards found: ${a.hazards.len()}\n")
+
+    if a.hazards.len() > 0u64 {
+        out.push_str("\n## Hazards\n\n")
+        for h in a.hazards {
+            out.push_str("- Line ${h.line} [${h.kind}]: `${h.snippet}`\n")
+        }
+    }
+    try { out.to_str()? } catch { _ => "" }
+}

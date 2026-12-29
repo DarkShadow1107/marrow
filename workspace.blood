@@ -7,7 +7,9 @@ Workspace {
         "packages/platform",
         "packages/gfx",
         "packages/audio",
+        "packages/interop",
         "tools/bindgen",
+        "tools/cpp2blood",
         "examples/sound-player",
         "examples/triangle",
     ]

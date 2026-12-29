@@ -1,15 +1,20 @@
-# `tools/cpp2blood`
+# `tools/cpp2blood` (`marrow-cpp2blood`)
 
-**Status:** Planned — Phase 4
+**Status:** Phase 4 — v0.1 implemented in pure Blood.
 
-## Purpose
+## What v0.1 does
 
-Incremental C++ to Blood porting assistant reading a C++ project via `compile_commands.json` (libclang).
+- Parses C++ header files to extract `struct` fields and `class` method declarations.
+- Flags porting hazards with line numbers (`template`, `virtual-dispatch`, `exception`, `threading`, `stl-map`, `raw-pointer`).
+- Maps common C++ types (`uint8_t`, `uint32_t`, `int`, `float`, `double`, `std::string`, `std::vector<T>`) to Blood types.
+- Emits either a Blood skeleton (`emit_skeleton`) or a Markdown porting report (`--report`).
 
-## Planned contents
+## Usage
 
-- Blood skeleton emitter for structs, enums, free functions and method signatures
-- Porting report flagging constructs needing manual work (templates, virtual inheritance, raw pointers, exceptions, globals, threads)
-- C ABI shim generator for strangler-pattern module-by-module migration
+```powershell
+blood build tools.cpp2blood.main -o build/marrow-cpp2blood.exe
+.\build\marrow-cpp2blood.exe path\to\Compression.hpp --ns voxel.compression
+.\build\marrow-cpp2blood.exe path\to\Compression.hpp --report
+```
 
 See [PLAN.md §4.2](../../PLAN.md#42-cpp2blood-porting-assistant) and [docs/porting-guide.md](../../docs/porting-guide.md).

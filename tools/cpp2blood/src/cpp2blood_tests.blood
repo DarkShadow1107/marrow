@@ -1,0 +1,30 @@
+namespace tools.cpp2blood
+
+test "map_cpp_type handles primitives and std::vector" {
+    assert map_cpp_type("uint8_t") == "u8"
+    assert map_cpp_type("uint32_t") == "u32"
+    assert map_cpp_type("const std::vector<uint8_t>&") == "Vec<u8>"
+    assert map_cpp_type("std::string") == "str"
+    assert map_cpp_type("void") == ""
+}
+
+test "analyze_cpp extracts struct, static methods, and hazards" {
+    let sample = "struct RLEPair {\n    uint8_t type;\n    uint32_t count;\n};\nclass Compression {\npublic:\n    static std::vector<RLEPair> compress(const std::vector<uint8_t>& data);\n    virtual void flush();\n};\n"
+    let a = analyze_cpp(sample)
+    assert a.structs.len() == 1u64
+    assert a.structs[0u64].name == "RLEPair"
+    assert a.structs[0u64].fields.len() == 2u64
+    assert a.methods.len() == 2u64
+    assert a.methods[0u64].owner == "Compression"
+    assert a.methods[0u64].name == "compress"
+    assert a.methods[0u64].is_static
+    assert a.hazards.len() == 1u64
+    assert a.hazards[0u64].kind == "virtual-dispatch"
+
+    let skel = emit_skeleton("voxel.compression", a)
+    assert skel.contains("pub struct RLEPair")
+    assert skel.contains("type: u8")
+    assert skel.contains("count: u32")
+    assert skel.contains("pub fn Compression.compress(")
+    assert skel.contains("-> Vec<RLEPair>")
+}

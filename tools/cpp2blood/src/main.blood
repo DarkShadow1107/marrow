@@ -1,0 +1,36 @@
+namespace tools.cpp2blood
+
+pub fn main() fails { std.sys.IoError, std.Malformed } {
+    provide { std.sys.Host } {
+        let args = std.os.args()
+        if args.len() == 0u64 {
+            std.sys.Stdio.eprintln("usage: marrow-cpp2blood <file.hpp> [--ns MODULE] [--report]")
+            return
+        }
+        let path = args[0u64].clone()
+        let module_ns = "ported"
+        let report_only = false
+        let i = 1u64
+        while i < args.len() {
+            let a = args[i].clone()
+            if a == "--report" {
+                report_only = true
+                i = i + 1u64
+            } else if a == "--ns" && i + 1u64 < args.len() {
+                module_ns = args[i + 1u64].clone()
+                i = i + 2u64
+            } else {
+                i = i + 1u64
+            }
+        }
+
+        let source = std.sys.Fs.read_text(path)?
+        let analysis = analyze_cpp(source)
+        let output = if report_only {
+            emit_report(path, analysis)
+        } else {
+            emit_skeleton(module_ns, analysis)
+        }
+        std.sys.Stdio.write_out(output)?
+    }
+}

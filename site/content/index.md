@@ -8,15 +8,17 @@ slug: index
 
 Marrow is an open-source toolkit for building games, GUI apps and Windows desktop apps in the Blood programming language. Marrow is to Blood what React is to JavaScript — a community library/framework layer built on Blood's public toolchain, not part of the language.
 
-**Community project** — not affiliated with or endorsed by the Blood team (`anomalyco/blood`). **Status:** pre-alpha / planning — nothing is usable yet.
+**Community project** — not affiliated with or endorsed by the Blood team (`anomalyco/blood`). **Status:** pre-alpha — Phases 0–4 v0.1 implemented (`sys/glfw`, `sys/opengl`, `sys/miniaudio`, `tools/bindgen`, `tools/cpp2blood`, `packages/platform`, `packages/gfx`, `packages/audio`, `packages/interop`); Phases 5–7 planned.
 
-## What's inside (planned)
+Tags: `blood-lang` · `blood-language` · `gamedev` · `gui` · `windows` · `win32` · `opengl` · `vulkan` · `bindgen` · `ffi` · `cpp-to-blood` · `wasm`
 
-- `tools/bindgen` (`marrow-bindgen`): C headers, Khronos XML and Microsoft `win32metadata` to Blood bindings + safe wrappers (Phase 2).
-- `tools/cpp2blood`: C++ skeleton emitter, C ABI shim generator and porting report (Phase 4).
-- `tools/packager` (`marrow-pack`): app manifest, icons, MSIX, installer template, winget manifest and signing (Phase 6).
-- `sys/*`: raw generated bindings for `glfw`, `sdl3`, `opengl`, `vulkan`, `miniaudio`, `stb`, `cimgui` and `win32` (Phases 1–2, 6).
-- `packages/*`: safe, effect-typed libraries (`math`, `platform`, `gfx` with OpenGL + Vulkan, `audio`, `imgui`, `interop`, `ui-kit`, `engine`, `windows`).
+## What's inside
+
+- `sys/glfw`, `sys/opengl`, `sys/miniaudio`: hand-written bindings (v0.1, Phase 1).
+- `tools/bindgen` (`marrow-bindgen`): JSON-driven C header/shim to Blood bindings generator (v0.1, Phase 2).
+- `packages/platform`, `packages/gfx` (OpenGL v0.1; Vulkan planned), `packages/audio`: safe, effect-typed wrappers (v0.1, Phase 3).
+- `packages/interop` & `tools/cpp2blood`: generational handle table, ABI checks, C++ skeleton/report analyzer (v0.1, Phase 4).
+- `packages/ui-kit`, `packages/engine`, `packages/windows`, `tools/packager`: planned (Phases 5–6).
 
 ## Why Windows
 

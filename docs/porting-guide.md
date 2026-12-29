@@ -1,6 +1,6 @@
 # C++ to Blood Porting Guide
 
-> **Status:** stub — Blood equivalents are marked `TBD` until Phase 0 completes and real Blood syntax/semantics are verified in [FINDINGS.md](FINDINGS.md).
+> **Status:** updated with verified Blood `v0.0.26` equivalents from `blood guide` and [FINDINGS.md](FINDINGS.md).
 
 ## Purpose
 
@@ -8,21 +8,22 @@ This guide documents how to migrate an existing C++ codebase (starting with **Vo
 
 ## The "strangler" migration pattern
 
-1. Pick one leaf module with clear inputs/outputs (for example noise or world generation).
-2. Put a plain C ABI shim in front of the module boundary (`tools/cpp2blood` will help generate this in Phase 4).
-3. Reimplement the module in Blood and verify it matches the C++ output using golden tests (same seed → same world data).
-4. Switch callers to the Blood module, remove the C++ implementation, and repeat for the next module.
+1. Pick one leaf module with clear inputs/outputs (for example compression, math, or noise/world generation).
+2. Run `tools/cpp2blood` to inspect hazards and generate a Blood skeleton.
+3. Put a plain C ABI shim in front of the module boundary and validate compatibility with `packages/interop` (`AbiVersion`, `check_abi`, `HandleTable<T>`).
+4. Reimplement the module in Blood and verify it matches the C++ output using golden tests (same input/seed → same output).
+5. Switch callers to the Blood module, remove the C++ implementation, and repeat for the next module.
 
-## C++ to Blood idiom map
+## C++ to Blood idiom map (verified on Blood `v0.0.26`)
 
 | C++ construct | Blood equivalent | Notes |
 |---|---|---|
-| Classes / structs with methods | TBD after Phase 0 | Record data layout rules for FFI |
-| RAII / destructors | TBD after Phase 0 | Check drop/cleanup semantics for wrapped C handles |
-| Templates | TBD after Phase 0 | Check generics vs. specialization |
-| Inheritance / virtual dispatch | TBD after Phase 0 | Likely composition / interfaces / multiple dispatch |
-| Raw pointers | TBD after Phase 0 | Confine to `sys/` and `packages/interop/` |
-| Exceptions | TBD after Phase 0 | Map to typed failure effects |
-| Globals / singletons | TBD after Phase 0 | Pass explicitly via typed effects / services |
-| `std::thread` / `std::mutex` | TBD after Phase 0 | Evaluate Blood structured concurrency |
-| STL containers (`vector`, `unordered_map`, `string`) | TBD after Phase 0 | Map to stdlib collections |
+| Classes / structs with methods | `pub struct Name { .. }` + `pub fn Name.method(..)` | Data and functions are separate; no inheritance |
+| RAII / destructors | `defer` / `errdefer` + `linear` types | `errdefer` runs only on failure |
+| Templates | Generics `<T>` / `<T: Trait>` | No C++ SFINAE or variadic template specialization |
+| Inheritance / virtual dispatch | `enum` + `match`, or `service` with swappable layers | No `dyn` trait objects yet |
+| Raw pointers | `std.ffi.{Ptr, MutPtr}` or `u64` opaque handles | Confine to `sys/` and `packages/interop/` |
+| Exceptions (`try`/`throw`/`catch`) | Typed failures: `fails { E }`, `?`, `try { .. } catch { .. }` | Explicit in function signatures |
+| Globals / singletons | Explicit `needs { Service }` + `provide { .. }` | Swappable in tests with fake layers |
+| `std::thread` / `std::mutex` | `scope`, `fork`, `par_map`, `std.sync.{Mutex, Atomic, Channel}` | Structured concurrency with `PoolTasks` |
+| STL containers | `Vec<T>`, `Map<K, V>`, `Set<T>`, `str`, `std.bytes.Bytes` | Use `std.SecureMap` for untrusted keys |
