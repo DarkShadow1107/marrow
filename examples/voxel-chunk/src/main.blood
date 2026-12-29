@@ -1,0 +1,88 @@
+namespace examples.voxel_chunk
+
+@derive(Copy)
+pub struct ChunkCoord {
+    cx: i32
+    cz: i32
+}
+
+@derive(Copy)
+pub struct ChunkStats {
+    solid_voxels: u64
+    visible_faces: u64
+}
+
+fn terrain_height(wx: i32, wz: i32) -> i32 {
+    let h = 6i32 + ((wx * 7i32 + wz * 13i32) & 7i32)
+    std.num.clamp<i32>(h, 1i32, 15i32)
+}
+
+fn is_solid(coord: ChunkCoord, lx: i32, ly: i32, lz: i32) -> bool {
+    if ly < 0i32 || ly >= 16i32 {
+        return false
+    }
+    let wx = coord.cx * 16i32 + lx
+    let wz = coord.cz * 16i32 + lz
+    ly <= terrain_height(wx, wz)
+}
+
+pub fn mesh_chunk(coord: ChunkCoord) -> ChunkStats {
+    let solid = 0u64
+    let faces = 0u64
+    let x = 0i32
+    while x < 16i32 {
+        let z = 0i32
+        while z < 16i32 {
+            let y = 0i32
+            while y < 16i32 {
+                if is_solid(coord, x, y, z) {
+                    solid = solid + 1u64
+                    if !is_solid(coord, x + 1i32, y, z) { faces = faces + 1u64 }
+                    if !is_solid(coord, x - 1i32, y, z) { faces = faces + 1u64 }
+                    if !is_solid(coord, x, y + 1i32, z) { faces = faces + 1u64 }
+                    if !is_solid(coord, x, y - 1i32, z) { faces = faces + 1u64 }
+                    if !is_solid(coord, x, y, z + 1i32) { faces = faces + 1u64 }
+                    if !is_solid(coord, x, y, z - 1i32) { faces = faces + 1u64 }
+                }
+                y = y + 1i32
+            }
+            z = z + 1i32
+        }
+        x = x + 1i32
+    }
+    ChunkStats { solid_voxels: solid, visible_faces: faces }
+}
+
+pub fn main() fails { std.sys.IoError } {
+    provide { std.sys.Host } {
+        provide { std.tasks.PoolTasks } {
+            let coords: Vec<ChunkCoord> = Vec.new()
+            let cx = 0i32
+            while cx < 4i32 {
+                let cz = 0i32
+                while cz < 4i32 {
+                    coords.push(ChunkCoord { cx: cx, cz: cz })
+                    cz = cz + 1i32
+                }
+                cx = cx + 1i32
+            }
+            let stats = std.tasks.par_map(coords, mesh_chunk)
+            let total_solid = 0u64
+            let total_faces = 0u64
+            for st in stats {
+                total_solid = total_solid + st.solid_voxels
+                total_faces = total_faces + st.visible_faces
+            }
+            let n = stats.len()
+            std.sys.Stdio.write_out("meshed ${n} chunks: solid=${total_solid} visible_faces=${total_faces}\n")?
+        }
+    }
+}
+
+test "voxel chunk mesher produces deterministic culled faces" {
+    let st = mesh_chunk(ChunkCoord { cx: 0i32, cz: 0i32 })
+    assert st.solid_voxels > 0u64
+    assert st.visible_faces > 0u64
+    // Culled face count must be strictly less than 6 * solid_voxels
+    assert st.visible_faces < st.solid_voxels * 6u64
+}

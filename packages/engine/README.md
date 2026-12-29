@@ -1,16 +1,13 @@
-# `packages/engine`
+# `packages/engine` (`marrow.engine`)
 
-**Status:** Planned — Phase 5
+**Status:** Phase 5 — v0.1 implemented (zero `std.Unsafe`).
 
-## Purpose
+## What v0.1 provides
 
-Lightweight game and simulation runtime layer for Blood.
+- `FixedStepper` + `LoopConfig` — fixed-timestep simulation loop with frame-dt clamping, substep cap, and interpolation `alpha()`
+- Generational ECS: `Entity`, `World` (`spawn`/`despawn`/`is_alive` with slot reuse and stale-handle safety), and `ComponentStore<T: std.Storable>`
+- Parallel job execution verified with Blood's structured concurrency (`std.tasks.par_map` over `PoolTasks`)
 
-## Planned contents
+## Planned next
 
-- Fixed-timestep update loop with interpolated rendering, frame timing and vsync control
-- ECS (archetype or sparse-set), scenes and serialization
-- Job system built on Blood structured concurrency
-- Asset pipeline (textures, audio, shaders) and hot reload
-
-See [PLAN.md §4.4](../../PLAN.md#44-engineruntime).
+- Scene graph, serialization and asset hot-reload (reusing Blood's first-party `watch` package)

@@ -1,0 +1,42 @@
+namespace marrow.engine
+
+@derive(Copy)
+pub struct LoopConfig {
+    fixed_dt: f64 = 0.0166666667
+    max_frame_dt: f64 = 0.25
+    max_substeps: u32 = 8u32
+}
+
+@derive(Copy)
+pub struct FixedStepper {
+    accumulator: f64 = 0.0
+    tick: u64 = 0u64
+    config: LoopConfig = LoopConfig {}
+}
+
+pub fn FixedStepper.new(config: LoopConfig) -> FixedStepper {
+    FixedStepper {
+        accumulator: 0.0,
+        tick: 0u64,
+        config: config,
+    }
+}
+
+pub fn FixedStepper.step(mut s: FixedStepper, frame_dt: f64) -> u32 {
+    let clamped = std.num.clamp<f64>(frame_dt, 0.0, s.config.max_frame_dt)
+    s.accumulator = s.accumulator + clamped
+    let steps = 0u32
+    while s.accumulator >= s.config.fixed_dt && steps < s.config.max_substeps {
+        s.accumulator = s.accumulator - s.config.fixed_dt
+        s.tick = s.tick + 1u64
+        steps = steps + 1u32
+    }
+    steps
+}
+
+pub fn FixedStepper.alpha(s: FixedStepper) -> f64 {
+    if s.config.fixed_dt <= 0.0 {
+        return 0.0
+    }
+    s.accumulator / s.config.fixed_dt
+}

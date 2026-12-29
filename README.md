@@ -14,7 +14,7 @@ Marrow is an open-source toolkit for building games, GUI apps and Windows deskto
 
 > **Community project** — not affiliated with or endorsed by the Blood team (`anomalyco/blood`).
 >
-> **Status:** pre-alpha — Phases 0–4 v0.1 implemented (`sys/glfw`, `sys/opengl`, `sys/miniaudio`, `tools/bindgen`, `tools/cpp2blood`, `packages/platform`, `packages/gfx`, `packages/audio`, `packages/interop`); Phases 5–7 planned. See [PLAN.md](PLAN.md).
+> **Status:** pre-alpha — Phases 0–5 v0.1 implemented; Phases 6–7 (`windows`, `packager`, `voxel-architect-lite`) planned. See [PLAN.md](PLAN.md).
 
 ## What's inside
 
@@ -30,8 +30,9 @@ Marrow is an open-source toolkit for building games, GUI apps and Windows deskto
 | `tools/cpp2blood` | C++ header analyzer emitting Blood skeletons + porting hazard reports | **v0.1** (Phase 4) |
 | `sys/sdl3`, `sys/vulkan`, `sys/stb`, `sys/cimgui`, `sys/win32` | Additional generated bindings | Planned (Phases 2, 6) |
 | `packages/imgui` | Safe immediate-mode wrapper over cimgui (migration bridge) | Planned (Phase 3) |
-| `packages/ui-kit` | Components on Blood's native `ui`: docking, inspector, node editor, gizmo, themes | Planned (Phase 5) |
-| `packages/engine` | Fixed-step loop, ECS, scenes, asset pipeline, hot reload, structured-concurrency jobs | Planned (Phase 5) |
+| `packages/ui-kit` | Docking layout, inspector model, validated node graph and theme tokens | **v0.1** (Phase 5) |
+| `packages/engine` | Fixed-step loop, generational ECS (`World`, `ComponentStore`), parallel jobs | **v0.1** (Phase 5) |
+| `examples/voxel-chunk`, `examples/node-editor` | Multithreaded chunk meshing + Mob AI node-editor demos | **v0.1** (Phase 5) |
 | `packages/windows` | Win32 window/message loop, DPI v2, dark mode/Mica, tray, toasts, dialogs, known folders | Planned (Phase 6) |
 | `tools/packager` | `marrow-pack`: manifest, MSIX, installer template, winget manifest, code signing | Planned (Phase 6) |
 

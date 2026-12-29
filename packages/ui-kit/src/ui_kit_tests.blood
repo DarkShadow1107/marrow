@@ -1,0 +1,40 @@
+namespace marrow.ui_kit
+
+test "dock split_rect partitions horizontally and vertically" {
+    let root = Rect { x: 0.0f32, y: 0.0f32, w: 1000.0f32, h: 600.0f32 }
+    let (left, right) = split_rect(root, SplitAxis.Horizontal, 0.25f32)
+    assert left.w == 250.0f32
+    assert right.x == 250.0f32
+    assert right.w == 750.0f32
+
+    let (top, bot) = split_rect(root, SplitAxis.Vertical, 0.5f32)
+    assert top.h == 300.0f32
+    assert bot.y == 300.0f32
+    assert bot.h == 300.0f32
+}
+
+test "inspector model tracks fields" {
+    let m = InspectorModel.new("Chunk Settings")
+    m.add_field(PropField { name: "Seed", value: PropValue.Int(1337i64) })
+    m.add_field(PropField { name: "Wireframe", value: PropValue.Bool(false) })
+    assert m.field_count() == 2u64
+}
+
+test "node graph validates links" {
+    let g = NodeGraph.new()
+    let a = g.add_node("Perception", 0.0f32, 0.0f32)
+    let b = g.add_node("Chase", 220.0f32, 0.0f32)
+    assert g.node_count() == 2u64
+    assert g.connect(a, 0u32, b, 0u32)
+    assert !g.connect(a, 0u32, a, 0u32)
+    assert !g.connect(a, 0u32, b, 0u32)
+    assert !g.connect(a, 0u32, 999u32, 0u32)
+    assert g.link_count() == 1u64
+}
+
+test "theme tokens differ between dark and light" {
+    let d = ThemeTokens.dark()
+    let l = ThemeTokens.light()
+    assert d.bg != l.bg
+    assert d.accent != l.accent
+}

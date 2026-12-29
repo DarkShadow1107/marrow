@@ -1,0 +1,7 @@
+Package {
+    name: "examples.node_editor"
+    entry: "examples.node_editor.main"
+    deps: [
+        Dep { name: "marrow.ui_kit" }
+    ]
+}

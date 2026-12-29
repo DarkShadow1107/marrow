@@ -1,0 +1,76 @@
+namespace marrow.ui_kit
+
+pub struct Node {
+    id: u32
+    title: str
+    x: f32
+    y: f32
+}
+
+@derive(Copy, Eq)
+pub struct Link {
+    from_node: u32
+    from_pin: u32
+    to_node: u32
+    to_pin: u32
+}
+
+pub struct NodeGraph {
+    nodes: Vec<Node>
+    links: Vec<Link>
+    next_id: u32 = 1u32
+}
+
+pub fn NodeGraph.new() -> NodeGraph {
+    NodeGraph {
+        nodes: Vec.new(),
+        links: Vec.new(),
+        next_id: 1u32,
+    }
+}
+
+pub fn NodeGraph.has_node(g: NodeGraph, id: u32) -> bool {
+    for n in g.nodes {
+        if n.id == id {
+            return true
+        }
+    }
+    false
+}
+
+pub fn NodeGraph.add_node(mut g: NodeGraph, title: str, x: f32, y: f32) -> u32 {
+    let id = g.next_id
+    g.next_id = g.next_id + 1u32
+    g.nodes.push(Node { id: id, title: title.clone(), x: x, y: y })
+    id
+}
+
+pub fn NodeGraph.connect(mut g: NodeGraph, from_node: u32, from_pin: u32, to_node: u32, to_pin: u32) -> bool {
+    if from_node == to_node {
+        return false
+    }
+    if !g.has_node(from_node) || !g.has_node(to_node) {
+        return false
+    }
+    let candidate = Link {
+        from_node: from_node,
+        from_pin: from_pin,
+        to_node: to_node,
+        to_pin: to_pin,
+    }
+    for existing in g.links {
+        if existing == candidate {
+            return false
+        }
+    }
+    g.links.push(candidate)
+    true
+}
+
+pub fn NodeGraph.node_count(g: NodeGraph) -> u64 {
+    g.nodes.len()
+}
+
+pub fn NodeGraph.link_count(g: NodeGraph) -> u64 {
+    g.links.len()
+}

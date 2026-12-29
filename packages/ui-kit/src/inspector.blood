@@ -1,0 +1,34 @@
+namespace marrow.ui_kit
+
+pub enum PropValue {
+    Bool(bool)
+    Int(i64)
+    Float(f64)
+    Text(str)
+}
+
+pub struct PropField {
+    name: str
+    value: PropValue
+    read_only: bool = false
+}
+
+pub struct InspectorModel {
+    title: str
+    fields: Vec<PropField>
+}
+
+pub fn InspectorModel.new(title: str) -> InspectorModel {
+    InspectorModel {
+        title: title.clone(),
+        fields: Vec.new(),
+    }
+}
+
+pub fn InspectorModel.add_field(mut m: InspectorModel, move f: PropField) {
+    m.fields.push(move f)
+}
+
+pub fn InspectorModel.field_count(m: InspectorModel) -> u64 {
+    m.fields.len()
+}

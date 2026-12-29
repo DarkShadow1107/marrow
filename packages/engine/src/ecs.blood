@@ -1,0 +1,127 @@
+namespace marrow.engine
+
+@derive(Copy, Eq)
+pub struct Entity {
+    id: u32
+    gen: u32
+}
+
+pub struct World {
+    priv gens: Vec<u32>
+    priv alive: Vec<bool>
+    priv count: u64
+}
+
+pub fn World.new() -> World {
+    World {
+        gens: Vec.new(),
+        alive: Vec.new(),
+        count: 0u64,
+    }
+}
+
+pub fn World.alive_count(w: World) -> u64 {
+    w.count
+}
+
+pub fn World.is_alive(w: World, e: Entity) -> bool {
+    if e.gen == 0u32 {
+        return false
+    }
+    let idx = e.id.to_u64()
+    if idx >= w.gens.len() {
+        return false
+    }
+    w.alive[idx] && w.gens[idx] == e.gen
+}
+
+pub fn World.spawn(mut w: World) -> Entity {
+    let i = 0u64
+    let n = w.alive.len()
+    while i < n {
+        if !w.alive[i] {
+            let _a = try { std.Vec.replace(mut w.alive, i, true)? } catch { _ => false }
+            w.count = w.count + 1u64
+            return Entity { id: i.to_u32(), gen: w.gens[i] }
+        }
+        i = i + 1u64
+    }
+    let idx = w.gens.len()
+    w.gens.push(1u32)
+    w.alive.push(true)
+    w.count = w.count + 1u64
+    Entity { id: idx.to_u32(), gen: 1u32 }
+}
+
+pub fn World.despawn(mut w: World, e: Entity) -> bool {
+    if !w.is_alive(e) {
+        return false
+    }
+    let idx = e.id.to_u64()
+    let _a = try { std.Vec.replace(mut w.alive, idx, false)? } catch { _ => false }
+    let next_gen = w.gens[idx] + 1u32
+    let final_gen = if next_gen == 0u32 { 1u32 } else { next_gen }
+    let _g = try { std.Vec.replace(mut w.gens, idx, final_gen)? } catch { _ => 0u32 }
+    w.count = w.count - 1u64
+    true
+}
+
+pub struct ComponentStore<T: std.Storable> {
+    priv slots: Vec<Option<T>>
+    priv gens: Vec<u32>
+    priv count: u64
+}
+
+pub fn ComponentStore.new<T: std.Storable>() -> ComponentStore<T> {
+    ComponentStore {
+        slots: Vec.new(),
+        gens: Vec.new(),
+        count: 0u64,
+    }
+}
+
+pub fn ComponentStore.len<T: std.Storable>(s: ComponentStore<T>) -> u64 {
+    s.count
+}
+
+pub fn ComponentStore.has<T: std.Storable>(s: ComponentStore<T>, e: Entity) -> bool {
+    if e.gen == 0u32 {
+        return false
+    }
+    let idx = e.id.to_u64()
+    if idx >= s.gens.len() || s.gens[idx] != e.gen {
+        return false
+    }
+    match s.slots.get_view(idx) {
+        .Some(slot) => slot.is_some()
+        .None => false
+    }
+}
+
+pub fn ComponentStore.set<T: std.Storable>(mut s: ComponentStore<T>, e: Entity, move val: T) {
+    let idx = e.id.to_u64()
+    while s.slots.len() <= idx {
+        s.slots.push(Option.None<T>)
+        s.gens.push(0u32)
+    }
+    let had_value = match s.slots.get_view(idx) {
+        .Some(slot) => slot.is_some()
+        .None => false
+    }
+    let _old: Option<T> = try { std.Vec.replace(mut s.slots, idx, Option.Some(move val))? } catch { _ => Option.None<T> }
+    let _g = try { std.Vec.replace(mut s.gens, idx, e.gen)? } catch { _ => 0u32 }
+    if !had_value {
+        s.count = s.count + 1u64
+    }
+}
+
+pub fn ComponentStore.remove<T: std.Storable>(mut s: ComponentStore<T>, e: Entity) -> Option<T> {
+    if !s.has(e) {
+        return Option.None<T>
+    }
+    let idx = e.id.to_u64()
+    let prev: Option<T> = try { std.Vec.replace(mut s.slots, idx, Option.None<T>)? } catch { _ => Option.None<T> }
+    let _g = try { std.Vec.replace(mut s.gens, idx, 0u32)? } catch { _ => 0u32 }
+    s.count = s.count - 1u64
+    move prev
+}

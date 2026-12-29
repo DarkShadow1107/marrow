@@ -1,0 +1,29 @@
+namespace examples.node_editor
+
+pub fn build_demo_graph() -> marrow.ui_kit.NodeGraph {
+    let g = marrow.ui_kit.NodeGraph.new()
+    let n1 = g.add_node("Perception", 40.0f32, 60.0f32)
+    let n2 = g.add_node("Wander", 260.0f32, 20.0f32)
+    let n3 = g.add_node("Chase", 260.0f32, 120.0f32)
+    let _l1 = g.connect(n1, 0u32, n2, 0u32)
+    let _l2 = g.connect(n1, 1u32, n3, 0u32)
+    move g
+}
+
+pub fn main() fails { std.sys.IoError } {
+    provide { std.sys.Host } {
+        let root = marrow.ui_kit.Rect { x: 0.0f32, y: 0.0f32, w: 1280.0f32, h: 720.0f32 }
+        let (_main_area, inspector_rect) = marrow.ui_kit.split_rect(root, marrow.ui_kit.SplitAxis.Horizontal, 0.75f32)
+        let g = build_demo_graph()
+        let insp = marrow.ui_kit.InspectorModel.new("Mob AI")
+        insp.add_field(marrow.ui_kit.PropField { name: "Sight Range", value: marrow.ui_kit.PropValue.Float(16.0) })
+        insp.add_field(marrow.ui_kit.PropField { name: "Chase Speed", value: marrow.ui_kit.PropValue.Float(4.5) })
+        std.sys.Stdio.write_out("node-editor: nodes=${g.node_count()} links=${g.link_count()} inspector_w=${inspector_rect.w} fields=${insp.field_count()}\n")?
+    }
+}
+
+test "mob ai demo graph has 3 nodes and 2 links" {
+    let g = build_demo_graph()
+    assert g.node_count() == 3u64
+    assert g.link_count() == 2u64
+}

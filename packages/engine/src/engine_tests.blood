@@ -1,0 +1,68 @@
+namespace marrow.engine
+
+test "fixed stepper advances ticks and clamps frame dt" {
+    let s = FixedStepper.new(LoopConfig { fixed_dt: 0.02, max_frame_dt: 0.1, max_substeps: 4u32 })
+    let n1 = s.step(0.05)
+    assert n1 == 2u32
+    assert s.tick == 2u64
+    assert s.alpha() > 0.4 && s.alpha() < 0.6
+
+    let n2 = s.step(10.0)
+    assert n2 <= 4u32
+}
+
+test "ecs world spawn despawn and stale entity rejection" {
+    let w = World.new()
+    let e1 = w.spawn()
+    let e2 = w.spawn()
+    assert w.alive_count() == 2u64
+    assert w.is_alive(e1)
+    assert w.is_alive(e2)
+
+    assert w.despawn(e1)
+    assert !w.is_alive(e1)
+    assert !w.despawn(e1)
+    assert w.alive_count() == 1u64
+
+    let e3 = w.spawn()
+    assert e3.id == e1.id
+    assert e3.gen != e1.gen
+    assert w.is_alive(e3)
+    assert !w.is_alive(e1)
+}
+
+test "ecs component store validates entity generation" {
+    let w = World.new()
+    let store: ComponentStore<i64> = ComponentStore.new()
+    let e1 = w.spawn()
+    store.set(e1, 42i64)
+    assert store.len() == 1u64
+    assert store.has(e1)
+
+    let _d = w.despawn(e1)
+    let e2 = w.spawn()
+    assert !store.has(e2)
+    let removed = store.remove(e1)
+    assert removed is .Some(42i64)
+    assert store.len() == 0u64
+}
+
+fn double_i64(x: i64) -> i64 {
+    x * 2i64
+}
+
+test "structured concurrency par_map runs cleanly" {
+    provide { std.tasks.PoolTasks } {
+        let items: Vec<i64> = Vec.new()
+        items.push(1i64)
+        items.push(2i64)
+        items.push(3i64)
+        items.push(4i64)
+        let doubled = std.tasks.par_map(items, double_i64)
+        let sum = 0i64
+        for v in doubled {
+            sum = sum + v
+        }
+        assert sum == 20i64
+    }
+}

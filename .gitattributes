@@ -10,3 +10,5 @@
 *.wasm binary
 *.msix binary
 *.wav binary
+
+sys/*/csrc/** linguist-vendored

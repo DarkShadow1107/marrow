@@ -1,0 +1,30 @@
+namespace marrow.ui_kit
+
+@derive(Copy)
+pub struct ThemeTokens {
+    bg: u32
+    surface: u32
+    border: u32
+    text: u32
+    accent: u32
+}
+
+pub fn ThemeTokens.dark() -> ThemeTokens {
+    ThemeTokens {
+        bg: 0x111317FFu32,
+        surface: 0x191C22FFu32,
+        border: 0x2A2F38FFu32,
+        text: 0xE8EAEDFFu32,
+        accent: 0xF06D77FFu32,
+    }
+}
+
+pub fn ThemeTokens.light() -> ThemeTokens {
+    ThemeTokens {
+        bg: 0xFFFFFFFFu32,
+        surface: 0xF5F6F8FFu32,
+        border: 0xDCDFE4FFu32,
+        text: 0x1C1E21FFu32,
+        accent: 0xA61E2AFFu32,
+    }
+}

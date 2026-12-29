@@ -1,0 +1,35 @@
+namespace marrow.ui_kit
+
+@derive(Copy, Eq)
+pub enum SplitAxis {
+    Horizontal
+    Vertical
+}
+
+@derive(Copy)
+pub struct Rect {
+    x: f32
+    y: f32
+    w: f32
+    h: f32
+}
+
+pub fn split_rect(r: Rect, axis: SplitAxis, ratio: f32) -> (Rect, Rect) {
+    let t = std.num.clamp<f32>(ratio, 0.05f32, 0.95f32)
+    match axis {
+        .Horizontal => {
+            let left_w = r.w * t
+            (
+                Rect { x: r.x, y: r.y, w: left_w, h: r.h },
+                Rect { x: r.x + left_w, y: r.y, w: r.w - left_w, h: r.h },
+            )
+        }
+        .Vertical => {
+            let top_h = r.h * t
+            (
+                Rect { x: r.x, y: r.y, w: r.w, h: top_h },
+                Rect { x: r.x, y: r.y + top_h, w: r.w, h: r.h - top_h },
+            )
+        }
+    }
+}

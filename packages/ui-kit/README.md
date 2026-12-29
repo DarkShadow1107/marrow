@@ -1,17 +1,14 @@
-# `packages/ui-kit`
+# `packages/ui-kit` (`marrow.ui_kit`)
 
-**Status:** Planned — Phase 5
+**Status:** Phase 5 — v0.1 data models and layout primitives (zero `std.Unsafe`).
 
-## Purpose
+## What v0.1 provides
 
-Tool and editor UI components built on top of Blood's native `ui` library.
+- **Docking (`dock.blood`):** `SplitAxis`, `Rect`, and `split_rect` with clamped split ratios
+- **Inspector (`inspector.blood`):** `PropValue`, `PropField`, and `InspectorModel`
+- **Node graph (`node_graph.blood`):** `Node`, `Link`, and `NodeGraph` with validation (rejects self-loops, missing nodes, and duplicate links)
+- **Themes (`theme.blood`):** `ThemeTokens.dark()` and `ThemeTokens.light()`
 
-## Planned contents
+## Planned next
 
-- Dockable panels and layout persistence
-- Property inspector / grid
-- Node graph editor
-- 3D gizmo
-- Color/curve editors, tree view, file/asset browser, theme tokens
-
-See [PLAN.md §4.3](../../PLAN.md#43-gui-story-two-layers).
+- Bind these models directly onto Blood's first-party `ui` / `ui.kit` widgets and add 3D gizmos

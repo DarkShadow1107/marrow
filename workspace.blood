@@ -8,9 +8,13 @@ Workspace {
         "packages/gfx",
         "packages/audio",
         "packages/interop",
+        "packages/engine",
+        "packages/ui-kit",
         "tools/bindgen",
         "tools/cpp2blood",
         "examples/sound-player",
         "examples/triangle",
+        "examples/voxel-chunk",
+        "examples/node-editor",
     ]
 }

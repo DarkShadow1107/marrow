@@ -8,7 +8,7 @@ slug: index
 
 Marrow is an open-source toolkit for building games, GUI apps and Windows desktop apps in the Blood programming language. Marrow is to Blood what React is to JavaScript — a community library/framework layer built on Blood's public toolchain, not part of the language.
 
-**Community project** — not affiliated with or endorsed by the Blood team (`anomalyco/blood`). **Status:** pre-alpha — Phases 0–4 v0.1 implemented (`sys/glfw`, `sys/opengl`, `sys/miniaudio`, `tools/bindgen`, `tools/cpp2blood`, `packages/platform`, `packages/gfx`, `packages/audio`, `packages/interop`); Phases 5–7 planned.
+**Community project** — not affiliated with or endorsed by the Blood team (`anomalyco/blood`). **Status:** pre-alpha — Phases 0–5 v0.1 implemented; Phases 6–7 planned.
 
 Tags: `blood-lang` · `blood-language` · `gamedev` · `gui` · `windows` · `win32` · `opengl` · `vulkan` · `bindgen` · `ffi` · `cpp-to-blood` · `wasm`
 
@@ -18,7 +18,8 @@ Tags: `blood-lang` · `blood-language` · `gamedev` · `gui` · `windows` · `wi
 - `tools/bindgen` (`marrow-bindgen`): JSON-driven C header/shim to Blood bindings generator (v0.1, Phase 2).
 - `packages/platform`, `packages/gfx` (OpenGL v0.1; Vulkan planned), `packages/audio`: safe, effect-typed wrappers (v0.1, Phase 3).
 - `packages/interop` & `tools/cpp2blood`: generational handle table, ABI checks, C++ skeleton/report analyzer (v0.1, Phase 4).
-- `packages/ui-kit`, `packages/engine`, `packages/windows`, `tools/packager`: planned (Phases 5–6).
+- `packages/engine`, `packages/ui-kit`: fixed-step loop, generational ECS, docking, inspector, node graph, themes (v0.1, Phase 5).
+- `packages/windows`, `tools/packager`: planned (Phase 6).
 
 ## Why Windows
 

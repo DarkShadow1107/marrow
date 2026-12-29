@@ -1,0 +1,7 @@
+Package {
+    name: "examples.voxel_chunk"
+    entry: "examples.voxel_chunk.main"
+    deps: [
+        Dep { name: "marrow.engine" }
+    ]
+}
