@@ -1,0 +1,6 @@
+Package {
+    name: "marrow.platform"
+    deps: [
+        Dep { name: "sys.glfw", allow_ffi: true }
+    ]
+}

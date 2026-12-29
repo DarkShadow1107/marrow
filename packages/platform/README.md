@@ -1,16 +1,14 @@
-# `packages/platform`
+# `packages/platform` (`marrow.platform`)
 
-**Status:** Planned — Phase 3
+**Status:** Phase 3 — v0.1 safe, effect-typed wrapper over `sys.glfw` (zero `std.Unsafe`).
 
-## Purpose
+## What v0.1 provides
 
-Safe, effect-typed platform abstraction over windowing, input and OS utilities.
+- `Size`, `WindowConfig`, opaque `WindowHandle` (with `is_valid`), and `PlatformError`
+- `version()`, `init()`, `shutdown()`, `open_window(cfg)`, `close_window(w)`
+- `should_close(w)`, `request_close(w)`, `swap_buffers(w)`, `poll_events()`, `framebuffer_size(w)`, `time_sec()`
 
-## Planned contents
+## Planned next
 
-- Window creation and event loop
-- Keyboard, mouse and gamepad input
-- High-resolution timers
-- Clipboard and native file dialogs
-
-See [PLAN.md §4](../../PLAN.md#4-track-a-architecture).
+- Keyboard, mouse and gamepad input events
+- Clipboard and native file dialog integration (pairing with Blood's `ui.desktop`)

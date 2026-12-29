@@ -1,0 +1,69 @@
+namespace marrow.gfx
+
+@derive(Copy, Eq)
+pub enum Backend {
+    OpenGL
+    Vulkan
+}
+
+@derive(Copy)
+pub struct Color {
+    r: f32
+    g: f32
+    b: f32
+    a: f32 = 1.0f32
+}
+
+pub fn Color.rgb(r: f32, g: f32, b: f32) -> Color {
+    Color { r: r, g: g, b: b, a: 1.0f32 }
+}
+
+pub fn Color.rgba(r: f32, g: f32, b: f32, a: f32) -> Color {
+    Color { r: r, g: g, b: b, a: a }
+}
+
+@derive(Copy)
+pub struct Vertex2D {
+    x: f32
+    y: f32
+    color: Color
+}
+
+pub struct GfxError {
+    code: u32
+}
+
+pub fn active_backend() -> Backend {
+    Backend.OpenGL
+}
+
+pub fn set_viewport(x: i32, y: i32, width: i32, height: i32) needs { sys.opengl.Gl } {
+    sys.opengl.Gl.viewport(x, y, width, height)
+}
+
+pub fn clear(color: Color) needs { sys.opengl.Gl } {
+    sys.opengl.Gl.clear_color(color.r, color.g, color.b, color.a)
+    sys.opengl.Gl.clear(sys.opengl.GL_COLOR_BUFFER_BIT)
+}
+
+pub fn draw_triangle_2d(a: Vertex2D, b: Vertex2D, c: Vertex2D) needs { sys.opengl.Gl } {
+    sys.opengl.Gl.begin(sys.opengl.GL_TRIANGLES)
+    sys.opengl.Gl.color3f(a.color.r, a.color.g, a.color.b)
+    sys.opengl.Gl.vertex2f(a.x, a.y)
+    sys.opengl.Gl.color3f(b.color.r, b.color.g, b.color.b)
+    sys.opengl.Gl.vertex2f(b.x, b.y)
+    sys.opengl.Gl.color3f(c.color.r, c.color.g, c.color.b)
+    sys.opengl.Gl.vertex2f(c.x, c.y)
+    sys.opengl.Gl.end()
+}
+
+pub fn finish() needs { sys.opengl.Gl } {
+    sys.opengl.Gl.finish()
+}
+
+pub fn check_error() needs { sys.opengl.Gl } fails { GfxError } {
+    let code = sys.opengl.Gl.get_error()
+    if code != sys.opengl.GL_NO_ERROR {
+        fail GfxError { code: code }
+    }
+}

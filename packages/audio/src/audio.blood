@@ -1,0 +1,32 @@
+namespace marrow.audio
+
+pub struct AudioError {
+    code: i32
+    detail: str
+}
+
+@derive(Copy)
+pub struct ToneSpec {
+    freq_hz: f64 = 440.0
+    duration_ms: u32 = 250u32
+    volume: f32 = 0.2f32
+}
+
+pub fn backend_version() -> str needs { sys.miniaudio.Miniaudio } {
+    sys.miniaudio.version_string()
+}
+
+pub fn probe_device() needs { sys.miniaudio.Miniaudio } fails { AudioError } {
+    let res = sys.miniaudio.Miniaudio.probe_context()
+    if res != 0i32 {
+        fail AudioError { code: res, detail: "miniaudio context probe failed" }
+    }
+}
+
+pub fn play_tone(spec: ToneSpec) needs { sys.miniaudio.Miniaudio } fails { AudioError } {
+    let vol = std.num.clamp<f32>(spec.volume, 0.0f32, 1.0f32)
+    let res = sys.miniaudio.Miniaudio.play_tone_ms(spec.freq_hz, spec.duration_ms, vol)
+    if res != 0i32 {
+        fail AudioError { code: res, detail: "miniaudio playback failed" }
+    }
+}

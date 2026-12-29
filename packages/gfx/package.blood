@@ -1,0 +1,6 @@
+Package {
+    name: "marrow.gfx"
+    deps: [
+        Dep { name: "sys.opengl", allow_ffi: true }
+    ]
+}

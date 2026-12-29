@@ -1,15 +1,13 @@
-# `packages/audio`
+# `packages/audio` (`marrow.audio`)
 
-**Status:** Planned — Phase 3
+**Status:** Phase 3 — v0.1 safe, effect-typed wrapper over `sys.miniaudio` (zero `std.Unsafe`).
 
-## Purpose
+## What v0.1 provides
 
-Safe, effect-typed audio layer over `sys/miniaudio`.
+- `AudioError`, `ToneSpec`
+- `backend_version()`, `probe_device()`, `play_tone(spec)` (volume clamped to `[0.0, 1.0]`)
 
-## Planned contents
+## Planned next
 
-- Sound playback and streaming
-- 3D positional audio (attenuation, listener transform)
-- Mixer buses (master, music, effects, ambience)
-
-See [PLAN.md §4](../../PLAN.md#4-track-a-architecture).
+- Streaming sound playback, mixer buses and 3D positional audio
+- Interop with Blood's first-party `audio` synthesis package

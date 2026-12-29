@@ -1,0 +1,92 @@
+namespace marrow.platform
+
+@derive(Copy, Eq)
+pub struct Size {
+    width: i32
+    height: i32
+}
+
+pub struct WindowConfig {
+    title: str
+    width: i32 = 800i32
+    height: i32 = 600i32
+    visible: bool = true
+    resizable: bool = true
+    vsync: bool = true
+}
+
+@derive(Copy, Eq)
+pub struct WindowHandle {
+    priv raw: u64
+}
+
+pub fn WindowHandle.is_valid(w: WindowHandle) -> bool {
+    w.raw != 0u64
+}
+
+pub struct PlatformError {
+    detail: str
+}
+
+pub fn version() -> str needs { sys.glfw.Glfw } {
+    sys.glfw.version_string()
+}
+
+pub fn init() needs { sys.glfw.Glfw } fails { PlatformError } {
+    if !sys.glfw.init() {
+        fail PlatformError { detail: "glfwInit failed" }
+    }
+}
+
+pub fn shutdown() needs { sys.glfw.Glfw } {
+    sys.glfw.Glfw.terminate()
+}
+
+pub fn open_window(cfg: WindowConfig) -> WindowHandle needs { sys.glfw.Glfw } fails { PlatformError } {
+    let vis = if cfg.visible { sys.glfw.GLFW_TRUE } else { sys.glfw.GLFW_FALSE }
+    let res = if cfg.resizable { sys.glfw.GLFW_TRUE } else { sys.glfw.GLFW_FALSE }
+    sys.glfw.Glfw.window_hint(sys.glfw.GLFW_VISIBLE, vis)
+    sys.glfw.Glfw.window_hint(sys.glfw.GLFW_RESIZABLE, res)
+
+    let raw = sys.glfw.create_window(cfg.width, cfg.height, cfg.title)
+    if raw == 0u64 {
+        fail PlatformError { detail: "glfwCreateWindow failed" }
+    }
+    sys.glfw.Glfw.make_context_current(raw)
+    let swap = if cfg.vsync { 1i32 } else { 0i32 }
+    sys.glfw.Glfw.swap_interval(swap)
+    WindowHandle { raw: raw }
+}
+
+pub fn close_window(w: WindowHandle) needs { sys.glfw.Glfw } {
+    if w.raw != 0u64 {
+        sys.glfw.Glfw.destroy_window(w.raw)
+    }
+}
+
+pub fn should_close(w: WindowHandle) -> bool needs { sys.glfw.Glfw } {
+    sys.glfw.window_should_close(w.raw)
+}
+
+pub fn request_close(w: WindowHandle) needs { sys.glfw.Glfw } {
+    sys.glfw.Glfw.set_window_should_close(w.raw, sys.glfw.GLFW_TRUE)
+}
+
+pub fn swap_buffers(w: WindowHandle) needs { sys.glfw.Glfw } {
+    sys.glfw.Glfw.swap_buffers(w.raw)
+}
+
+pub fn poll_events() needs { sys.glfw.Glfw } {
+    sys.glfw.Glfw.poll_events()
+}
+
+pub fn framebuffer_size(w: WindowHandle) -> Size needs { sys.glfw.Glfw } {
+    Size {
+        width: sys.glfw.Glfw.get_framebuffer_width(w.raw),
+        height: sys.glfw.Glfw.get_framebuffer_height(w.raw),
+    }
+}
+
+pub fn time_sec() -> f64 needs { sys.glfw.Glfw } {
+    sys.glfw.Glfw.get_time()
+}

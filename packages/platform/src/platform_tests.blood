@@ -1,0 +1,19 @@
+namespace marrow.platform
+
+test "platform window config defaults" {
+    let cfg = WindowConfig { title: "Demo" }
+    assert cfg.width == 800i32
+    assert cfg.height == 600i32
+    assert cfg.visible
+    assert cfg.resizable
+    assert cfg.vsync
+}
+
+test "platform version and init/shutdown" {
+    provide { sys.glfw.Glfw } {
+        let v = version()
+        assert v.starts_with("3.3")
+        init()?
+        shutdown()
+    }
+}

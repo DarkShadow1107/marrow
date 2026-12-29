@@ -1,0 +1,11 @@
+namespace marrow.gfx
+
+test "gfx color and vertex constructors" {
+    let c1 = Color.rgb(0.2f32, 0.4f32, 0.6f32)
+    assert c1.a == 1.0f32
+    let c2 = Color.rgba(1.0f32, 0.0f32, 0.5f32, 0.25f32)
+    assert c2.a == 0.25f32
+    let v = Vertex2D { x: -0.5f32, y: 0.5f32, color: c1 }
+    assert v.x == -0.5f32
+    assert active_backend() == Backend.OpenGL
+}

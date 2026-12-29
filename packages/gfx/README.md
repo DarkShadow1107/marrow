@@ -1,15 +1,15 @@
-# `packages/gfx`
+# `packages/gfx` (`marrow.gfx`)
 
-**Status:** Planned — Phase 3
+**Status:** Phase 3 — v0.1 safe, effect-typed OpenGL backend over `sys.opengl` (zero `std.Unsafe`). Vulkan backend planned next.
 
-## Purpose
+## What v0.1 provides
 
-Safe GPU rendering abstraction supporting both **OpenGL** and **Vulkan** (OpenGL first to unblock porting and the showcase, Vulkan second).
+- `Backend` (`OpenGL`, `Vulkan`), `Color`, `Vertex2D`, `GfxError`
+- `active_backend()`, `set_viewport(x, y, width, height)`, `clear(color)`, `draw_triangle_2d(a, b, c)`, `finish()`, `check_error()`
 
-## Planned contents
+## Planned next
 
-- Backend-agnostic buffers, textures, shaders, pipelines and render passes
-- OpenGL backend over `sys/opengl` (first)
-- Vulkan backend over `sys/vulkan` (second)
+- Modern buffer/shader/pipeline abstraction (OpenGL 3.3+ core)
+- Vulkan backend over `sys/vulkan`
 
-See [PLAN.md §4](../../PLAN.md#4-track-a-architecture) and [ADR 0002](../../docs/adr/0002-gpu-backends-opengl-vulkan.md).
+See [ADR 0002](../../docs/adr/0002-gpu-backends-opengl-vulkan.md).

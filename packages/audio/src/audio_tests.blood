@@ -1,0 +1,9 @@
+namespace marrow.audio
+
+test "audio backend version and device probe" {
+    provide { sys.miniaudio.Miniaudio } {
+        let ver = backend_version()
+        assert ver.starts_with("0.11")
+        probe_device()?
+    }
+}
