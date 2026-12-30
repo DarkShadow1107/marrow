@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.2.5] - 2026-12-31
+
+### Added (Phase 13 — `tools/ts2blood`, Audited Crypto/Auth Bridge & Caddy Template)
+
+- **`sys/argon2` & `sys/sodium`**: Zero-SDK dynamic FFI loaders (`LoadLibraryA` / `dlopen`) resolving Argon2id (`argon2id_hash_encoded`, `argon2id_verify`) and libsodium (`sodium_init`, `randombytes_buf`, `sodium_memcmp`). Fail closed with `-100` whenever the host library is unavailable — never falls back to weak hashing or ciphers.
+- **`packages/auth` (`marrow.auth`)**: Safe, zero-`std.Unsafe` package exposing `Argon2Policy`, OWASP minimum policy compliance checks (`m >= 64 MiB`, `t >= 2`, `salt >= 16`), `AuthRuntimeStatus`, `probe_runtime()`, and fail-closed `is_production_ready()`.
+- **`tools/ts2blood` (`marrow-ts2blood`)**: Pure-Blood CLI scanning NestJS `@Controller`, `@Get`/`@Post`/`@Put`/`@Patch`/`@Delete`, DTOs/interfaces, `class-validator` decorators, `@Injectable` services, and migration hazards (`bcrypt`/`jsonwebtoken`/`node:crypto`, `rxjs`, `Reflect.`, `: any`, `@langchain`/`openai`/`sharp`) into Blood route skeletons and Markdown reports.
+- **`templates/caddy-blood`**: TLS 1.3 / HTTP/3 / mTLS strangler-pattern `Caddyfile` + `docker-compose.yml` keeping `postgres` and `redis` on an `internal: true` Docker network.
+- **Workspace & CI**: Expanded to **29 lean Blood workspace members**; wired `sys.argon2`, `sys.sodium`, `marrow.auth`, and `tools.ts2blood` into `ci.yml`, `linux-ci.yml`, `security-audit.yml`, and `release.yml`.
+
 ## [0.2.4] - 2026-12-30
 
 ### Added (Phase 12 — Live Blood WebAssembly Island & Ecosystem Directory)

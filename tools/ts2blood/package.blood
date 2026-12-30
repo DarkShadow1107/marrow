@@ -1,0 +1,4 @@
+Package {
+    name: "tools.ts2blood"
+    entry: "tools.ts2blood.main"
+}

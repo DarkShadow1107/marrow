@@ -1,0 +1,15 @@
+Package {
+    name: "sys.argon2"
+    ffi: .Some { value: Ffi {
+        symbols: ["marrow_argon2_*"]
+        common: Link {
+            c_sources: ["csrc/argon2_shim.c"]
+        }
+        windows: Link {
+            libs: ["kernel32"]
+        }
+        linux: Link {
+            libs: ["dl"]
+        }
+    } }
+}

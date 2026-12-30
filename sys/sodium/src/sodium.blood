@@ -1,0 +1,46 @@
+namespace sys.sodium
+
+pub extern service Sodium {
+    fn is_available_raw() -> i32 = "marrow_sodium_is_available"
+    fn init() -> i32 = "marrow_sodium_init"
+    fn random_u64() -> u64 = "marrow_sodium_random_u64"
+    fn memcmp_raw(a: std.ffi.Ptr<u8>, b: std.ffi.Ptr<u8>, len: u64) -> i32 = "marrow_sodium_memcmp"
+    fn aead_key_bytes() -> u32 = "marrow_sodium_aead_key_bytes"
+    fn aead_nonce_bytes() -> u32 = "marrow_sodium_aead_nonce_bytes"
+    fn aead_tag_bytes() -> u32 = "marrow_sodium_aead_tag_bytes"
+}
+
+pub fn is_available() -> bool needs { Sodium } {
+    Sodium.is_available_raw() != 0i32
+}
+
+pub fn init() -> i32 needs { Sodium } {
+    Sodium.init()
+}
+
+pub fn aead_key_bytes() -> u32 needs { Sodium } {
+    Sodium.aead_key_bytes()
+}
+
+pub fn aead_nonce_bytes() -> u32 needs { Sodium } {
+    Sodium.aead_nonce_bytes()
+}
+
+pub fn aead_tag_bytes() -> u32 needs { Sodium } {
+    Sodium.aead_tag_bytes()
+}
+
+test "sodium XChaCha20-Poly1305 sizes and fail-closed init" {
+    provide { Sodium } {
+        assert aead_key_bytes() == 32u32
+        assert aead_nonce_bytes() == 24u32
+        assert aead_tag_bytes() == 16u32
+        let avail = is_available()
+        let rc = init()
+        if avail {
+            assert rc >= 0i32
+        } else {
+            assert rc == -100i32
+        }
+    }
+}

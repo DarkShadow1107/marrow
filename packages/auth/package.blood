@@ -1,0 +1,7 @@
+Package {
+    name: "marrow.auth"
+    deps: [
+        Dep { name: "sys.argon2", allow_ffi: true }
+        Dep { name: "sys.sodium", allow_ffi: true }
+    ]
+}

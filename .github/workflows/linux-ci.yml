@@ -35,13 +35,15 @@ jobs:
 
       - name: Run portable & stubbed tests
         run: |
-          blood test marrow.platform marrow.audio marrow.gfx marrow.interop marrow.engine marrow.ui_kit marrow.windows tools.bindgen tools.cpp2blood tools.packager tools.site examples.sound_player examples.voxel_chunk examples.node_editor examples.tray_app examples.vulkan_probe examples.wasm_island sys.win32 sys.vulkan showcase.voxel_architect_lite showcase.pulse_monitor showcase.marrow_files showcase.api_desk
+          blood test marrow.platform marrow.audio marrow.gfx marrow.interop marrow.engine marrow.ui_kit marrow.windows marrow.auth tools.bindgen tools.cpp2blood tools.ts2blood tools.packager tools.site examples.sound_player examples.voxel_chunk examples.node_editor examples.tray_app examples.vulkan_probe examples.wasm_island sys.win32 sys.vulkan sys.argon2 sys.sodium showcase.voxel_architect_lite showcase.pulse_monitor showcase.marrow_files showcase.api_desk
           blood test sys.opengl -k constants
 
       - name: Build pure-Blood CLI tools
         run: |
           blood build tools.bindgen.main -o build/marrow-bindgen
           blood build tools.cpp2blood.main -o build/marrow-cpp2blood
+          blood build tools.ts2blood.main -o build/marrow-ts2blood
           blood build tools.packager.main -o build/marrow-pack
           blood build tools.site.main -o build/marrow-site
+          ./build/marrow-ts2blood tools/ts2blood/fixtures/orders.controller.ts --report
           ./build/marrow-site

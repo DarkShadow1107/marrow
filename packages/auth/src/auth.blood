@@ -1,0 +1,107 @@
+namespace marrow.auth
+
+@derive(Copy)
+pub struct Argon2Policy {
+    t_cost: u32
+    m_cost_kib: u32
+    parallelism: u32
+    hash_len: u32
+    salt_len: u32
+}
+
+@derive(Copy)
+pub struct AuthRuntimeStatus {
+    argon2_available: bool
+    sodium_available: bool
+    sodium_initialized: bool
+    aead_key_bytes: u32
+    aead_nonce_bytes: u32
+    aead_tag_bytes: u32
+}
+
+pub fn default_argon2_policy() -> Argon2Policy needs { sys.argon2.Argon2 } {
+    Argon2Policy {
+        t_cost: sys.argon2.recommended_t_cost(),
+        m_cost_kib: sys.argon2.recommended_m_cost(),
+        parallelism: sys.argon2.recommended_parallelism(),
+        hash_len: 32u32,
+        salt_len: 16u32,
+    }
+}
+
+pub fn is_policy_compliant(p: Argon2Policy) -> bool {
+    p.m_cost_kib >= 65536u32
+        && p.t_cost >= 2u32
+        && p.parallelism >= 1u32
+        && p.hash_len >= 32u32
+        && p.salt_len >= 16u32
+}
+
+pub fn probe_runtime() -> AuthRuntimeStatus needs { sys.argon2.Argon2, sys.sodium.Sodium } {
+    let a_avail = sys.argon2.is_available()
+    let s_avail = sys.sodium.is_available()
+    let s_init = if s_avail { sys.sodium.init() >= 0i32 } else { false }
+    AuthRuntimeStatus {
+        argon2_available: a_avail,
+        sodium_available: s_avail,
+        sodium_initialized: s_init,
+        aead_key_bytes: sys.sodium.aead_key_bytes(),
+        aead_nonce_bytes: sys.sodium.aead_nonce_bytes(),
+        aead_tag_bytes: sys.sodium.aead_tag_bytes(),
+    }
+}
+
+pub fn is_production_ready(s: AuthRuntimeStatus) -> bool {
+    s.argon2_available && s.sodium_available && s.sodium_initialized
+}
+
+test "default argon2 policy meets OWASP minimum" {
+    provide { sys.argon2.Argon2 } {
+        let p = default_argon2_policy()
+        assert is_policy_compliant(p)
+        assert p.m_cost_kib == 65536u32
+        assert p.t_cost == 3u32
+    }
+}
+
+test "weak argon2 policy is rejected" {
+    let weak_mem = Argon2Policy {
+        t_cost: 3u32,
+        m_cost_kib: 16384u32,
+        parallelism: 1u32,
+        hash_len: 32u32,
+        salt_len: 16u32,
+    }
+    assert !is_policy_compliant(weak_mem)
+
+    let weak_iter = Argon2Policy {
+        t_cost: 1u32,
+        m_cost_kib: 65536u32,
+        parallelism: 1u32,
+        hash_len: 32u32,
+        salt_len: 16u32,
+    }
+    assert !is_policy_compliant(weak_iter)
+}
+
+test "production readiness fails closed when libraries missing" {
+    let missing = AuthRuntimeStatus {
+        argon2_available: false,
+        sodium_available: true,
+        sodium_initialized: true,
+        aead_key_bytes: 32u32,
+        aead_nonce_bytes: 24u32,
+        aead_tag_bytes: 16u32,
+    }
+    assert !is_production_ready(missing)
+
+    let ready = AuthRuntimeStatus {
+        argon2_available: true,
+        sodium_available: true,
+        sodium_initialized: true,
+        aead_key_bytes: 32u32,
+        aead_nonce_bytes: 24u32,
+        aead_tag_bytes: 16u32,
+    }
+    assert is_production_ready(ready)
+}

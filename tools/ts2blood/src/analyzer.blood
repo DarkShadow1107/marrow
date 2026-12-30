@@ -1,0 +1,472 @@
+namespace tools.ts2blood
+
+pub struct TsHazard {
+    line: u64
+    kind: str
+    snippet: str
+}
+
+pub struct TsField {
+    name: str
+    ts_type: str
+    optional: bool
+    validator: str
+}
+
+pub struct TsDto {
+    name: str
+    fields: Vec<TsField>
+}
+
+pub struct TsRoute {
+    controller: str
+    method: str
+    path: str
+    handler: str
+    ret_type: str
+}
+
+pub struct TsAnalysis {
+    controller_prefix: str
+    routes: Vec<TsRoute>
+    dtos: Vec<TsDto>
+    services: Vec<str>
+    hazards: Vec<TsHazard>
+}
+
+fn is_ident(b: u8) -> bool {
+    (b >= 65u8 && b <= 90u8) || (b >= 97u8 && b <= 122u8) || (b >= 48u8 && b <= 57u8) || b == 95u8
+}
+
+fn extract_quoted(s: str) -> str {
+    let n = s.len()
+    let i = 0u64
+    let quote = 0u8
+    let start = 0u64
+    while i < n {
+        let b = s.byte(i)
+        if quote == 0u8 {
+            if b == 39u8 || b == 34u8 {
+                quote = b
+                start = i + 1u64
+            }
+        } else if b == quote {
+            return s[start..i].clone()
+        }
+        i = i + 1u64
+    }
+    ""
+}
+
+fn extract_after_keyword(line: str, kw: str) -> str {
+    if !line.contains(kw) {
+        return ""
+    }
+    let idx = 0u64
+    let n = line.len()
+    let kn = kw.len()
+    while idx + kn <= n {
+        if line[idx..idx + kn] == kw {
+            let rest = line[idx + kn..n].clone().trim()
+            let end = 0u64
+            while end < rest.len() && is_ident(rest.byte(end)) {
+                end = end + 1u64
+            }
+            return rest[0u64..end].clone()
+        }
+        idx = idx + 1u64
+    }
+    ""
+}
+
+fn join_route(prefix: str, sub: str) -> str {
+    let p = prefix.trim()
+    let s = sub.trim()
+    if p.len() == 0u64 && s.len() == 0u64 {
+        return "/"
+    }
+    if p.len() == 0u64 {
+        if s.starts_with("/") { return s }
+        return "/${s}"
+    }
+    let p_norm = if p.starts_with("/") { p } else { "/${p}" }
+    if s.len() == 0u64 {
+        return p_norm
+    }
+    let s_clean = if s.starts_with("/") { s[1u64..s.len()].clone() } else { s }
+    if p_norm.ends_with("/") {
+        return "${p_norm}${s_clean}"
+    }
+    "${p_norm}/${s_clean}"
+}
+
+pub fn map_ts_type(raw: str) -> str {
+    let t = raw.trim()
+    if t.ends_with(";") {
+        t = t[0u64..t.len() - 1u64].clone().trim()
+    }
+    if t.starts_with("Promise<") && t.ends_with(">") {
+        let inner = t[8u64..t.len() - 1u64].clone()
+        return map_ts_type(inner)
+    }
+    if t.starts_with("Array<") && t.ends_with(">") {
+        let inner = t[6u64..t.len() - 1u64].clone()
+        return "Vec<${map_ts_type(inner)}>"
+    }
+    if t.ends_with("[]") {
+        let inner = t[0u64..t.len() - 2u64].clone()
+        return "Vec<${map_ts_type(inner)}>"
+    }
+    if t == "string" {
+        return "str"
+    }
+    if t == "number" {
+        return "f64"
+    }
+    if t == "boolean" {
+        return "bool"
+    }
+    if t == "Date" {
+        return "str /* ISO-8601 */"
+    }
+    if t == "void" {
+        return ""
+    }
+    if t == "any" || t == "unknown" {
+        return "str /* HAZARD: ${t} */"
+    }
+    t
+}
+
+fn check_hazards(line_no: u64, trimmed: str, mut hazards: Vec<TsHazard>) {
+    if trimmed.contains("bcrypt")
+        || trimmed.contains("jsonwebtoken")
+        || trimmed.contains("passport")
+        || trimmed.contains("node:crypto")
+        || trimmed.contains("from 'crypto'")
+        || trimmed.contains("from \"crypto\"")
+        || trimmed.contains("std.crypto") {
+        hazards.push(TsHazard {
+            line: line_no,
+            kind: "crypto/auth (use marrow.auth + sys.argon2/sys.sodium + Caddy TLS)",
+            snippet: trimmed.clone(),
+        })
+    }
+    if trimmed.contains("rxjs") || trimmed.contains("Observable<") {
+        hazards.push(TsHazard {
+            line: line_no,
+            kind: "rxjs/reactive stream",
+            snippet: trimmed.clone(),
+        })
+    }
+    if trimmed.contains("Reflect.") || trimmed.contains("reflect-metadata") {
+        hazards.push(TsHazard {
+            line: line_no,
+            kind: "dynamic reflection/DI metadata",
+            snippet: trimmed.clone(),
+        })
+    }
+    if trimmed.contains(": any") || trimmed.contains(" as any") {
+        hazards.push(TsHazard {
+            line: line_no,
+            kind: "untyped any",
+            snippet: trimmed.clone(),
+        })
+    }
+    if trimmed.contains("@langchain")
+        || trimmed.contains("from 'openai'")
+        || trimmed.contains("from \"openai\"")
+        || trimmed.contains("sharp")
+        || trimmed.contains("puppeteer") {
+        hazards.push(TsHazard {
+            line: line_no,
+            kind: "heavy JS ecosystem lib (keep in sidecar)",
+            snippet: trimmed.clone(),
+        })
+    }
+}
+
+fn parse_method_decorator(trimmed: str) -> (str, str) {
+    if trimmed.starts_with("@Get(") { return ("GET", extract_quoted(trimmed)) }
+    if trimmed.starts_with("@Post(") { return ("POST", extract_quoted(trimmed)) }
+    if trimmed.starts_with("@Put(") { return ("PUT", extract_quoted(trimmed)) }
+    if trimmed.starts_with("@Patch(") { return ("PATCH", extract_quoted(trimmed)) }
+    if trimmed.starts_with("@Delete(") { return ("DELETE", extract_quoted(trimmed)) }
+    ("", "")
+}
+
+fn parse_validator_tag(trimmed: str) -> str {
+    if trimmed.starts_with("@IsString(") { return "IsString" }
+    if trimmed.starts_with("@IsEmail(") { return "IsEmail" }
+    if trimmed.starts_with("@IsInt(") { return "IsInt" }
+    if trimmed.starts_with("@IsPositive(") { return "IsPositive" }
+    if trimmed.starts_with("@MinLength(") { return "MinLength" }
+    if trimmed.starts_with("@IsOptional(") { return "IsOptional" }
+    ""
+}
+
+fn extract_handler_name(trimmed: str) -> str {
+    let s = trimmed.clone()
+    if s.starts_with("async ") {
+        s = s[6u64..s.len()].clone().trim()
+    }
+    if s.starts_with("public ") {
+        s = s[7u64..s.len()].clone().trim()
+    }
+    let end = 0u64
+    while end < s.len() && is_ident(s.byte(end)) {
+        end = end + 1u64
+    }
+    if end == 0u64 || end >= s.len() || s.byte(end) != 40u8 {
+        return ""
+    }
+    s[0u64..end].clone()
+}
+
+fn extract_ret_type(trimmed: str) -> str {
+    let i = trimmed.len()
+    while i > 0u64 {
+        i = i - 1u64
+        if trimmed.byte(i) == 41u8 {
+            let after = trimmed[i + 1u64..trimmed.len()].clone().trim()
+            if after.starts_with(":") {
+                let t = after[1u64..after.len()].clone().trim()
+                if t.ends_with("{") {
+                    t = t[0u64..t.len() - 1u64].clone().trim()
+                }
+                return t
+            }
+            return ""
+        }
+    }
+    ""
+}
+
+fn append_validator(existing: str, next: str) -> str {
+    if next.len() == 0u64 { return existing.clone() }
+    if existing.len() == 0u64 { return next.clone() }
+    "${existing}, ${next}"
+}
+
+pub fn analyze_ts(source: str) -> TsAnalysis {
+    let lines = source.lines()
+    let controller_prefix = ""
+    let current_controller = ""
+    let pending_injectable = false
+    let pending_method = ""
+    let pending_subpath = ""
+    let pending_validator = ""
+    let pending_optional = false
+
+    let in_dto = false
+    let dto_name = ""
+    let dto_fields: Vec<TsField> = []
+
+    let routes: Vec<TsRoute> = []
+    let dtos: Vec<TsDto> = []
+    let services: Vec<str> = []
+    let hazards: Vec<TsHazard> = []
+
+    let idx = 0u64
+    while idx < lines.len() {
+        let line_no = idx + 1u64
+        let trimmed = lines[idx].trim()
+        check_hazards(line_no, trimmed, mut hazards)
+
+        if trimmed.starts_with("@Controller(") {
+            controller_prefix = extract_quoted(trimmed)
+        } else if trimmed.starts_with("@Injectable(") {
+            pending_injectable = true
+        } else if trimmed.starts_with("export class ") || trimmed.starts_with("export interface ") {
+            let cls = if trimmed.starts_with("export class ") {
+                extract_after_keyword(trimmed, "class ")
+            } else {
+                extract_after_keyword(trimmed, "interface ")
+            }
+            if cls.ends_with("Controller") {
+                current_controller = cls
+                pending_injectable = false
+            } else if pending_injectable || cls.ends_with("Service") {
+                services.push(cls)
+                pending_injectable = false
+            } else if cls.ends_with("Dto") || trimmed.starts_with("export interface ") {
+                in_dto = true
+                dto_name = cls
+                dto_fields = []
+                pending_validator = ""
+                pending_optional = false
+            }
+        } else if in_dto {
+            if trimmed.starts_with("}") {
+                dtos.push(TsDto { name: dto_name.clone(), fields: dto_fields })
+                in_dto = false
+                dto_name = ""
+                dto_fields = []
+                pending_validator = ""
+                pending_optional = false
+            } else {
+                let vtag = parse_validator_tag(trimmed)
+                if vtag.len() > 0u64 {
+                    if vtag == "IsOptional" {
+                        pending_optional = true
+                    }
+                    pending_validator = append_validator(pending_validator, vtag)
+                } else if trimmed.contains(":") && !trimmed.starts_with("//") && !trimmed.starts_with("@") {
+                    let colon = 0u64
+                    while colon < trimmed.len() && trimmed.byte(colon) != 58u8 {
+                        colon = colon + 1u64
+                    }
+                    if colon > 0u64 && colon + 1u64 < trimmed.len() {
+                        let fname = trimmed[0u64..colon].clone().trim()
+                        let is_opt = pending_optional
+                        if fname.ends_with("?") {
+                            is_opt = true
+                            fname = fname[0u64..fname.len() - 1u64].clone().trim()
+                        }
+                        if fname.ends_with("!") {
+                            fname = fname[0u64..fname.len() - 1u64].clone().trim()
+                        }
+                        let ftype = trimmed[colon + 1u64..trimmed.len()].clone().trim()
+                        dto_fields.push(TsField {
+                            name: fname,
+                            ts_type: ftype,
+                            optional: is_opt,
+                            validator: pending_validator.clone(),
+                        })
+                        pending_validator = ""
+                        pending_optional = false
+                    }
+                }
+            }
+        } else {
+            let (m, sp) = parse_method_decorator(trimmed)
+            if m.len() > 0u64 {
+                pending_method = m
+                pending_subpath = sp
+            } else if pending_method.len() > 0u64 && !trimmed.starts_with("@") && trimmed.len() > 0u64 && !trimmed.starts_with("//") {
+                let hname = extract_handler_name(trimmed)
+                if hname.len() > 0u64 {
+                    let rt = extract_ret_type(trimmed)
+                    routes.push(TsRoute {
+                        controller: current_controller.clone(),
+                        method: pending_method.clone(),
+                        path: join_route(controller_prefix.clone(), pending_subpath.clone()),
+                        handler: hname,
+                        ret_type: rt,
+                    })
+                    pending_method = ""
+                    pending_subpath = ""
+                }
+            }
+        }
+        idx = idx + 1u64
+    }
+
+    TsAnalysis {
+        controller_prefix: controller_prefix,
+        routes: routes,
+        dtos: dtos,
+        services: services,
+        hazards: hazards,
+    }
+}
+
+pub fn emit_skeleton(module_ns: str, analysis: TsAnalysis) -> str {
+    let out = std.bytes.Bytes.new()
+    out.push_str("namespace ${module_ns}\n\n")
+    out.push_str("// Generated by marrow-ts2blood (Phase 13 / v0.2.5)\n")
+    out.push_str("// Security reminder: use marrow.auth (sys.argon2 / sys.sodium) and Caddy TLS.\n")
+    out.push_str("// Do NOT use unaudited std.crypto / jwt in production.\n\n")
+
+    let di = 0u64
+    while di < analysis.dtos.len() {
+        let dto = analysis.dtos[di]
+        out.push_str("pub struct ${dto.name} {\n")
+        let fi = 0u64
+        while fi < dto.fields.len() {
+            let f = dto.fields[fi]
+            let mapped = map_ts_type(f.ts_type.clone())
+            if f.optional {
+                out.push_str("    ${f.name}: Option<${mapped}>")
+            } else {
+                out.push_str("    ${f.name}: ${mapped}")
+            }
+            if f.validator.len() > 0u64 {
+                out.push_str(" // validate: ${f.validator}")
+            }
+            out.push_str("\n")
+            fi = fi + 1u64
+        }
+        out.push_str("}\n\n")
+        di = di + 1u64
+    }
+
+    let ri = 0u64
+    while ri < analysis.routes.len() {
+        let r = analysis.routes[ri]
+        let ret_mapped = map_ts_type(r.ret_type.clone())
+        if ret_mapped.len() > 0u64 {
+            out.push_str("// ${r.method} ${r.path}\n")
+            out.push_str("pub fn handle_${r.handler}() -> ${ret_mapped} {\n")
+            out.push_str("    // TODO: port handler logic from ${r.controller}.${r.handler}\n")
+            out.push_str("}\n\n")
+        } else {
+            out.push_str("// ${r.method} ${r.path}\n")
+            out.push_str("pub fn handle_${r.handler}() {\n")
+            out.push_str("    // TODO: port handler logic from ${r.controller}.${r.handler}\n")
+            out.push_str("}\n\n")
+        }
+        ri = ri + 1u64
+    }
+
+    out.push_str("pub fn register_routes() {\n")
+    let ki = 0u64
+    while ki < analysis.routes.len() {
+        let r = analysis.routes[ki]
+        out.push_str("    // router.route(\"${r.method}\", \"${r.path}\", handle_${r.handler})\n")
+        ki = ki + 1u64
+    }
+    out.push_str("}\n")
+
+    try { out.to_str()? } catch { _ => "" }
+}
+
+pub fn emit_report(path: str, analysis: TsAnalysis) -> str {
+    let out = std.bytes.Bytes.new()
+    out.push_str("# ts2blood Migration Report: `${path}`\n\n")
+    out.push_str("- Controller prefix: `${analysis.controller_prefix}`\n")
+    out.push_str("- Routes detected: ${analysis.routes.len()}\n")
+    out.push_str("- DTOs/interfaces detected: ${analysis.dtos.len()}\n")
+    out.push_str("- Services detected: ${analysis.services.len()}\n")
+    out.push_str("- Hazards flagged: ${analysis.hazards.len()}\n\n")
+
+    out.push_str("## Routes\n\n")
+    let ri = 0u64
+    while ri < analysis.routes.len() {
+        let r = analysis.routes[ri]
+        out.push_str("- `${r.method} ${r.path}` -> `${r.handler}`\n")
+        ri = ri + 1u64
+    }
+
+    out.push_str("\n## DTOs\n\n")
+    let di = 0u64
+    while di < analysis.dtos.len() {
+        let dto = analysis.dtos[di]
+        out.push_str("- `${dto.name}` (${dto.fields.len()} fields)\n")
+        di = di + 1u64
+    }
+
+    out.push_str("\n## Hazards\n\n")
+    if analysis.hazards.len() == 0u64 {
+        out.push_str("No porting hazards detected.\n")
+    } else {
+        let hi = 0u64
+        while hi < analysis.hazards.len() {
+            let h = analysis.hazards[hi]
+            out.push_str("- Line ${h.line} [${h.kind}]: `${h.snippet}`\n")
+            hi = hi + 1u64
+        }
+    }
+
+    try { out.to_str()? } catch { _ => "" }
+}

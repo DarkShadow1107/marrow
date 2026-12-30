@@ -19,7 +19,7 @@ jobs:
           set -euo pipefail
           if grep -rnE "(needs|provide)\s*\{[^}]*std\.Unsafe" \
             packages/platform packages/gfx packages/audio packages/engine \
-            packages/ui-kit packages/windows examples showcase tools; then
+            packages/ui-kit packages/windows packages/auth examples showcase tools; then
             echo "::error::std.Unsafe effect found in safe package, example, showcase, or tool!"
             exit 1
           fi
@@ -90,4 +90,11 @@ jobs:
             test -s "$d/AppxManifest.xml" || { echo "::error::Missing $d/AppxManifest.xml"; exit 1; }
             test -s "$d/winget.yaml" || { echo "::error::Missing $d/winget.yaml"; exit 1; }
           done
-          echo "OK: packager manifests generated cleanly for both showcases."
+          echo "OK: packager manifests generated cleanly for all showcases."
+
+      - name: E2E ts2blood verification
+        run: |
+          set -euo pipefail
+          blood build tools.ts2blood.main -o build/marrow-ts2blood
+          ./build/marrow-ts2blood tools/ts2blood/fixtures/orders.controller.ts --report | grep -q "Routes detected: 2"
+          echo "OK: marrow-ts2blood fixture scan verified."

@@ -1,6 +1,6 @@
 # Migrating TypeScript (Next.js + NestJS) → Blood
 
-> **Status:** Planning / architecture guide (Phases 13–15 in [PLAN.md](../PLAN.md)). This guide is grounded in **Blood `v0.0.26`**'s real first-party packages (`blood guide packages`), including honest security limitations.
+> **Status:** **Phase 13 shipped (`v0.2.5`)** — `tools/ts2blood` (`marrow-ts2blood`), `sys/argon2`, `sys/sodium`, `packages/auth`, and `templates/caddy-blood` are live on **Blood `v0.0.28`**. Phases 14–15 remain planned in [PLAN.md](../PLAN.md).
 
 Can Blood replace a full-stack **TypeScript + Next.js + NestJS** project (such as a simpler version of **Filspresso**: catalog, pricing, cart, orders, auth, PostgreSQL/SQLite, Redis caching, rate limits, PDF/CSV exports, and SSR pages)?
 

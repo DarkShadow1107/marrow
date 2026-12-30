@@ -1,0 +1,38 @@
+namespace tools.ts2blood
+
+test "map_ts_type handles primitives arrays and promises" {
+    assert map_ts_type("string") == "str"
+    assert map_ts_type("number") == "f64"
+    assert map_ts_type("boolean") == "bool"
+    assert map_ts_type("string[]") == "Vec<str>"
+    assert map_ts_type("Array<number>") == "Vec<f64>"
+    assert map_ts_type("Promise<boolean>") == "bool"
+    assert map_ts_type("void") == ""
+    assert map_ts_type("any").contains("HAZARD")
+}
+
+test "analyze_ts extracts routes dtos validators and hazards" {
+    let sample = "import * as jwt from 'jsonwebtoken'\nexport class CreateOrderDto {\n  @IsString()\n  sku: string;\n  @IsInt()\n  qty: number;\n  @IsOptional()\n  note?: string;\n}\n@Controller('orders')\nexport class OrdersController {\n  @Get()\n  async list(): Promise<string[]> {\n    return []\n  }\n  @Post('create')\n  create(): boolean {\n    return true\n  }\n}\n"
+    let a = analyze_ts(sample)
+    assert a.controller_prefix == "orders"
+    assert a.dtos.len() == 1u64
+    assert a.dtos[0u64].name == "CreateOrderDto"
+    assert a.dtos[0u64].fields.len() == 3u64
+    assert a.dtos[0u64].fields[0u64].validator == "IsString"
+    assert a.dtos[0u64].fields[2u64].optional
+    assert a.routes.len() == 2u64
+    assert a.routes[0u64].method == "GET"
+    assert a.routes[0u64].path == "/orders"
+    assert a.routes[1u64].method == "POST"
+    assert a.routes[1u64].path == "/orders/create"
+    assert a.hazards.len() == 1u64
+
+    let skel = emit_skeleton("api.orders", a)
+    assert skel.contains("pub struct CreateOrderDto")
+    assert skel.contains("pub fn handle_list()")
+    assert skel.contains("marrow.auth")
+
+    let rep = emit_report("orders.controller.ts", a)
+    assert rep.contains("Routes detected: 2")
+    assert rep.contains("crypto/auth")
+}
