@@ -7,7 +7,7 @@ Package {
             c_sources: ["csrc/win32_shim.c"]
         }
         windows: Link {
-            libs: ["user32", "dwmapi", "advapi32", "kernel32"]
+            libs: ["user32", "dwmapi", "advapi32", "kernel32", "gdi32", "opengl32", "winmm"]
         }
     } }
 }

@@ -1,6 +1,6 @@
 Package {
     name: "marrow.audio"
     deps: [
-        Dep { name: "sys.miniaudio", allow_ffi: true }
+        Dep { name: "sys.win32", allow_ffi: true }
     ]
 }

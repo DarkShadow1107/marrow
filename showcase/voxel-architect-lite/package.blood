@@ -8,9 +8,7 @@ Package {
         Dep { name: "marrow.engine" }
         Dep { name: "marrow.ui_kit" }
         Dep { name: "marrow.windows", allow_ffi: true }
-        Dep { name: "sys.glfw", allow_ffi: true }
         Dep { name: "sys.opengl", allow_ffi: true }
-        Dep { name: "sys.miniaudio", allow_ffi: true }
         Dep { name: "sys.win32", allow_ffi: true }
     ]
 }

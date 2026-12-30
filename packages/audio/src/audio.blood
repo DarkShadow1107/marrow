@@ -12,21 +12,21 @@ pub struct ToneSpec {
     volume: f32 = 0.2f32
 }
 
-pub fn backend_version() -> str needs { sys.miniaudio.Miniaudio } {
-    sys.miniaudio.version_string()
+pub fn backend_version() -> str needs { sys.win32.Win32 } {
+    "winmm-native-0.2"
 }
 
-pub fn probe_device() needs { sys.miniaudio.Miniaudio } fails { AudioError } {
-    let res = sys.miniaudio.Miniaudio.probe_context()
+pub fn probe_device() needs { sys.win32.Win32 } fails { AudioError } {
+    let res = sys.win32.Win32.audio_probe()
     if res != 0i32 {
-        fail AudioError { code: res, detail: "miniaudio context probe failed" }
+        fail AudioError { code: res, detail: "WinMM audio probe failed" }
     }
 }
 
-pub fn play_tone(spec: ToneSpec) needs { sys.miniaudio.Miniaudio } fails { AudioError } {
+pub fn play_tone(spec: ToneSpec) needs { sys.win32.Win32 } fails { AudioError } {
     let vol = std.num.clamp<f32>(spec.volume, 0.0f32, 1.0f32)
-    let res = sys.miniaudio.Miniaudio.play_tone_ms(spec.freq_hz, spec.duration_ms, vol)
+    let res = sys.win32.Win32.audio_play_tone_ms(spec.freq_hz, spec.duration_ms, vol)
     if res != 0i32 {
-        fail AudioError { code: res, detail: "miniaudio playback failed" }
+        fail AudioError { code: res, detail: "WinMM playback failed" }
     }
 }

@@ -2,7 +2,7 @@ Package {
     name: "sys.opengl"
     caps: []
     ffi: .Some { value: Ffi {
-        symbols: ["gl*", "marrow_gl_*"]
+        symbols: ["gl*", "marrow_gl_*", "marrow_gl3_*"]
         common: Link {
             c_sources: ["csrc/gl_shim.c"]
         }

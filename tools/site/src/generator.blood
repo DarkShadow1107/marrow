@@ -4,7 +4,7 @@ pub const SITE_BASE: str = "https://DarkShadow1107.github.io/marrow/"
 pub const REPO_URL: str = "https://github.com/DarkShadow1107/marrow"
 
 pub fn software_jsonld() -> str {
-    "  <script type=\"application/ld+json\">\n  {\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"SoftwareSourceCode\",\n    \"name\": \"Marrow (Blood Programming Language Toolkit)\",\n    \"applicationCategory\": \"DeveloperApplication\",\n    \"operatingSystem\": \"Windows, Linux, macOS, WebAssembly\",\n    \"description\": \"Marrow is an open-source software toolkit for building games, GUI apps and Windows 11 desktop apps in the Blood programming language (not medical bone marrow).\",\n    \"codeRepository\": \"${REPO_URL}\",\n    \"programmingLanguage\": \"Blood\",\n    \"license\": \"https://opensource.org/licenses/MIT\",\n    \"image\": \"${SITE_BASE}assets/media/og-marrow.png\",\n    \"author\": { \"@type\": \"Person\", \"name\": \"Alexandru Gabriel\" }\n  }\n  </script>\n"
+    "  <script type=\"application/ld+json\">\n  {\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"WebSite\",\n    \"name\": \"Marrow\",\n    \"alternateName\": \"Marrow Blood Toolkit\",\n    \"url\": \"${SITE_BASE}\"\n  }\n  </script>\n  <script type=\"application/ld+json\">\n  {\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"SoftwareSourceCode\",\n    \"name\": \"Marrow (Blood Programming Language Toolkit)\",\n    \"applicationCategory\": \"DeveloperApplication\",\n    \"operatingSystem\": \"Windows, Linux, macOS, WebAssembly\",\n    \"description\": \"Marrow is an open-source software toolkit for building games, GUI apps and Windows 11 desktop apps in the Blood programming language (not medical bone marrow).\",\n    \"codeRepository\": \"${REPO_URL}\",\n    \"programmingLanguage\": \"Blood\",\n    \"license\": \"https://opensource.org/licenses/MIT\",\n    \"image\": \"${SITE_BASE}assets/media/og-marrow.png\",\n    \"author\": { \"@type\": \"Person\", \"name\": \"Alexandru Gabriel\" }\n  }\n  </script>\n"
 }
 
 pub fn faq_jsonld(items: Vec<FaqItem>) -> str {
@@ -42,7 +42,11 @@ fn page_head(title: str, desc: str, canonical: str, extra_jsonld: str) -> str {
     out.push_str("  <title>${t_esc}</title>\n")
     out.push_str("  <meta name=\"description\" content=\"${d_esc}\">\n")
     out.push_str("  <meta name=\"keywords\" content=\"blood-lang, blood programming language, marrow toolkit, gamedev, gui, windows desktop apps, win32, opengl, vulkan, ffi, bindgen, cpp2blood\">\n")
+    out.push_str("  <link rel=\"icon\" href=\"favicon.ico\" sizes=\"48x48\">\n")
+    out.push_str("  <link rel=\"icon\" type=\"image/png\" sizes=\"48x48\" href=\"favicon-48x48.png\">\n")
+    out.push_str("  <link rel=\"icon\" type=\"image/png\" sizes=\"192x192\" href=\"favicon-192x192.png\">\n")
     out.push_str("  <link rel=\"icon\" type=\"image/svg+xml\" href=\"assets/marrow-icon.svg\">\n")
+    out.push_str("  <link rel=\"apple-touch-icon\" sizes=\"180x180\" href=\"apple-touch-icon.png\">\n")
     out.push_str("  <link rel=\"canonical\" href=\"${canonical}\">\n")
     out.push_str("  <meta property=\"og:type\" content=\"website\">\n")
     out.push_str("  <meta property=\"og:title\" content=\"${t_esc}\">\n")
@@ -111,7 +115,7 @@ pub fn render_landing_page() -> str {
     out.push_str("    <section class=\"hero\">\n")
     out.push_str("      <div>\n")
     out.push_str("        <div class=\"pill-row\">\n")
-    out.push_str("          <span class=\"pill pill-accent\">v0.1.0 · Blood v0.0.26</span>\n")
+    out.push_str("          <span class=\"pill pill-accent\">v0.2.0 · Blood v0.0.28</span>\n")
     out.push_str("          <span class=\"pill\">Community toolkit · MIT</span>\n")
     out.push_str("          <span class=\"pill\">Windows · Linux · macOS · WASM</span>\n")
     out.push_str("        </div>\n")
@@ -135,8 +139,8 @@ pub fn render_landing_page() -> str {
 
     // Stats strip
     out.push_str("    <section class=\"stats\" aria-label=\"Toolkit highlights\">\n")
-    out.push_str("      <div class=\"stat\"><div class=\"stat-val\">22</div><div class=\"stat-label\">Blood workspace packages</div></div>\n")
-    out.push_str("      <div class=\"stat\"><div class=\"stat-val\">60 FPS</div><div class=\"stat-label\">Live 3D voxel exploration</div></div>\n")
+    out.push_str("      <div class=\"stat\"><div class=\"stat-val\">20</div><div class=\"stat-label\">Lean Blood workspace packages</div></div>\n")
+    out.push_str("      <div class=\"stat\"><div class=\"stat-val\">0 C libs</div><div class=\"stat-label\">Direct Win32+WGL+WinMM (99% less C)</div></div>\n")
     out.push_str("      <div class=\"stat\"><div class=\"stat-val\">0</div><div class=\"stat-label\">std.Unsafe in app code</div></div>\n")
     out.push_str("      <div class=\"stat\"><div class=\"stat-val\">4 OS</div><div class=\"stat-label\">Browser · macOS · Linux · Windows</div></div>\n")
     out.push_str("    </section>\n\n")
@@ -302,7 +306,7 @@ pub fn render_landing_page() -> str {
     out.push_str("      </div>\n")
     out.push_str("      <div class=\"diagram-grid\">\n")
     out.push_str("        <div class=\"diagram-card\"><h3>System Architecture (flowchart LR)</h3><p>Left-to-right data flow from apps through safe effect-typed packages to isolated C/Win32 FFI shims.</p>\n")
-    out.push_str("          <pre class=\"mermaid\">\nflowchart LR\n  classDef app fill:#2b1116,stroke:#ff4d5a,color:#ffffff,stroke-width:2px\n  classDef safe fill:#0e241c,stroke:#3ddc84,color:#e9fff4,stroke-width:1.5px\n  classDef ffi fill:#261c0d,stroke:#f5b942,color:#fff6e0,stroke-width:1.5px\n  classDef tool fill:#121d33,stroke:#58a6ff,color:#eef6ff,stroke-width:1.5px\n  subgraph Apps[\"1. Apps &amp; Showcase\"]\n    voxel[\"voxel-architect-lite\"]:::app\n    ex[\"examples/*\"]:::app\n  end\n  subgraph Safe[\"2. Safe Packages (0 std.Unsafe)\"]\n    engine[\"marrow.engine\"]:::safe\n    uikit[\"marrow.ui_kit\"]:::safe\n    platform[\"marrow.platform\"]:::safe\n    gfx[\"marrow.gfx\"]:::safe\n    audio[\"marrow.audio\"]:::safe\n    windows[\"marrow.windows\"]:::safe\n  end\n  subgraph FFI[\"3. FFI &amp; ABI Boundary\"]\n    mip[\"marrow.interop\"]:::ffi\n    sglfw[\"sys.glfw\"]:::ffi\n    sgl[\"sys.opengl\"]:::ffi\n    sma[\"sys.miniaudio\"]:::ffi\n    swin[\"sys.win32\"]:::ffi\n  end\n  subgraph Tools[\"Pure-Blood Tools\"]\n    bg[\"marrow-bindgen\"]:::tool\n    pk[\"marrow-pack\"]:::tool\n  end\n  voxel --&gt; engine &amp; uikit &amp; platform &amp; gfx &amp; audio &amp; windows\n  ex --&gt; platform &amp; gfx &amp; audio &amp; windows\n  platform --&gt; sglfw\n  gfx --&gt; sgl\n  audio --&gt; sma\n  windows --&gt; swin\n  mip --&gt; sglfw\n  bg -. generates .-&gt; sglfw\n  pk -. packages .-&gt; voxel\n          </pre>\n        </div>\n")
+    out.push_str("          <pre class=\"mermaid\">\nflowchart LR\n  classDef app fill:#2b1116,stroke:#ff4d5a,color:#ffffff,stroke-width:2px\n  classDef safe fill:#0e241c,stroke:#3ddc84,color:#e9fff4,stroke-width:1.5px\n  classDef ffi fill:#261c0d,stroke:#f5b942,color:#fff6e0,stroke-width:1.5px\n  classDef tool fill:#121d33,stroke:#58a6ff,color:#eef6ff,stroke-width:1.5px\n  subgraph Apps[\"1. Apps &amp; Showcase\"]\n    voxel[\"voxel-architect-lite\"]:::app\n    ex[\"examples/*\"]:::app\n  end\n  subgraph Safe[\"2. Safe Packages (0 std.Unsafe)\"]\n    engine[\"marrow.engine\"]:::safe\n    uikit[\"marrow.ui_kit\"]:::safe\n    platform[\"marrow.platform\"]:::safe\n    gfx[\"marrow.gfx\"]:::safe\n    audio[\"marrow.audio\"]:::safe\n    windows[\"marrow.windows\"]:::safe\n  end\n  subgraph FFI[\"3. Thin OS FFI Boundary (0 C libs)\"]\n    mip[\"marrow.interop\"]:::ffi\n    sgl[\"sys.opengl\"]:::ffi\n    swin[\"sys.win32 (Win32+WGL+WinMM)\"]:::ffi\n  end\n  subgraph Tools[\"Pure-Blood Tools\"]\n    bg[\"marrow-bindgen\"]:::tool\n    pk[\"marrow-pack\"]:::tool\n  end\n  voxel --&gt; engine &amp; uikit &amp; platform &amp; gfx &amp; audio &amp; windows\n  ex --&gt; platform &amp; gfx &amp; audio &amp; windows\n  platform --&gt; swin\n  gfx --&gt; sgl\n  audio --&gt; swin\n  windows --&gt; swin\n  mip --&gt; swin\n  bg -. generates .-&gt; swin\n  pk -. packages .-&gt; voxel\n          </pre>\n        </div>\n")
     out.push_str("        <div class=\"diagram-card\"><h3>Core UML Class Diagram</h3><p>Stereotyped types powering chunk streaming, ECS simulation, node graphs, handles, and Win32 guards.</p>\n")
     out.push_str("          <pre class=\"mermaid\">\nclassDiagram\n  class ChunkWorld {\n    &lt;&lt;World&gt;&gt;\n    +u64 seed\n    +i32 radius\n    +Vec~ChunkMesh~ chunks\n    +update_center(wx, wz) bool\n    +raycast(ox, oy, oz, dx, dy, dz) Option\n    +set_block_world(x, y, z, b) bool\n  }\n  class FlyCamera {\n    &lt;&lt;Camera&gt;&gt;\n    +f32 x, y, z, yaw, pitch\n    +look(dx, dy)\n    +move_local(fwd, right, up, dt)\n  }\n  class World {\n    &lt;&lt;ECS&gt;&gt;\n    +spawn() Entity\n    +despawn(e) bool\n    +alive_count() u64\n  }\n  class FixedStepper {\n    &lt;&lt;Loop&gt;&gt;\n    +f64 dt_sec\n    +u64 tick\n    +step(frame_dt) u32\n  }\n  class HandleTable {\n    &lt;&lt;ABI&gt;&gt;\n    +insert(val) Handle\n    +get(h) Option\n    +remove(h) Option\n  }\n  ChunkWorld \"1\" *-- \"49\" ChunkMesh : streams 7x7\n  ChunkWorld ..&gt; FlyCamera : centered on XZ\n  ChunkWorld ..&gt; FixedStepper : ticks\n  World ..&gt; HandleTable : generational IDs\n          </pre>\n        </div>\n")
     out.push_str("        <div class=\"diagram-card\"><h3>Runtime Frame Sequence</h3><p>Shaded lifecycle phases: startup &amp; effect provide, per-frame loop, and deferred shutdown.</p>\n")
@@ -352,8 +356,8 @@ pub fn render_landing_page() -> str {
     out.push_str("        <div class=\"card\"><h3><code>marrow-bindgen</code></h3><p>Generates Blood <code>extern service</code> &amp; constant bindings from C headers/shims with byte-slice collapsing and <code>--check</code> drift mode.</p></div>\n")
     out.push_str("        <div class=\"card\"><h3><code>marrow-cpp2blood</code></h3><p>Scans C++ headers to emit Blood skeletons and hazard reports (templates, virtual dispatch, exceptions, threads, raw pointers).</p></div>\n")
     out.push_str("        <div class=\"card\"><h3><code>marrow.windows</code> + <code>marrow-pack</code></h3><p>DPI, dark mode/High Contrast, DWM Mica &amp; dark titlebars, single-instance guards, plus <code>app.manifest</code>, MSIX &amp; winget output.</p></div>\n")
-    out.push_str("        <div class=\"card\"><h3><code>marrow.platform</code> + <code>gfx</code></h3><p>Safe, effect-typed GLFW 3.3.8 windowing/input and OpenGL 3D rendering (perspective, camera, fog, crosshair, BMP capture).</p></div>\n")
-    out.push_str("        <div class=\"card\"><h3><code>marrow.audio</code></h3><p>Safe miniaudio 0.11.23 wrapper for device probing and playback with zero <code>std.Unsafe</code> in app code.</p></div>\n")
+    out.push_str("        <div class=\"card\"><h3><code>marrow.platform</code> + <code>gfx</code></h3><p>Direct native Win32 + WGL windowing/input (zero GLFW) and OpenGL 3D rendering with perspective, fog, crosshair &amp; bitmap text.</p></div>\n")
+    out.push_str("        <div class=\"card\"><h3><code>marrow.audio</code></h3><p>Direct native WinMM PCM audio wrapper (zero miniaudio.h) with zero <code>std.Unsafe</code> in app code.</p></div>\n")
     out.push_str("        <div class=\"card\"><h3><code>marrow.engine</code> + <code>ui_kit</code></h3><p>Fixed-step loop, generational ECS, parallel chunk jobs, docking splits, inspector model, and validated node graphs.</p></div>\n")
     out.push_str("      </div>\n")
     out.push_str("    </section>\n")
@@ -519,7 +523,7 @@ pub fn render_landing_page() -> str {
     out.push_str("        if (!cb.checked) return;\n")
     out.push_str("        var name = cb.value;\n")
     out.push_str("        var flag = ffiPkgs[name] ? ' --allow-ffi' : '';\n")
-    out.push_str("        lines.push('blood pkg add github:DarkShadow1107/marrow@v0.1.0 --path packages/' + name + flag);\n")
+    out.push_str("        lines.push('blood pkg add github:DarkShadow1107/marrow@v0.2.0 --path packages/' + name + flag);\n")
     out.push_str("      });\n")
     out.push_str("      if (lines.length === 0) lines.push('# Select one or more Marrow packages above');\n")
     out.push_str("      else lines.push('blood pkg lock');\n")

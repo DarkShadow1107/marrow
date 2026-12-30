@@ -34,12 +34,10 @@ flowchart LR
     windows["marrow.windows<br/>(DPI, Mica, Guard)"]:::safe
   end
 
-  subgraph FFI["3. FFI & ABI Boundary"]
+  subgraph FFI["3. Thin OS FFI Boundary (0 third-party C libs)"]
     mip["marrow.interop<br/>(ABI, HandleTable)"]:::ffi
-    sglfw["sys.glfw<br/>(GLFW 3.3.8)"]:::ffi
-    sgl["sys.opengl<br/>(OpenGL + gl_shim.c)"]:::ffi
-    sma["sys.miniaudio<br/>(miniaudio 0.11.23)"]:::ffi
-    swin["sys.win32<br/>(Win32 + DWM)"]:::ffi
+    sgl["sys.opengl<br/>(OpenGL + bitmap font)"]:::ffi
+    swin["sys.win32<br/>(Win32 + WGL + WinMM + DWM)"]:::ffi
   end
 
   subgraph Tools["Developer Tools (Pure Blood)"]
@@ -53,14 +51,14 @@ flowchart LR
   ex --> platform & gfx & audio & windows
   tpl --> Safe
 
-  platform --> sglfw
+  platform --> swin
   gfx --> sgl
-  audio --> sma
+  audio --> swin
   windows --> swin
-  mip --> sglfw
+  mip --> swin
 
-  bindgen -. generates .-> sglfw
-  bindgen -. generates .-> sma
+  bindgen -. generates .-> sgl
+  bindgen -. generates .-> swin
   cpp2blood -. scaffolds .-> mip
   pack -. packages .-> voxel
   site -. builds .-> Apps

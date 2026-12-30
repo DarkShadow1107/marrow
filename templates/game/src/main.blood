@@ -2,7 +2,7 @@ namespace my_game
 
 pub fn main() fails { std.sys.IoError, marrow.platform.PlatformError } {
     provide { std.sys.Host } {
-        provide { sys.glfw.Glfw } {
+        provide { sys.win32.Win32 } {
             provide { sys.opengl.Gl } {
                 marrow.platform.init()?
                 defer marrow.platform.shutdown()

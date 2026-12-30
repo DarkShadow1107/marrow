@@ -1,9 +1,7 @@
 Workspace {
-    toolchain: "0.0.26"
+    toolchain: "0.0.28"
     members: [
-        "sys/glfw",
         "sys/opengl",
-        "sys/miniaudio",
         "sys/win32",
         "packages/platform",
         "packages/gfx",

@@ -1,11 +1,11 @@
 namespace examples.sound_player
 
-pub fn main() fails { std.sys.IoError } {
+pub fn main() fails { std.sys.IoError, marrow.audio.AudioError } {
     provide { std.sys.Host } {
-        provide { sys.miniaudio.Miniaudio } {
-            let ver = sys.miniaudio.version_string()
-            let ok = sys.miniaudio.probe_ok()
-            std.sys.Stdio.write_out("miniaudio ${ver} context_ok=${ok}\n")?
+        provide { sys.win32.Win32 } {
+            let ver = marrow.audio.backend_version()
+            marrow.audio.probe_device()?
+            std.sys.Stdio.write_out("audio ${ver} context_ok=true\n")?
 
             let args = std.os.args()
             let should_play = false
@@ -15,15 +15,15 @@ pub fn main() fails { std.sys.IoError } {
                 }
             }
             if should_play {
-                let played = sys.miniaudio.play_tone(440.0, 250u32, 0.2f32)
-                std.sys.Stdio.write_out("play_tone_440hz_250ms=${played}\n")?
+                marrow.audio.play_tone(marrow.audio.ToneSpec { freq_hz: 440.0, duration_ms: 250u32, volume: 0.2f32 })?
+                std.sys.Stdio.write_out("play_tone_440hz_250ms=true\n")?
             }
         }
     }
 }
 
-test "sound-player accesses sys.miniaudio via allow_ffi" {
-    provide { sys.miniaudio.Miniaudio } {
-        assert sys.miniaudio.probe_ok()
+test "sound-player accesses marrow.audio via win32" {
+    provide { sys.win32.Win32 } {
+        marrow.audio.probe_device()?
     }
 }

@@ -26,9 +26,7 @@ fn seed_preview_history(mut hist: PulseHistory, live: marrow.windows.SystemMetri
 pub fn main() fails { std.sys.IoError, marrow.platform.PlatformError, marrow.gfx.GfxError, marrow.windows.Win32Error } {
     provide { std.sys.Host } {
         provide { sys.win32.Win32 } {
-            provide { sys.miniaudio.Miniaudio } {
-                provide { sys.glfw.Glfw } {
-                    provide { sys.opengl.Gl } {
+            provide { sys.opengl.Gl } {
                         let args = std.os.args()
                         let headless = false
                         let capture_path = ""
@@ -182,6 +180,4 @@ pub fn main() fails { std.sys.IoError, marrow.platform.PlatformError, marrow.gfx
                     }
                 }
             }
-        }
-    }
 }

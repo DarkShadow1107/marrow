@@ -1,7 +1,7 @@
 # <img src="site/static/assets/marrow-icon.svg" alt="Marrow icon" width="32" height="32" align="absmiddle"> Marrow
 
-[![Release v0.1.0](https://img.shields.io/badge/release-v0.1.0-blue.svg)](https://github.com/DarkShadow1107/marrow/releases/tag/v0.1.0)
-[![Blood v0.0.26](https://img.shields.io/badge/Blood-v0.0.26-a61e2a.svg)](https://github.com/anomalyco/blood)
+[![Release v0.2.0](https://img.shields.io/badge/release-v0.2.0-blue.svg)](https://github.com/DarkShadow1107/marrow/releases/tag/v0.2.0)
+[![Blood v0.0.28](https://img.shields.io/badge/Blood-v0.0.28-a61e2a.svg)](https://github.com/anomalyco/blood)
 [![CI](https://github.com/DarkShadow1107/marrow/actions/workflows/ci.yml/badge.svg)](https://github.com/DarkShadow1107/marrow/actions/workflows/ci.yml)
 [![Docs](https://img.shields.io/badge/docs-GitHub%20Pages-blue.svg)](https://DarkShadow1107.github.io/marrow/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
@@ -26,7 +26,7 @@ Marrow is an open-source toolkit for building games, GUI apps and Windows deskto
 
 > **Community project** — not affiliated with or endorsed by the Blood team (`anomalyco/blood`).
 >
-> **Status:** **v0.1.0** (pre-alpha) — Phases 0–8 implemented (**21 Blood workspace members**, playable 3D voxel showcase, starter templates, and Blood-generated GitHub Pages site). See [PLAN.md](PLAN.md) and [CHANGELOG.md](CHANGELOG.md).
+> **Status:** **v0.2.0** (pre-alpha) — **0 third-party C/C++ libraries** (removed vendored GLFW & miniaudio — **99%+ less C**). Direct Win32+WGL & WinMM shims inside `sys/win32`, **20 lean Blood workspace members**, playable 3D voxel world + Marrow Pulse Windows monitor, starter templates, and Blood-generated GitHub Pages site. See [PLAN.md](PLAN.md) and [CHANGELOG.md](CHANGELOG.md).
 
 ## Install with `blood pkg`
 
@@ -34,13 +34,13 @@ Blood uses Git-based package dependencies (`package.blood` + `package.lock`) rat
 
 ```bash
 # Individual packages
-blood pkg add github:DarkShadow1107/marrow@v0.1.0 --path packages/platform --allow-ffi
-blood pkg add github:DarkShadow1107/marrow@v0.1.0 --path packages/gfx --allow-ffi
-blood pkg add github:DarkShadow1107/marrow@v0.1.0 --path packages/audio --allow-ffi
-blood pkg add github:DarkShadow1107/marrow@v0.1.0 --path packages/windows --allow-ffi
-blood pkg add github:DarkShadow1107/marrow@v0.1.0 --path packages/engine
-blood pkg add github:DarkShadow1107/marrow@v0.1.0 --path packages/ui-kit
-blood pkg add github:DarkShadow1107/marrow@v0.1.0 --path packages/interop
+blood pkg add github:DarkShadow1107/marrow@v0.2.0 --path packages/platform --allow-ffi
+blood pkg add github:DarkShadow1107/marrow@v0.2.0 --path packages/gfx --allow-ffi
+blood pkg add github:DarkShadow1107/marrow@v0.2.0 --path packages/audio --allow-ffi
+blood pkg add github:DarkShadow1107/marrow@v0.2.0 --path packages/windows --allow-ffi
+blood pkg add github:DarkShadow1107/marrow@v0.2.0 --path packages/engine
+blood pkg add github:DarkShadow1107/marrow@v0.2.0 --path packages/ui-kit
+blood pkg add github:DarkShadow1107/marrow@v0.2.0 --path packages/interop
 
 # Lock dependencies
 blood pkg lock
@@ -70,20 +70,18 @@ flowchart LR
     audio["marrow.audio"]:::safe
     windows["marrow.windows"]:::safe
   end
-  subgraph FFI["3. FFI & ABI Boundary"]
+  subgraph FFI["3. Thin OS FFI Boundary (0 third-party C libs)"]
     mip["marrow.interop"]:::ffi
-    sglfw["sys.glfw"]:::ffi
     sgl["sys.opengl"]:::ffi
-    sma["sys.miniaudio"]:::ffi
-    swin["sys.win32"]:::ffi
+    swin["sys.win32 (Win32+WGL+WinMM)"]:::ffi
   end
   voxel --> engine & uikit & platform & gfx & audio & windows
   ex --> platform & gfx & audio & windows
-  platform --> sglfw
+  platform --> swin
   gfx --> sgl
-  audio --> sma
+  audio --> swin
   windows --> swin
-  mip --> sglfw
+  mip --> swin
 ```
 
 ## Built with Marrow badge

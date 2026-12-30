@@ -10,9 +10,9 @@ test "platform window config defaults" {
 }
 
 test "platform version and init/shutdown" {
-    provide { sys.glfw.Glfw } {
+    provide { sys.win32.Win32 } {
         let v = version()
-        assert v.starts_with("3.3")
+        assert v.starts_with("win32-native")
         init()?
         shutdown()
     }

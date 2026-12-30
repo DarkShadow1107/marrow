@@ -1,0 +1,83 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v0.2.1)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release-windows:
+    name: Build & Publish Windows Release
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Blood v0.0.28
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $dl = Join-Path $env:RUNNER_TEMP 'blood-dl'
+          $dest = Join-Path $env:RUNNER_TEMP 'blood'
+          New-Item -ItemType Directory -Force -Path $dl, $dest | Out-Null
+          $zip = Join-Path $dl 'blood-0.0.28-windows-x86_64.zip'
+          curl.exe -fsSL -o $zip "https://github.com/anomalyco/blood/releases/download/v0.0.28/blood-0.0.28-windows-x86_64.zip"
+          $hash = (Get-FileHash -Path $zip -Algorithm SHA256).Hash.ToLower()
+          $expected = '096ab95093b94792736121437f43f5eed7a240d14030196c126db79dd1f6aa0b'
+          if ($hash -ne $expected) {
+            throw "SHA256 mismatch: got $hash, expected $expected"
+          }
+          Expand-Archive -Path $zip -DestinationPath $dest -Force
+          $bin = (Get-ChildItem -Path $dest -Recurse -Filter 'blood.exe' | Select-Object -First 1).DirectoryName
+          Add-Content -Path $env:GITHUB_PATH -Value $bin
+
+      - name: Check & test
+        run: |
+          blood --version
+          blood check
+          blood test marrow.platform marrow.audio marrow.gfx marrow.interop marrow.engine marrow.ui_kit marrow.windows tools.bindgen tools.cpp2blood tools.packager tools.site examples.sound_player examples.voxel_chunk examples.node_editor sys.win32 examples.tray_app showcase.voxel_architect_lite showcase.pulse_monitor
+          blood test sys.opengl -k constants
+
+      - name: Build release binaries & package
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tag = if ("${{ github.event.inputs.tag }}" -ne "") { "${{ github.event.inputs.tag }}" } else { "${{ github.ref_name }}" }
+          $stage = "dist/marrow-$tag-windows-x86_64"
+          New-Item -ItemType Directory -Force -Path "$stage/bin" | Out-Null
+
+          blood build tools.bindgen.main -o "$stage/bin/marrow-bindgen.exe"
+          blood build tools.cpp2blood.main -o "$stage/bin/marrow-cpp2blood.exe"
+          blood build tools.packager.main -o "$stage/bin/marrow-pack.exe"
+          blood build tools.site.main -o "$stage/bin/marrow-site.exe"
+          blood build showcase.voxel_architect_lite.main -o "$stage/bin/VoxelArchitectLite.exe"
+          blood build showcase.pulse_monitor.main -o "$stage/bin/MarrowPulse.exe"
+
+          Copy-Item README.md, LICENSE, CHANGELOG.md $stage
+
+          $zipName = "marrow-$tag-windows-x86_64.zip"
+          Compress-Archive -Path $stage -DestinationPath "dist/$zipName" -Force
+
+          $sha = (Get-FileHash -Path "dist/$zipName" -Algorithm SHA256).Hash.ToLower()
+          "$sha  $zipName" | Out-File -FilePath "dist/SHA256SUMS.txt" -Encoding ascii -NoNewline
+          Write-Output "Packaged dist/$zipName ($sha)"
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.inputs.tag || github.ref_name }}
+          name: Marrow ${{ github.event.inputs.tag || github.ref_name }}
+          make_latest: "true"
+          generate_release_notes: true
+          files: |
+            dist/*.zip
+            dist/SHA256SUMS.txt
