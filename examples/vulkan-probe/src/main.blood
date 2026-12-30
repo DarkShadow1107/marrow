@@ -1,0 +1,44 @@
+namespace examples.vulkan_probe
+
+pub fn main() fails { std.sys.IoError } {
+    provide { std.sys.Host } {
+        provide { sys.vulkan.Vulkan } {
+            let avail = sys.vulkan.is_available()
+            if !avail {
+                std.sys.Stdio.write_out("vulkan: available=false devices=0 selected_backend=OpenGL\n")?
+                return
+            }
+            let inst = sys.vulkan.Vulkan.create_instance()
+            if inst == 0u64 {
+                std.sys.Stdio.write_out("vulkan: available=true devices=0 selected_backend=OpenGL\n")?
+                return
+            }
+            let devices = sys.vulkan.Vulkan.device_count(inst)
+            let raw_ver = if devices > 0u32 { sys.vulkan.Vulkan.device_api_version(inst, 0u32) } else { 0u32 }
+            let maj = sys.vulkan.api_major(raw_ver)
+            let min = sys.vulkan.api_minor(raw_ver)
+            let pat = sys.vulkan.api_patch(raw_ver)
+            let dtype = if devices > 0u32 { sys.vulkan.Vulkan.device_type(inst, 0u32) } else { 0u32 }
+            let has_compute = if devices > 0u32 { sys.vulkan.Vulkan.device_has_compute_raw(inst, 0u32) != 0i32 } else { false }
+            sys.vulkan.Vulkan.destroy_instance(inst)
+            let kind = match dtype {
+                1u32 => "Integrated"
+                2u32 => "Discrete"
+                3u32 => "Virtual"
+                4u32 => "CPU"
+                _ => "Other"
+            }
+            let chosen = if devices > 0u32 { "Vulkan" } else { "OpenGL" }
+            std.sys.Stdio.write_out(
+                "vulkan: available=true devices=${devices} api=${maj}.${min}.${pat} gpu=${kind} compute=${has_compute} selected_backend=${chosen}\n"
+            )?
+        }
+    }
+}
+
+test "vulkan probe example runs safely" {
+    provide { sys.vulkan.Vulkan } {
+        let info = marrow.gfx.probe_vulkan()
+        assert !info.available || info.device_count == 0u32 || info.api_major >= 1u32
+    }
+}

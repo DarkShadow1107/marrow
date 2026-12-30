@@ -9,3 +9,18 @@ test "gfx color and vertex constructors" {
     assert v.x == -0.5f32
     assert active_backend() == Backend.OpenGL
 }
+
+test "gfx vulkan probe and backend selection" {
+    provide { sys.vulkan.Vulkan } {
+        assert backend_name(Backend.OpenGL) == "OpenGL"
+        assert backend_name(Backend.Vulkan) == "Vulkan"
+        assert select_backend(false) == Backend.OpenGL
+        let info = probe_vulkan()
+        if info.available && info.device_count > 0u32 {
+            assert select_backend(true) == Backend.Vulkan
+            assert info.api_major >= 1u32
+        } else {
+            assert select_backend(true) == Backend.OpenGL
+        }
+    }
+}

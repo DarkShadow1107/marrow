@@ -1,0 +1,47 @@
+namespace sys.vulkan
+
+pub extern service Vulkan {
+    fn is_available_raw() -> i32 = "marrow_vk_is_available"
+    fn create_instance() -> u64 = "marrow_vk_create_instance"
+    fn destroy_instance(inst: u64) = "marrow_vk_destroy_instance"
+    fn device_count(inst: u64) -> u32 = "marrow_vk_device_count"
+    fn device_api_version(inst: u64, index: u32) -> u32 = "marrow_vk_device_api_version"
+    fn device_type(inst: u64, index: u32) -> u32 = "marrow_vk_device_type"
+    fn device_has_compute_raw(inst: u64, index: u32) -> i32 = "marrow_vk_device_has_compute"
+}
+
+pub fn is_available() -> bool needs { Vulkan } {
+    Vulkan.is_available_raw() != 0i32
+}
+
+pub fn api_major(packed: u32) -> u32 {
+    (packed >> 22u32) & 0x7Fu32
+}
+
+pub fn api_minor(packed: u32) -> u32 {
+    (packed >> 12u32) & 0x3FFu32
+}
+
+pub fn api_patch(packed: u32) -> u32 {
+    packed & 0xFFFu32
+}
+
+test "vulkan version unpack helpers" {
+    let v13 = (1u32 << 22u32) | (3u32 << 12u32) | 250u32
+    assert api_major(v13) == 1u32
+    assert api_minor(v13) == 3u32
+    assert api_patch(v13) == 250u32
+}
+
+test "vulkan loader probe is safe" {
+    provide { Vulkan } {
+        let avail = is_available()
+        if avail {
+            let inst = Vulkan.create_instance()
+            if inst != 0u64 {
+                let _cnt = Vulkan.device_count(inst)
+                Vulkan.destroy_instance(inst)
+            }
+        }
+    }
+}

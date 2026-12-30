@@ -67,7 +67,7 @@ jobs:
 
       - name: Run pure & software tests
         run: |
-          blood test marrow.platform marrow.audio marrow.gfx marrow.interop marrow.engine marrow.ui_kit tools.bindgen tools.cpp2blood tools.packager tools.site examples.sound_player examples.voxel_chunk examples.node_editor sys.win32 marrow.windows examples.tray_app showcase.voxel_architect_lite showcase.pulse_monitor
+          blood test marrow.platform marrow.audio marrow.gfx marrow.interop marrow.engine marrow.ui_kit tools.bindgen tools.cpp2blood tools.packager tools.site examples.sound_player examples.voxel_chunk examples.node_editor sys.win32 sys.vulkan marrow.windows examples.tray_app examples.vulkan_probe showcase.voxel_architect_lite showcase.pulse_monitor
           blood test sys.opengl -k constants
 
       - name: Build smoke checks
@@ -79,5 +79,6 @@ jobs:
           blood build examples.sound_player.main -o build/sound-player.exe
           blood build examples.triangle.main -o build/triangle.exe
           blood build examples.tray_app.main -o build/tray-app.exe
+          blood build examples.vulkan_probe.main -o build/marrow-vk-probe.exe
           blood build showcase.voxel_architect_lite.main -o build/VoxelArchitectLite.exe
           blood build showcase.pulse_monitor.main -o build/MarrowPulse.exe

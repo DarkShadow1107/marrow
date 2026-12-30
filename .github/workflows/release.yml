@@ -44,7 +44,7 @@ jobs:
         run: |
           blood --version
           blood check
-          blood test marrow.platform marrow.audio marrow.gfx marrow.interop marrow.engine marrow.ui_kit marrow.windows tools.bindgen tools.cpp2blood tools.packager tools.site examples.sound_player examples.voxel_chunk examples.node_editor sys.win32 examples.tray_app showcase.voxel_architect_lite showcase.pulse_monitor
+          blood test marrow.platform marrow.audio marrow.gfx marrow.interop marrow.engine marrow.ui_kit marrow.windows tools.bindgen tools.cpp2blood tools.packager tools.site examples.sound_player examples.voxel_chunk examples.node_editor examples.vulkan_probe sys.win32 sys.vulkan examples.tray_app showcase.voxel_architect_lite showcase.pulse_monitor
           blood test sys.opengl -k constants
 
       - name: Build release binaries & package
@@ -61,6 +61,7 @@ jobs:
           blood build tools.site.main -o "$stage/bin/marrow-site.exe"
           blood build showcase.voxel_architect_lite.main -o "$stage/bin/VoxelArchitectLite.exe"
           blood build showcase.pulse_monitor.main -o "$stage/bin/MarrowPulse.exe"
+          blood build examples.vulkan_probe.main -o "$stage/bin/marrow-vk-probe.exe"
 
           Copy-Item README.md, LICENSE, CHANGELOG.md $stage
 

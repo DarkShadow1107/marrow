@@ -36,7 +36,8 @@ flowchart LR
 
   subgraph FFI["3. Thin OS FFI Boundary (0 third-party C libs)"]
     mip["marrow.interop<br/>(ABI, HandleTable)"]:::ffi
-    sgl["sys.opengl<br/>(OpenGL + bitmap font)"]:::ffi
+    sgl["sys.opengl<br/>(OpenGL 3.3+ loader + font)"]:::ffi
+    svk["sys.vulkan<br/>(Dynamic vulkan-1.dll)"]:::ffi
     swin["sys.win32<br/>(Win32 + WGL + WinMM + DWM)"]:::ffi
   end
 
@@ -52,7 +53,7 @@ flowchart LR
   tpl --> Safe
 
   platform --> swin
-  gfx --> sgl
+  gfx --> sgl & svk
   audio --> swin
   windows --> swin
   mip --> swin

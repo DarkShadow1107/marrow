@@ -1,0 +1,13 @@
+Package {
+    name: "sys.vulkan"
+    caps: []
+    ffi: .Some { value: Ffi {
+        symbols: ["marrow_vk_*"]
+        common: Link {
+            c_sources: ["csrc/vk_shim.c"]
+        }
+        windows: Link {
+            libs: ["kernel32"]
+        }
+    } }
+}
