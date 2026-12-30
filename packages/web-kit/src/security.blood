@@ -1,0 +1,128 @@
+namespace marrow.web_kit
+
+pub struct CookieOptions {
+    http_only: bool
+    secure: bool
+    same_site: str
+    path: str
+    max_age_secs: u64
+}
+
+pub fn default_session_cookie_options() -> CookieOptions {
+    CookieOptions {
+        http_only: true,
+        secure: true,
+        same_site: "Lax",
+        path: "/",
+        max_age_secs: 86400u64,
+    }
+}
+
+pub fn format_set_cookie(name: str, value: str, opts: CookieOptions) -> str {
+    let out = std.bytes.Bytes.new()
+    out.push_str("${name}=${value}")
+    if opts.path.len() > 0u64 {
+        out.push_str("; Path=${opts.path}")
+    }
+    if opts.max_age_secs > 0u64 {
+        out.push_str("; Max-Age=${opts.max_age_secs}")
+    }
+    if opts.same_site.len() > 0u64 {
+        out.push_str("; SameSite=${opts.same_site}")
+    }
+    if opts.http_only {
+        out.push_str("; HttpOnly")
+    }
+    if opts.secure {
+        out.push_str("; Secure")
+    }
+    try { out.to_str()? } catch { _ => "" }
+}
+
+pub fn parse_cookie(cookie_header: str, name: str) -> str {
+    let n = cookie_header.len()
+    let i = 0u64
+    while i < n {
+        while i < n && (cookie_header.byte(i) == 32u8 || cookie_header.byte(i) == 59u8) {
+            i = i + 1u64
+        }
+        let start = i
+        while i < n && cookie_header.byte(i) != 59u8 {
+            i = i + 1u64
+        }
+        let pair = cookie_header[start..i].clone().trim()
+        let eq = 0u64
+        while eq < pair.len() && pair.byte(eq) != 61u8 {
+            eq = eq + 1u64
+        }
+        if eq > 0u64 && eq < pair.len() {
+            let k = pair[0u64..eq].clone().trim()
+            if k == name {
+                return pair[eq + 1u64..pair.len()].clone().trim()
+            }
+        }
+    }
+    ""
+}
+
+pub fn ct_eq(a: str, b: str) -> bool {
+    let la = a.len()
+    let lb = b.len()
+    if la != lb {
+        return false
+    }
+    let diff = 0u8
+    let i = 0u64
+    while i < la {
+        diff = diff | (a.byte(i) ^ b.byte(i))
+        i = i + 1u64
+    }
+    diff == 0u8
+}
+
+fn origin_matches_host(origin: str, host: str) -> bool {
+    let o = origin.trim()
+    let h = host.trim()
+    if o.starts_with("https://") {
+        let rest = o[8u64..o.len()].clone()
+        return rest == h || rest.starts_with("${h}/")
+    }
+    if o.starts_with("http://") {
+        let rest = o[7u64..o.len()].clone()
+        return rest == h || rest.starts_with("${h}/")
+    }
+    false
+}
+
+pub fn verify_csrf(req: Request, expected_token: str) -> bool {
+    if req.method == HttpMethod.Get {
+        return true
+    }
+    if expected_token.len() == 0u64 {
+        return false
+    }
+    let origin = header_get(req.headers.clone(), "Origin")
+    let host = header_get(req.headers.clone(), "Host")
+    if origin.len() > 0u64 && host.len() > 0u64 {
+        if !origin_matches_host(origin, host) {
+            return false
+        }
+    }
+    let hdr_tok = header_get(req.headers.clone(), "X-CSRF-Token")
+    if hdr_tok.len() > 0u64 {
+        return ct_eq(hdr_tok, expected_token)
+    }
+    let fields = parse_form_urlencoded(req.body.clone())
+    let form_tok = form_get(fields, "_csrf")
+    if form_tok.len() > 0u64 {
+        return ct_eq(form_tok, expected_token)
+    }
+    false
+}
+
+pub fn apply_security_headers(mut res: Response) {
+    res.headers.push(Header { name: "X-Content-Type-Options", value: "nosniff" })
+    res.headers.push(Header { name: "X-Frame-Options", value: "DENY" })
+    res.headers.push(Header { name: "Referrer-Policy", value: "strict-origin-when-cross-origin" })
+    res.headers.push(Header { name: "Content-Security-Policy", value: "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'" })
+}

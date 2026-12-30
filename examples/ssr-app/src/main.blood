@@ -1,0 +1,154 @@
+namespace examples.ssr_app
+
+pub fn handle_request(req: marrow.web_kit.Request, csrf_token: str) -> marrow.web_kit.Response {
+    if req.method == marrow.web_kit.HttpMethod.Get && req.path == "/" {
+        let island = marrow.web_kit.render_island(marrow.web_kit.WasmIsland {
+            id: "hero-island",
+            module_url: "/assets/marrow-island.wasm",
+            props_json: "{\"mode\":\"ssr\"}",
+            fallback_html: "<p>Rendered in pure Blood with zero Node.js.</p>",
+        })
+        let body = "<h1>Marrow SSR Demo</h1>${island}<p><a href=\"/catalog/espresso\">Espresso</a></p>"
+        let html = marrow.web_kit.render_layout(marrow.web_kit.LayoutProps {
+            title: "Marrow SSR App",
+            description: "Zero Node.js SSR powered by marrow.web_kit",
+            lang: "en",
+            stylesheet_href: "",
+            body_html: body,
+            island_wasm_url: "/assets/marrow-island.wasm",
+        })
+        let res = marrow.web_kit.html_response(200u16, html)
+        marrow.web_kit.apply_security_headers(mut res)
+        return res
+    }
+
+    if req.method == marrow.web_kit.HttpMethod.Get {
+        let m = marrow.web_kit.match_route("/catalog/:slug", req.path.clone())
+        if m.matched {
+            let safe_slug = marrow.web_kit.escape_html(m.param_val.clone())
+            let safe_attr = marrow.web_kit.escape_attr(m.param_val.clone())
+            let safe_csrf = marrow.web_kit.escape_attr(csrf_token.clone())
+            let body = "<h1>Item: ${safe_slug}</h1><form method=\"post\" action=\"/actions/cart-add\"><input type=\"hidden\" name=\"_csrf\" value=\"${safe_csrf}\"><input type=\"hidden\" name=\"sku\" value=\"${safe_attr}\"><button type=\"submit\">Add to cart</button></form>"
+            let html = marrow.web_kit.render_layout(marrow.web_kit.LayoutProps {
+                title: "Catalog — ${m.param_val}",
+                description: "Item detail rendered in Blood",
+                lang: "en",
+                stylesheet_href: "",
+                body_html: body,
+                island_wasm_url: "",
+            })
+            let res = marrow.web_kit.html_response(200u16, html)
+            marrow.web_kit.apply_security_headers(mut res)
+            return res
+        }
+    }
+
+    if req.method == marrow.web_kit.HttpMethod.Post && req.path == "/actions/cart-add" {
+        let guard = marrow.web_kit.guard_action(req.clone(), csrf_token)
+        if !guard.ok {
+            let res = marrow.web_kit.text_response(403u16, guard.message)
+            marrow.web_kit.apply_security_headers(mut res)
+            return res
+        }
+        let fields = marrow.web_kit.parse_form_urlencoded(req.body.clone())
+        let sku = marrow.web_kit.form_get(fields, "sku")
+        let target = if sku.len() > 0u64 { "/catalog/${sku}?added=1" } else { "/" }
+        let res = marrow.web_kit.redirect_response(target)
+        marrow.web_kit.apply_security_headers(mut res)
+        return res
+    }
+
+    let nf = marrow.web_kit.not_found_response(req.path.clone())
+    marrow.web_kit.apply_security_headers(mut nf)
+    nf
+}
+
+pub fn main() {
+    provide { std.sys.Host } {
+        let tok = "demo-csrf-token"
+        let r_home = handle_request(marrow.web_kit.Request {
+            method: marrow.web_kit.HttpMethod.Get,
+            path: "/",
+            query: "",
+            body: "",
+            headers: [],
+        }, tok)
+        let r_item = handle_request(marrow.web_kit.Request {
+            method: marrow.web_kit.HttpMethod.Get,
+            path: "/catalog/espresso",
+            query: "",
+            body: "",
+            headers: [],
+        }, tok)
+        let r_bad = handle_request(marrow.web_kit.Request {
+            method: marrow.web_kit.HttpMethod.Post,
+            path: "/actions/cart-add",
+            query: "",
+            body: "sku=espresso",
+            headers: [],
+        }, tok)
+        let r_ok = handle_request(marrow.web_kit.Request {
+            method: marrow.web_kit.HttpMethod.Post,
+            path: "/actions/cart-add",
+            query: "",
+            body: "_csrf=demo-csrf-token&sku=espresso",
+            headers: [],
+        }, tok)
+        try {
+            std.sys.Stdio.write_out("ssr-app: home=${r_home.status} item=${r_item.status} csrf_reject=${r_bad.status} csrf_accept=${r_ok.status} zero_node=true\n")?
+        } catch { _ => () }
+    }
+}
+
+test "ssr-app routes escape XSS and enforce CSRF" {
+    let tok = "t-abc"
+    let home = handle_request(marrow.web_kit.Request {
+        method: marrow.web_kit.HttpMethod.Get,
+        path: "/",
+        query: "",
+        body: "",
+        headers: [],
+    }, tok)
+    assert home.status == 200u16
+    assert home.body.contains("Marrow SSR Demo")
+    assert home.body.contains("marrow-island.wasm")
+
+    let xss = handle_request(marrow.web_kit.Request {
+        method: marrow.web_kit.HttpMethod.Get,
+        path: "/catalog/<script>",
+        query: "",
+        body: "",
+        headers: [],
+    }, tok)
+    assert xss.status == 200u16
+    assert !xss.body.contains("<h1>Item: <script></h1>")
+    assert xss.body.contains("&lt;script&gt;")
+
+    let bad = handle_request(marrow.web_kit.Request {
+        method: marrow.web_kit.HttpMethod.Post,
+        path: "/actions/cart-add",
+        query: "",
+        body: "sku=espresso",
+        headers: [],
+    }, tok)
+    assert bad.status == 403u16
+
+    let ok = handle_request(marrow.web_kit.Request {
+        method: marrow.web_kit.HttpMethod.Post,
+        path: "/actions/cart-add",
+        query: "",
+        body: "_csrf=t-abc&sku=espresso",
+        headers: [],
+    }, tok)
+    assert ok.status == 303u16
+    assert marrow.web_kit.header_get(ok.headers, "Location") == "/catalog/espresso?added=1"
+
+    let miss = handle_request(marrow.web_kit.Request {
+        method: marrow.web_kit.HttpMethod.Get,
+        path: "/nope",
+        query: "",
+        body: "",
+        headers: [],
+    }, tok)
+    assert miss.status == 404u16
+}

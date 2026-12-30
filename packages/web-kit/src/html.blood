@@ -1,0 +1,79 @@
+namespace marrow.web_kit
+
+pub fn escape_html(s: str) -> str {
+    let out = std.bytes.Bytes.new()
+    let i = 0u64
+    let n = s.len()
+    while i < n {
+        let b = s.byte(i)
+        if b == 38u8 {
+            out.push_str("&amp;")
+        } else if b == 60u8 {
+            out.push_str("&lt;")
+        } else if b == 62u8 {
+            out.push_str("&gt;")
+        } else if b == 34u8 {
+            out.push_str("&quot;")
+        } else if b == 39u8 {
+            out.push_str("&#39;")
+        } else {
+            out.push_byte(b)
+        }
+        i = i + 1u64
+    }
+    try { out.to_str()? } catch { _ => "" }
+}
+
+pub fn escape_attr(s: str) -> str {
+    escape_html(s)
+}
+
+pub struct LayoutProps {
+    title: str
+    description: str
+    lang: str
+    stylesheet_href: str
+    body_html: str
+    island_wasm_url: str
+}
+
+pub struct WasmIsland {
+    id: str
+    module_url: str
+    props_json: str
+    fallback_html: str
+}
+
+pub fn render_island(island: WasmIsland) -> str {
+    let id = escape_attr(island.id.clone())
+    let url = escape_attr(island.module_url.clone())
+    let props = escape_attr(island.props_json.clone())
+    "<div id=\"${id}\" data-marrow-island=\"${url}\" data-props=\"${props}\">${island.fallback_html}</div>"
+}
+
+pub fn render_layout(props: LayoutProps) -> str {
+    let lang = if props.lang.len() > 0u64 { escape_attr(props.lang.clone()) } else { "en" }
+    let title = escape_html(props.title.clone())
+    let desc = escape_attr(props.description.clone())
+    let out = std.bytes.Bytes.new()
+    out.push_str("<!doctype html>\n<html lang=\"${lang}\">\n<head>\n")
+    out.push_str("  <meta charset=\"utf-8\">\n")
+    out.push_str("  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n")
+    out.push_str("  <title>${title}</title>\n")
+    if desc.len() > 0u64 {
+        out.push_str("  <meta name=\"description\" content=\"${desc}\">\n")
+    }
+    if props.stylesheet_href.len() > 0u64 {
+        let href = escape_attr(props.stylesheet_href.clone())
+        out.push_str("  <link rel=\"stylesheet\" href=\"${href}\">\n")
+    }
+    out.push_str("</head>\n<body>\n  <main>\n")
+    out.push_str(props.body_html)
+    out.push_str("\n  </main>\n")
+    if props.island_wasm_url.len() > 0u64 {
+        let wasm_url = escape_attr(props.island_wasm_url.clone())
+        out.push_str("  <script type=\"module\">if(window.WebAssembly){fetch(\"${wasm_url}\").then(r=>r.arrayBuffer()).then(b=>WebAssembly.instantiate(b,{}));}</script>\n")
+    }
+    out.push_str("</body>\n</html>\n")
+    try { out.to_str()? } catch { _ => "" }
+}
