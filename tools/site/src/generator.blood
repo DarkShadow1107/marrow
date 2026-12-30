@@ -38,6 +38,7 @@ fn page_head(title: str, desc: str, canonical: str, extra_jsonld: str) -> str {
     out.push_str("<!doctype html>\n<html lang=\"en\">\n<head>\n")
     out.push_str("  <meta charset=\"utf-8\">\n")
     out.push_str("  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n")
+    out.push_str("  <meta name=\"google-site-verification\" content=\"z9t_Gg67Ke5th370mcEBcb9eB1999SOq-6TJ1Epcprg\">\n")
     out.push_str("  <title>${t_esc}</title>\n")
     out.push_str("  <meta name=\"description\" content=\"${d_esc}\">\n")
     out.push_str("  <meta name=\"keywords\" content=\"blood-lang, blood programming language, marrow toolkit, gamedev, gui, windows desktop apps, win32, opengl, vulkan, ffi, bindgen, cpp2blood\">\n")
