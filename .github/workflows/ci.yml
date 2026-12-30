@@ -41,17 +41,17 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Install Blood v0.0.26
+      - name: Install Blood v0.0.28
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
           $dl = Join-Path $env:RUNNER_TEMP 'blood-dl'
           $dest = Join-Path $env:RUNNER_TEMP 'blood'
           New-Item -ItemType Directory -Force -Path $dl, $dest | Out-Null
-          $zip = Join-Path $dl 'blood-0.0.26-windows-x86_64.zip'
-          curl.exe -fsSL -o $zip "https://github.com/anomalyco/blood/releases/download/v0.0.26/blood-0.0.26-windows-x86_64.zip"
+          $zip = Join-Path $dl 'blood-0.0.28-windows-x86_64.zip'
+          curl.exe -fsSL -o $zip "https://github.com/anomalyco/blood/releases/download/v0.0.28/blood-0.0.28-windows-x86_64.zip"
           $hash = (Get-FileHash -Path $zip -Algorithm SHA256).Hash.ToLower()
-          $expected = '99ce754484151e748bb0a02d67c5e2889c25ba56f1b1a805a28bc4d96d3f3cbb'
+          $expected = '096ab95093b94792736121437f43f5eed7a240d14030196c126db79dd1f6aa0b'
           if ($hash -ne $expected) {
             throw "SHA256 mismatch: got $hash, expected $expected"
           }

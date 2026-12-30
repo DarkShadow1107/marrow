@@ -111,7 +111,7 @@ pub fn render_landing_page() -> str {
     out.push_str("    <section class=\"hero\">\n")
     out.push_str("      <div>\n")
     out.push_str("        <div class=\"pill-row\">\n")
-    out.push_str("          <span class=\"pill pill-accent\">v0.2.0 · Blood v0.0.26</span>\n")
+    out.push_str("          <span class=\"pill pill-accent\">v0.2.0 · Blood v0.0.28</span>\n")
     out.push_str("          <span class=\"pill\">Community toolkit · MIT</span>\n")
     out.push_str("          <span class=\"pill\">Windows · Linux · macOS · WASM</span>\n")
     out.push_str("        </div>\n")

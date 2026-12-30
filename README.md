@@ -1,7 +1,7 @@
 # <img src="site/static/assets/marrow-icon.svg" alt="Marrow icon" width="32" height="32" align="absmiddle"> Marrow
 
 [![Release v0.2.0](https://img.shields.io/badge/release-v0.2.0-blue.svg)](https://github.com/DarkShadow1107/marrow/releases/tag/v0.2.0)
-[![Blood v0.0.26](https://img.shields.io/badge/Blood-v0.0.26-a61e2a.svg)](https://github.com/anomalyco/blood)
+[![Blood v0.0.28](https://img.shields.io/badge/Blood-v0.0.28-a61e2a.svg)](https://github.com/anomalyco/blood)
 [![CI](https://github.com/DarkShadow1107/marrow/actions/workflows/ci.yml/badge.svg)](https://github.com/DarkShadow1107/marrow/actions/workflows/ci.yml)
 [![Docs](https://img.shields.io/badge/docs-GitHub%20Pages-blue.svg)](https://DarkShadow1107.github.io/marrow/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
