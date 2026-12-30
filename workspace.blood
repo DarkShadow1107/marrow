@@ -22,6 +22,7 @@ Workspace {
         "tools/bindgen",
         "tools/cpp2blood",
         "tools/ts2blood",
+        "tools/py2blood",
         "tools/packager",
         "tools/site",
         "examples/sound-player",

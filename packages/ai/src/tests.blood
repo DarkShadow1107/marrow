@@ -51,3 +51,59 @@ test "ModelResidency tracks Ready Busy transitions and idle TTL" {
     assert !is_idle_expired(r.clone(), 30000u64, 60000u64)
     assert is_idle_expired(r, 62000u64, 60000u64)
 }
+
+test "render_template and compact_messages respect token budget" {
+    let rendered = render_template("Role: {{role}}. Context: {{ctx}}", [
+        TemplateVar { key: "role", value: "barista" },
+        TemplateVar { key: "ctx", value: "espresso guide" },
+    ])
+    assert rendered == "Role: barista. Context: espresso guide"
+
+    let msgs: Vec<ChatMessage> = [
+        ChatMessage { role: "system", content: "1234", image_url: "" },
+        ChatMessage { role: "user", content: "1234567890123456", image_url: "" },
+        ChatMessage { role: "assistant", content: "12345678", image_url: "" },
+        ChatMessage { role: "user", content: "1234", image_url: "" },
+    ]
+    let kept = compact_messages(msgs, 5u64)
+    assert kept.len() == 3u64
+    assert kept[0u64].role == "system"
+    assert kept[1u64].role == "assistant"
+    assert kept[2u64].content == "1234"
+}
+
+test "pgvector query rejects unsafe table names and formats RAG context" {
+    assert build_pgvector_query("coffee_docs", 5u32).contains("FROM coffee_docs")
+    assert build_pgvector_query("docs; DROP TABLE users", 5u32) == ""
+    assert build_pgvector_query("coffee_docs", 0u32) == ""
+
+    let ctx = format_rag_context([
+        RagChunk { id: "1", source: "brew.md", content: "9 bar extraction", score_milli: 910u32 },
+    ])
+    assert ctx.contains("[1] brew.md")
+    assert ctx.contains("9 bar extraction")
+}
+
+test "structured JSON schema and MCP tool-call JSON-RPC builders" {
+    let schema = build_json_schema_response_format("BrewAnswer", [
+        JsonFieldSpec { name: "summary", json_type: "string", required: true },
+        JsonFieldSpec { name: "temp_c", json_type: "number", required: false },
+    ])
+    assert schema.contains("\"name\":\"BrewAnswer\"")
+    assert schema.contains("\"required\":[\"summary\"]")
+
+    let tools: Vec<McpToolSpec> = [
+        McpToolSpec { name: "search_docs", description: "Search coffee docs" },
+    ]
+    assert is_tool_allowed(tools.clone(), "search_docs")
+    assert !is_tool_allowed(tools, "exec_shell")
+
+    let rpc = build_mcp_tools_call_jsonrpc(McpToolCall {
+        id: 7u64,
+        tool_name: "search_docs",
+        args_json: "{\"q\":\"grind\"}",
+    })
+    assert rpc.contains("\"jsonrpc\":\"2.0\"")
+    assert rpc.contains("\"method\":\"tools/call\"")
+    assert rpc.contains("\"id\":7")
+}

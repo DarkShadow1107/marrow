@@ -1,0 +1,280 @@
+namespace tools.py2blood
+
+pub struct PyHazard {
+    line: u64
+    kind: str
+    snippet: str
+}
+
+pub struct PyField {
+    name: str
+    py_type: str
+    optional: bool
+}
+
+pub struct PyModel {
+    name: str
+    fields: Vec<PyField>
+}
+
+pub struct PyRoute {
+    method: str
+    path: str
+    handler: str
+}
+
+pub struct PyAnalysis {
+    routes: Vec<PyRoute>
+    models: Vec<PyModel>
+    hazards: Vec<PyHazard>
+}
+
+fn is_ident(b: u8) -> bool {
+    (b >= 65u8 && b <= 90u8) || (b >= 97u8 && b <= 122u8) || (b >= 48u8 && b <= 57u8) || b == 95u8
+}
+
+fn extract_quoted(s: str) -> str {
+    let n = s.len()
+    let i = 0u64
+    let q = 0u8
+    let start = 0u64
+    while i < n {
+        let b = s.byte(i)
+        if q == 0u8 {
+            if b == 34u8 || b == 39u8 {
+                q = b
+                start = i + 1u64
+            }
+        } else if b == q {
+            return s[start..i].clone()
+        }
+        i = i + 1u64
+    }
+    ""
+}
+
+fn extract_ident_after(s: str, prefix: str) -> str {
+    if !s.starts_with(prefix) {
+        return ""
+    }
+    let rest = s[prefix.len()..s.len()].clone().trim()
+    let end = 0u64
+    while end < rest.len() && is_ident(rest.byte(end)) {
+        end = end + 1u64
+    }
+    rest[0u64..end].clone()
+}
+
+pub fn map_py_type(raw: str) -> str {
+    let t = raw.trim()
+    if t.starts_with("Optional[") && t.ends_with("]") {
+        let inner = t[9u64..t.len() - 1u64].clone()
+        return "Option<${map_py_type(inner)}>"
+    }
+    if (t.starts_with("list[") || t.starts_with("List[")) && t.ends_with("]") {
+        let inner = t[5u64..t.len() - 1u64].clone()
+        return "Vec<${map_py_type(inner)}>"
+    }
+    if t == "str" { return "str" }
+    if t == "int" { return "i64" }
+    if t == "float" { return "f64" }
+    if t == "bool" { return "bool" }
+    if t == "dict" || t == "Any" || t == "object" {
+        return "str /* HAZARD: dynamic */"
+    }
+    t
+}
+
+fn parse_route_decorator(trimmed: str) -> (str, str) {
+    if trimmed.starts_with("@app.get(") || trimmed.starts_with("@router.get(") {
+        return ("GET", extract_quoted(trimmed))
+    }
+    if trimmed.starts_with("@app.post(") || trimmed.starts_with("@router.post(") {
+        return ("POST", extract_quoted(trimmed))
+    }
+    if trimmed.starts_with("@app.put(") || trimmed.starts_with("@router.put(") {
+        return ("PUT", extract_quoted(trimmed))
+    }
+    if trimmed.starts_with("@app.patch(") || trimmed.starts_with("@router.patch(") {
+        return ("PATCH", extract_quoted(trimmed))
+    }
+    if trimmed.starts_with("@app.delete(") || trimmed.starts_with("@router.delete(") {
+        return ("DELETE", extract_quoted(trimmed))
+    }
+    ("", "")
+}
+
+fn check_py_hazards(line_no: u64, trimmed: str, mut hazards: Vec<PyHazard>) {
+    if trimmed.contains("rdkit")
+        || trimmed.contains("py3Dmol")
+        || trimmed.contains("torch")
+        || trimmed.contains("transformers")
+        || trimmed.contains("pypdf")
+        || trimmed.contains("pypdfium2")
+        || trimmed.contains("langchain")
+        || trimmed.contains("PIL")
+        || trimmed.contains("Pillow")
+        || trimmed.contains("numpy")
+        || trimmed.contains("scipy") {
+        hazards.push(PyHazard {
+            line: line_no,
+            kind: "Python-only C/scientific lib (keep in sidecar)",
+            snippet: trimmed.clone(),
+        })
+    }
+}
+
+pub fn analyze_py(source: str) -> PyAnalysis {
+    let lines = source.lines()
+    let routes: Vec<PyRoute> = []
+    let models: Vec<PyModel> = []
+    let hazards: Vec<PyHazard> = []
+
+    let pending_method = ""
+    let pending_path = ""
+    let in_model = false
+    let model_name = ""
+    let model_fields: Vec<PyField> = []
+
+    let idx = 0u64
+    while idx < lines.len() {
+        let raw = lines[idx].clone()
+        let trimmed = raw.trim()
+        let line_no = idx + 1u64
+        check_py_hazards(line_no, trimmed, mut hazards)
+
+        let is_indented = raw.len() > 0u64 && (raw.byte(0u64) == 32u8 || raw.byte(0u64) == 9u8)
+        if in_model && !is_indented && trimmed.len() > 0u64 {
+            models.push(PyModel { name: model_name.clone(), fields: model_fields })
+            in_model = false
+            model_name = ""
+            model_fields = []
+        }
+
+        if trimmed.starts_with("class ") && trimmed.contains("BaseModel") {
+            model_name = extract_ident_after(trimmed, "class ")
+            model_fields = []
+            in_model = true
+        } else if in_model && is_indented && trimmed.contains(":") && !trimmed.starts_with("#") {
+            let colon = 0u64
+            while colon < trimmed.len() && trimmed.byte(colon) != 58u8 {
+                colon = colon + 1u64
+            }
+            if colon > 0u64 && colon + 1u64 < trimmed.len() {
+                let fname = trimmed[0u64..colon].clone().trim()
+                let rest = trimmed[colon + 1u64..trimmed.len()].clone().trim()
+                let opt = rest.contains("= None") || rest.starts_with("Optional[")
+                let eq = 0u64
+                while eq < rest.len() && rest.byte(eq) != 61u8 {
+                    eq = eq + 1u64
+                }
+                let ftype = rest[0u64..eq].clone().trim()
+                model_fields.push(PyField { name: fname, py_type: ftype, optional: opt })
+            }
+        } else {
+            let (m, p) = parse_route_decorator(trimmed)
+            if m.len() > 0u64 {
+                pending_method = m
+                pending_path = p
+            } else if pending_method.len() > 0u64 && (trimmed.starts_with("async def ") || trimmed.starts_with("def ")) {
+                let hname = if trimmed.starts_with("async def ") {
+                    extract_ident_after(trimmed, "async def ")
+                } else {
+                    extract_ident_after(trimmed, "def ")
+                }
+                if hname.len() > 0u64 {
+                    routes.push(PyRoute {
+                        method: pending_method.clone(),
+                        path: pending_path.clone(),
+                        handler: hname,
+                    })
+                    pending_method = ""
+                    pending_path = ""
+                }
+            }
+        }
+        idx = idx + 1u64
+    }
+
+    if in_model {
+        models.push(PyModel { name: model_name, fields: model_fields })
+    }
+
+    PyAnalysis { routes: routes, models: models, hazards: hazards }
+}
+
+pub fn emit_skeleton(module_ns: str, analysis: PyAnalysis) -> str {
+    let out = std.bytes.Bytes.new()
+    out.push_str("namespace ${module_ns}\n\n")
+    out.push_str("// Generated by marrow-py2blood (Phase 19 / v0.3.4)\n")
+    out.push_str("// Keep heavy Python libs (rdkit, py3Dmol, torch, pypdf) in a sidecar service.\n\n")
+
+    let mi = 0u64
+    while mi < analysis.models.len() {
+        let model = analysis.models[mi].clone()
+        out.push_str("pub struct ${model.name} {\n")
+        let fi = 0u64
+        while fi < model.fields.len() {
+            let f = model.fields[fi].clone()
+            let mapped = map_py_type(f.py_type)
+            if f.optional && !mapped.starts_with("Option<") {
+                out.push_str("    ${f.name}: Option<${mapped}>\n")
+            } else {
+                out.push_str("    ${f.name}: ${mapped}\n")
+            }
+            fi = fi + 1u64
+        }
+        out.push_str("}\n\n")
+        mi = mi + 1u64
+    }
+
+    let ri = 0u64
+    while ri < analysis.routes.len() {
+        let r = analysis.routes[ri].clone()
+        out.push_str("// ${r.method} ${r.path}\n")
+        out.push_str("pub fn handle_${r.handler}() {\n")
+        out.push_str("    // TODO: port FastAPI handler using marrow.web_kit / marrow.ai\n")
+        out.push_str("}\n\n")
+        ri = ri + 1u64
+    }
+
+    try { out.to_str()? } catch { _ => "" }
+}
+
+pub fn emit_report(path: str, analysis: PyAnalysis) -> str {
+    let out = std.bytes.Bytes.new()
+    out.push_str("# py2blood Migration Report: `${path}`\n\n")
+    out.push_str("- Routes detected: ${analysis.routes.len()}\n")
+    out.push_str("- Pydantic models detected: ${analysis.models.len()}\n")
+    out.push_str("- Sidecar hazards flagged: ${analysis.hazards.len()}\n\n")
+
+    out.push_str("## Routes\n\n")
+    let ri = 0u64
+    while ri < analysis.routes.len() {
+        let r = analysis.routes[ri].clone()
+        out.push_str("- `${r.method} ${r.path}` -> `${r.handler}`\n")
+        ri = ri + 1u64
+    }
+
+    out.push_str("\n## Models\n\n")
+    let mi = 0u64
+    while mi < analysis.models.len() {
+        let model = analysis.models[mi].clone()
+        out.push_str("- `${model.name}` (${model.fields.len()} fields)\n")
+        mi = mi + 1u64
+    }
+
+    out.push_str("\n## Hazards\n\n")
+    if analysis.hazards.len() == 0u64 {
+        out.push_str("No sidecar hazards detected.\n")
+    } else {
+        let hi = 0u64
+        while hi < analysis.hazards.len() {
+            let h = analysis.hazards[hi].clone()
+            out.push_str("- Line ${h.line} [${h.kind}]: `${h.snippet}`\n")
+            hi = hi + 1u64
+        }
+    }
+
+    try { out.to_str()? } catch { _ => "" }
+}
