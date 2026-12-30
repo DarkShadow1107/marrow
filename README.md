@@ -15,6 +15,8 @@ Marrow is an open-source toolkit for building games, GUI apps and Windows deskto
 
 ![Voxel-Sim Architect Lite 3D Flythrough in Blood](site/static/assets/media/voxel-flythrough.gif)
 
+🎬 **Watch the 60 FPS, 30-second exploration video:** [`site/static/assets/media/voxel-gameplay.mp4`](site/static/assets/media/voxel-gameplay.mp4) (also embedded on the [Marrow docs site](https://DarkShadow1107.github.io/marrow/)).
+
 | Forest, Snow & Cherry Trees | Mountains & Ore Layers |
 | :---: | :---: |
 | ![Forest](site/static/assets/media/shot-forest.png) | ![Mountains](site/static/assets/media/shot-mountains.png) |
@@ -24,6 +26,60 @@ Marrow is an open-source toolkit for building games, GUI apps and Windows deskto
 > **Community project** — not affiliated with or endorsed by the Blood team (`anomalyco/blood`).
 >
 > **Status:** **v0.1.0** (pre-alpha) — Phases 0–8 implemented (**21 Blood workspace members**, playable 3D voxel showcase, starter templates, and Blood-generated GitHub Pages site). See [PLAN.md](PLAN.md) and [CHANGELOG.md](CHANGELOG.md).
+
+## Install with `blood pkg`
+
+Blood uses Git-based package dependencies (`package.blood` + `package.lock`) rather than a central registry like npm or crates.io. Install individual Marrow packages or the whole stack:
+
+```bash
+# Individual packages
+blood pkg add github:DarkShadow1107/marrow@v0.1.0 --path packages/platform --allow-ffi
+blood pkg add github:DarkShadow1107/marrow@v0.1.0 --path packages/gfx --allow-ffi
+blood pkg add github:DarkShadow1107/marrow@v0.1.0 --path packages/audio --allow-ffi
+blood pkg add github:DarkShadow1107/marrow@v0.1.0 --path packages/windows --allow-ffi
+blood pkg add github:DarkShadow1107/marrow@v0.1.0 --path packages/engine
+blood pkg add github:DarkShadow1107/marrow@v0.1.0 --path packages/ui-kit
+blood pkg add github:DarkShadow1107/marrow@v0.1.0 --path packages/interop
+
+# Lock dependencies
+blood pkg lock
+```
+
+Or use the interactive command builder on the [Marrow docs site](https://DarkShadow1107.github.io/marrow/#install).
+
+## Architecture (Mermaid)
+
+Full system, UML class, and runtime sequence diagrams live in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+```mermaid
+flowchart TB
+  subgraph Apps["Apps & Showcase"]
+    voxel["showcase/voxel-architect-lite"]
+    ex["examples/*"]
+  end
+  subgraph Safe["Safe Blood Packages (0 std.Unsafe)"]
+    engine["marrow.engine"]
+    uikit["marrow.ui_kit"]
+    platform["marrow.platform"]
+    gfx["marrow.gfx"]
+    audio["marrow.audio"]
+    windows["marrow.windows"]
+  end
+  subgraph FFI["FFI & ABI Boundary"]
+    mip["marrow.interop"]
+    sglfw["sys.glfw"]
+    sgl["sys.opengl"]
+    sma["sys.miniaudio"]
+    swin["sys.win32"]
+  end
+  voxel --> engine & uikit & platform & gfx & audio & windows
+  ex --> platform & gfx & audio & windows
+  platform --> sglfw
+  gfx --> sgl
+  audio --> sma
+  windows --> swin
+  mip --> sglfw
+```
 
 ## What's inside
 

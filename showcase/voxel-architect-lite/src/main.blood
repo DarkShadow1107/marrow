@@ -58,6 +58,13 @@ fn pad2(n: i32) -> str {
     if n < 10i32 { "0${n}" } else { "${n}" }
 }
 
+fn pad4(n: i32) -> str {
+    if n < 10i32 { "000${n}" }
+    else if n < 100i32 { "00${n}" }
+    else if n < 1000i32 { "0${n}" }
+    else { "${n}" }
+}
+
 pub fn main() fails { std.sys.IoError, marrow.platform.PlatformError, marrow.gfx.GfxError, marrow.windows.Win32Error } {
     provide { std.sys.Host } {
         provide { std.tasks.PoolTasks } {
@@ -68,6 +75,8 @@ pub fn main() fails { std.sys.IoError, marrow.platform.PlatformError, marrow.gfx
                             let args = std.os.args()
                             let headless = false
                             let capture_dir = ""
+                            let video_dir = ""
+                            let video_frames = 1800i32
                             let ai = 0u64
                             while ai < args.len() {
                                 let a = args[ai].clone()
@@ -77,6 +86,11 @@ pub fn main() fails { std.sys.IoError, marrow.platform.PlatformError, marrow.gfx
                                 } else if a == "--capture" && ai + 1u64 < args.len() {
                                     capture_dir = args[ai + 1u64].clone()
                                     ai = ai + 2u64
+                                } else if a == "--record-video" && ai + 2u64 < args.len() {
+                                    video_dir = args[ai + 1u64].clone()
+                                    let parsed = try { args[ai + 2u64].clone().parse_i64()? } catch { _ => 1800i64 }
+                                    video_frames = if parsed > 0i64 { parsed.to_i32() } else { 1800i32 }
+                                    ai = ai + 3u64
                                 } else {
                                     ai = ai + 1u64
                                 }
@@ -112,16 +126,44 @@ pub fn main() fails { std.sys.IoError, marrow.platform.PlatformError, marrow.gfx
                             marrow.platform.init()?
                             defer marrow.platform.shutdown()
 
-                            let show_win = !headless && capture_dir.len() == 0u64
+                            let show_win = !headless && capture_dir.len() == 0u64 && video_dir.len() == 0u64
+                            let win_w = if video_dir.len() > 0u64 { 960i32 } else { 1280i32 }
+                            let win_h = if video_dir.len() > 0u64 { 540i32 } else { 720i32 }
                             let win = marrow.platform.open_window(marrow.platform.WindowConfig {
                                 title: "Voxel-Sim Architect Lite — Infinite 3D World (WASD+Mouse, LMB Break, RMB Place, 1-6 Block, R Seed, F2 Shot)",
-                                width: 1280i32,
-                                height: 720i32,
+                                width: win_w,
+                                height: win_h,
                                 visible: show_win,
                             })?
                             defer marrow.platform.close_window(win)
 
                             marrow.gfx.enable_3d()
+
+                            if video_dir.len() > 0u64 {
+                                std.sys.Fs.make_dir_all(video_dir)?
+                                let sz = marrow.platform.framebuffer_size(win)
+                                let pi = 3.14159265f32
+                                let vf = 0i32
+                                while vf < video_frames {
+                                    let t = vf.to_f32() / 60.0f32
+                                    // Smooth figure-8 / wide multi-biome exploration path with dynamic chunk streaming
+                                    let vx = std.f32.sin(t * 0.24f32) * 58.0f32 + std.f32.sin(t * 0.11f32) * 24.0f32
+                                    let vz = std.f32.cos(t * 0.19f32) * 52.0f32 + t * 2.2f32
+                                    let vy = 22.0f32 + std.f32.sin(t * 0.55f32) * 5.0f32
+                                    let yaw_deg = (t * 20.0f32) + std.f32.sin(t * 0.35f32) * 28.0f32
+                                    let pitch_deg = -19.0f32 + std.f32.cos(t * 0.42f32) * 8.0f32
+                                    let _streamed = world.update_center(vx, vz)
+                                    let vcam = FlyCamera { x: vx, y: vy, z: vz, yaw: yaw_deg, pitch: pitch_deg }
+                                    render_world(sz.width, sz.height, vcam, world, vf.to_u64(), true)
+                                    marrow.gfx.finish()
+                                    let vname = "v_${pad4(vf)}.bmp"
+                                    let _sv = marrow.gfx.save_screenshot_bmp(sz.width, sz.height, std.path.join(video_dir, vname))
+                                    vf = vf + 1i32
+                                }
+                                marrow.gfx.check_error()?
+                                std.sys.Stdio.write_out("recorded ${video_frames} video frames at 60fps (${sz.width}x${sz.height}) to ${video_dir}\n")?
+                                return
+                            }
 
                             if capture_dir.len() > 0u64 {
                                 std.sys.Fs.make_dir_all(capture_dir)?
