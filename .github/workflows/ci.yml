@@ -66,7 +66,19 @@ jobs:
         run: blood check
 
       - name: Run pure & software tests
-        run: blood test sys.opengl marrow.gfx marrow.interop marrow.engine marrow.ui_kit tools.bindgen tools.cpp2blood examples.voxel_chunk examples.node_editor
+        shell: pwsh
+        run: |
+          $log = Join-Path $env:RUNNER_TEMP 'pure-tests.log'
+          blood test sys.opengl marrow.gfx marrow.interop marrow.engine marrow.ui_kit tools.bindgen tools.cpp2blood examples.voxel_chunk examples.node_editor 2>&1 | Tee-Object -FilePath $log
+          $rc = $LASTEXITCODE
+          if ($rc -ne 0) {
+            "### Pure & software tests failed (exit $rc)" | Add-Content -Path $env:GITHUB_STEP_SUMMARY
+            '```' | Add-Content -Path $env:GITHUB_STEP_SUMMARY
+            Get-Content $log -Tail 80 | Add-Content -Path $env:GITHUB_STEP_SUMMARY
+            '```' | Add-Content -Path $env:GITHUB_STEP_SUMMARY
+            Write-Output "::error::$(Get-Content $log -Tail 10 -Raw)"
+            exit $rc
+          }
 
       - name: Run C FFI version tests (no audio/display hardware)
         run: blood test sys.miniaudio sys.glfw -k version
