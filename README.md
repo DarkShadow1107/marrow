@@ -13,6 +13,14 @@ Tags: `blood-lang` · `blood-language` · `gamedev` · `gui` · `windows` · `wi
 
 Marrow is an open-source toolkit for building games, GUI apps and Windows desktop apps in the Blood programming language. Marrow is to Blood what React is to JavaScript — a community library/framework layer built on Blood's public toolchain, not part of the language.
 
+![Voxel-Sim Architect Lite 3D Flythrough in Blood](site/static/assets/media/voxel-flythrough.gif)
+
+| Forest, Snow & Cherry Trees | Mountains & Ore Layers |
+| :---: | :---: |
+| ![Forest](site/static/assets/media/shot-forest.png) | ![Mountains](site/static/assets/media/shot-mountains.png) |
+| **Desert Dunes & Cacti** | **Multi-Biome Streaming Vista** |
+| ![Desert](site/static/assets/media/shot-desert.png) | ![Vista](site/static/assets/media/shot-volcano.png) |
+
 > **Community project** — not affiliated with or endorsed by the Blood team (`anomalyco/blood`).
 >
 > **Status:** **v0.1.0** (pre-alpha) — Phases 0–8 implemented (**21 Blood workspace members**, playable 3D voxel showcase, starter templates, and Blood-generated GitHub Pages site). See [PLAN.md](PLAN.md) and [CHANGELOG.md](CHANGELOG.md).

@@ -17,6 +17,15 @@ pub const KEY_R: i32 = 82i32
 pub const KEY_ESCAPE: i32 = 256i32
 pub const KEY_TAB: i32 = 258i32
 pub const KEY_LEFT_SHIFT: i32 = 340i32
+pub const KEY_1: i32 = 49i32
+pub const KEY_2: i32 = 50i32
+pub const KEY_3: i32 = 51i32
+pub const KEY_4: i32 = 52i32
+pub const KEY_5: i32 = 53i32
+pub const KEY_6: i32 = 54i32
+pub const KEY_F2: i32 = 291i32
+pub const MOUSE_LEFT: i32 = 0i32
+pub const MOUSE_RIGHT: i32 = 1i32
 
 pub extern service Glfw {
     fn version_major() -> u32 = "marrow_glfw_version_major"
@@ -40,6 +49,7 @@ pub extern service Glfw {
     fn set_cursor_locked(win: u64, locked: i32) = "marrow_glfw_set_cursor_locked"
     fn get_cursor_x(win: u64) -> f64 = "marrow_glfw_get_cursor_x"
     fn get_cursor_y(win: u64) -> f64 = "marrow_glfw_get_cursor_y"
+    fn get_mouse_button(win: u64, button: i32) -> i32 = "marrow_glfw_get_mouse_button"
 }
 
 pub fn version_string() -> str needs { Glfw } {

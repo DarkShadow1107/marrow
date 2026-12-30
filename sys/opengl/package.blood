@@ -2,7 +2,10 @@ Package {
     name: "sys.opengl"
     caps: []
     ffi: .Some { value: Ffi {
-        symbols: ["gl*"]
+        symbols: ["gl*", "marrow_gl_*"]
+        common: Link {
+            c_sources: ["csrc/gl_shim.c"]
+        }
         windows: Link { libs: ["opengl32"] }
         linux: Link { libs: ["GL"] }
         macos: Link { frameworks: ["OpenGL"] }

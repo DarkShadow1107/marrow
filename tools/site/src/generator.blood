@@ -31,12 +31,9 @@ fn nav_link(href: str, label: str, active: bool) -> str {
     "        <a href=\"${href}\">${label}</a>\n"
 }
 
-pub fn render_html_page(page: ParsedPage, extra_jsonld: str) -> str {
-    let file_name = if page.meta.slug == "index" { "" } else { "${page.meta.slug}.html" }
-    let canonical = "${SITE_BASE}${file_name}"
-    let t_esc = escape_html(page.meta.title.clone())
-    let d_esc = escape_html(page.meta.description.clone())
-
+fn page_head(title: str, desc: str, canonical: str, extra_jsonld: str) -> str {
+    let t_esc = escape_html(title)
+    let d_esc = escape_html(desc)
     let out = std.bytes.Bytes.new()
     out.push_str("<!doctype html>\n<html lang=\"en\">\n<head>\n")
     out.push_str("  <meta charset=\"utf-8\">\n")
@@ -48,26 +45,223 @@ pub fn render_html_page(page: ParsedPage, extra_jsonld: str) -> str {
     out.push_str("  <meta property=\"og:title\" content=\"${t_esc}\">\n")
     out.push_str("  <meta property=\"og:description\" content=\"${d_esc}\">\n")
     out.push_str("  <meta property=\"og:url\" content=\"${canonical}\">\n")
-    out.push_str("  <meta name=\"twitter:card\" content=\"summary\">\n")
+    out.push_str("  <meta name=\"twitter:card\" content=\"summary_large_image\">\n")
     out.push_str("  <meta name=\"twitter:title\" content=\"${t_esc}\">\n")
     out.push_str("  <meta name=\"twitter:description\" content=\"${d_esc}\">\n")
     out.push_str("  <link rel=\"stylesheet\" href=\"assets/style.css\">\n")
     if extra_jsonld.len() > 0u64 {
         out.push_str(extra_jsonld)
     }
-    out.push_str("</head>\n<body>\n  <header>\n    <div class=\"wrap\">\n")
-    out.push_str("      <a class=\"brand\" href=\"index.html\">Marrow</a>\n      <nav aria-label=\"Main\">\n")
-    out.push_str(nav_link("index.html", "Home", page.meta.slug == "index"))
-    out.push_str(nav_link("faq.html", "FAQ", page.meta.slug == "faq"))
-    out.push_str(nav_link("roadmap.html", "Roadmap", page.meta.slug == "roadmap"))
-    out.push_str(nav_link("showcase.html", "Showcase", page.meta.slug == "showcase"))
+    out.push_str("</head>\n<body>\n")
+    try { out.to_str()? } catch { _ => "" }
+}
+
+fn page_header(slug: str) -> str {
+    let out = std.bytes.Bytes.new()
+    out.push_str("  <header>\n    <div class=\"wrap\">\n")
+    out.push_str("      <a class=\"brand\" href=\"index.html\"><span class=\"brand-dot\" aria-hidden=\"true\"></span>Marrow</a>\n")
+    out.push_str("      <nav aria-label=\"Main\">\n")
+    out.push_str(nav_link("index.html", "Home", slug == "index"))
+    out.push_str(nav_link("showcase.html", "Showcase", slug == "showcase"))
+    out.push_str(nav_link("roadmap.html", "Roadmap", slug == "roadmap"))
+    out.push_str(nav_link("faq.html", "FAQ", slug == "faq"))
     out.push_str("        <a href=\"${REPO_URL}\">GitHub</a>\n")
-    out.push_str("      </nav>\n    </div>\n  </header>\n\n  <main class=\"wrap\">\n")
+    out.push_str("      </nav>\n    </div>\n  </header>\n")
+    try { out.to_str()? } catch { _ => "" }
+}
+
+fn page_footer() -> str {
+    "  <footer>\n    <div class=\"wrap\">\n      <p><strong>Marrow</strong> is a community project, not affiliated with or endorsed by the Blood team (<code>anomalyco/blood</code>) · MIT License</p>\n      <p>Built with Blood + Marrow (<code>tools/site</code>) · <a href=\"llms.txt\">llms.txt</a> · <a href=\"sitemap.xml\">sitemap.xml</a></p>\n    </div>\n  </footer>\n</body>\n</html>\n"
+}
+
+pub fn render_html_page(page: ParsedPage, extra_jsonld: str) -> str {
+    let file_name = if page.meta.slug == "index" { "" } else { "${page.meta.slug}.html" }
+    let canonical = "${SITE_BASE}${file_name}"
+    let out = std.bytes.Bytes.new()
+    out.push_str(page_head(page.meta.title.clone(), page.meta.description.clone(), canonical, extra_jsonld))
+    out.push_str(page_header(page.meta.slug.clone()))
+    out.push_str("\n  <main class=\"wrap-narrow\">\n")
     out.push_str(render_markdown(page.body))
-    out.push_str("  </main>\n\n  <footer>\n    <div class=\"wrap\">\n")
-    out.push_str("      <p>Marrow is a community project, not affiliated with the Blood team · MIT License</p>\n")
-    out.push_str("      <p>Built with Blood + Marrow (<code>tools/site</code>).</p>\n")
-    out.push_str("    </div>\n  </footer>\n</body>\n</html>\n")
+    out.push_str("  </main>\n")
+    out.push_str(page_footer())
+    try { out.to_str()? } catch { _ => "" }
+}
+
+pub fn render_landing_page() -> str {
+    let out = std.bytes.Bytes.new()
+    out.push_str(page_head(
+        "Marrow — Toolkit for Games, GUI & Windows Apps in Blood",
+        "Marrow is an open-source toolkit for building games, GUI apps and Windows desktop apps in the Blood programming language.",
+        SITE_BASE,
+        software_jsonld(),
+    ))
+    out.push_str(page_header("index"))
+
+    out.push_str("  <main class=\"wrap\">\n")
+    // Hero
+    out.push_str("    <section class=\"hero\">\n")
+    out.push_str("      <div>\n")
+    out.push_str("        <div class=\"pill-row\">\n")
+    out.push_str("          <span class=\"pill pill-accent\">v0.1.0 · Blood v0.0.26</span>\n")
+    out.push_str("          <span class=\"pill\">Community toolkit · MIT</span>\n")
+    out.push_str("          <span class=\"pill\">Windows · Linux · macOS · WASM</span>\n")
+    out.push_str("        </div>\n")
+    out.push_str("        <h1>Build <span class=\"grad\">games, GUIs &amp; Windows apps</span> in Blood.</h1>\n")
+    out.push_str("        <p class=\"hero-lead\">Marrow is an open-source toolkit for building games, GUI apps and Windows desktop apps in the Blood programming language — like React for JavaScript, built on Blood's public toolchain.</p>\n")
+    out.push_str("        <div class=\"cta-row\">\n")
+    out.push_str("          <a class=\"btn btn-primary\" href=\"#showcase\">See the 3D voxel world</a>\n")
+    out.push_str("          <a class=\"btn btn-ghost\" href=\"#shells\">Try the 4-OS switcher</a>\n")
+    out.push_str("          <a class=\"btn btn-ghost\" href=\"${REPO_URL}\">View on GitHub</a>\n")
+    out.push_str("        </div>\n")
+    out.push_str("        <div class=\"hero-cmd\"><span class=\"prompt\">&gt; </span>blood build showcase.voxel_architect_lite.main -o build/VoxelArchitectLite.exe</div>\n")
+    out.push_str("      </div>\n")
+    out.push_str("      <div class=\"hero-media\">\n")
+    out.push_str("        <img src=\"assets/media/voxel-flythrough.gif\" alt=\"Animated 3D flythrough of Voxel-Sim Architect Lite rendered in Blood using Marrow\">\n")
+    out.push_str("        <div class=\"hero-caption\"><span>Voxel-Sim Architect Lite · 100% Blood app code</span><span>49 streaming chunks</span></div>\n")
+    out.push_str("      </div>\n")
+    out.push_str("    </section>\n\n")
+
+    // Stats strip
+    out.push_str("    <section class=\"stats\" aria-label=\"Toolkit highlights\">\n")
+    out.push_str("      <div class=\"stat\"><div class=\"stat-val\">21</div><div class=\"stat-label\">Blood workspace packages</div></div>\n")
+    out.push_str("      <div class=\"stat\"><div class=\"stat-val\">46 / 46</div><div class=\"stat-label\">Passing automated tests</div></div>\n")
+    out.push_str("      <div class=\"stat\"><div class=\"stat-val\">0</div><div class=\"stat-label\">std.Unsafe in app code</div></div>\n")
+    out.push_str("      <div class=\"stat\"><div class=\"stat-val\">4 OS</div><div class=\"stat-label\">Windows · macOS · Linux · Web</div></div>\n")
+    out.push_str("    </section>\n\n")
+
+    // Interactive 4-OS Shell Switcher
+    out.push_str("    <section class=\"section\" id=\"shells\">\n")
+    out.push_str("      <div class=\"section-head\">\n")
+    out.push_str("        <div class=\"eyebrow\">One Blood app · four native feels</div>\n")
+    out.push_str("        <h2>Pick a shell — now including Windows.</h2>\n")
+    out.push_str("        <p>The exact same Blood <code>on(mut s, msg, mut cmds)</code> state machine runs across Web, macOS, Linux and Windows. Click a platform below to switch the native window chrome and the live Blood snippet — and press Play to hear the beat sequencer with Web Audio.</p>\n")
+    out.push_str("      </div>\n")
+    out.push_str("      <div class=\"shell-tabs\" role=\"tablist\" aria-label=\"Target OS shell\">\n")
+    out.push_str("        <button class=\"shell-tab\" role=\"tab\" aria-selected=\"true\" data-target=\"windows\">Windows 11 (Mica)</button>\n")
+    out.push_str("        <button class=\"shell-tab\" role=\"tab\" aria-selected=\"false\" data-target=\"mac\">macOS</button>\n")
+    out.push_str("        <button class=\"shell-tab\" role=\"tab\" aria-selected=\"false\" data-target=\"linux\">Linux (Adwaita)</button>\n")
+    out.push_str("        <button class=\"shell-tab\" role=\"tab\" aria-selected=\"false\" data-target=\"web\">Web (WASM)</button>\n")
+    out.push_str("      </div>\n")
+    out.push_str("      <div class=\"shell-grid\">\n")
+    out.push_str("        <div class=\"os-window\" id=\"os-win\" data-os=\"windows\">\n")
+    out.push_str("          <div class=\"os-chrome\" id=\"os-chrome\">\n")
+    out.push_str("            <span id=\"os-title\">Pulse Sequencer — Windows 11 Mica</span>\n")
+    out.push_str("            <span class=\"chrome-controls\" id=\"os-controls\"><span class=\"win-btn\">─</span><span class=\"win-btn\">□</span><span class=\"win-btn\">×</span></span>\n")
+    out.push_str("          </div>\n")
+    out.push_str("          <div class=\"seq-body\">\n")
+    out.push_str("            <div class=\"seq-top\">\n")
+    out.push_str("              <button class=\"btn btn-primary\" id=\"seq-play\" type=\"button\">Play</button>\n")
+    out.push_str("              <label class=\"bpm-wrap\">BPM <input id=\"seq-bpm\" type=\"range\" min=\"60\" max=\"180\" value=\"120\"><span id=\"seq-bpm-val\">120</span></label>\n")
+    out.push_str("            </div>\n")
+    out.push_str("            <div class=\"seq-rows\" id=\"seq-rows\"></div>\n")
+    out.push_str("          </div>\n")
+    out.push_str("        </div>\n")
+    out.push_str("        <div class=\"code-panel\">\n")
+    out.push_str("          <div class=\"code-head\"><span id=\"code-file\">app.blood</span><span>Blood v0.0.26 + Marrow</span></div>\n")
+    out.push_str("          <pre class=\"code-block\"><code id=\"code-view\">match s.os {\n  .Web     =&gt; web(mut v, s, p)\n  .Mac     =&gt; mac(mut v, s, wide, p)\n  .Linux   =&gt; linux(mut v, s, p)\n  .Windows =&gt; windows_mica(mut v, s, p) // marrow.windows\n}\n\npub fn on(mut s: State, move msg: Msg,\n          mut cmds: ui.Cmds&lt;Msg&gt;) {\n  match msg {\n    .Toggle(i) =&gt; {\n      let bit = 1u8 &lt;&lt; (i % 8u64).to_u8()\n      s.rows[s.beat][i / 8u64] ^= bit\n      s.tapped = i; s.tap = 0u64\n      stir(mut s, mut cmds)\n    }\n    .Tempo(bpm) =&gt; s.bpm =\n      std.num.clamp&lt;u64&gt;(bpm, 60u64, 180u64)\n    .Play =&gt; {\n      s.playing = !s.playing; s.gen += 1u64\n      if s.playing {\n        cmds.after(beat_of(s.bpm), .Tick(s.gen))\n      }\n    }\n    .Tick(g) =&gt; if s.playing &amp;&amp; g == s.gen {\n      let next = (s.step + 1u64) % 8u64\n      strike(mut s, next, mut cmds)\n      cmds.after(beat_of(s.bpm), .Tick(g))\n    }\n  }\n}</code></pre>\n")
+    out.push_str("        </div>\n")
+    out.push_str("      </div>\n")
+    out.push_str("    </section>\n\n")
+
+    // Gallery
+    out.push_str("    <section class=\"section\" id=\"showcase\">\n")
+    out.push_str("      <div class=\"section-head\">\n")
+    out.push_str("        <div class=\"eyebrow\">Real captures · Voxel-Sim Architect Lite</div>\n")
+    out.push_str("        <h2>An infinite 3D voxel world written in Blood.</h2>\n")
+    out.push_str("        <p>Every screenshot below was rendered natively on Windows by <code>VoxelArchitectLite.exe</code> built with Marrow: 49 streaming chunks, 6 biomes, caves, ores, cherry &amp; birch trees, cacti, flowers, distance fog, crosshair, and raycast block break/place.</p>\n")
+    out.push_str("      </div>\n")
+    out.push_str("      <div class=\"gallery\">\n")
+    out.push_str("        <figure class=\"shot\"><img src=\"assets/media/shot-forest.png\" alt=\"Forest, snow peak, desert and cherry trees rendered in Blood\"><figcaption>Forest, snow peak &amp; cherry blossom trees meeting desert dunes</figcaption></figure>\n")
+    out.push_str("        <figure class=\"shot\"><img src=\"assets/media/shot-mountains.png\" alt=\"Mountain biome with exposed stone, dirt and ore veins\"><figcaption>Mountains biome with exposed stone, caves &amp; ore layers</figcaption></figure>\n")
+    out.push_str("        <figure class=\"shot\"><img src=\"assets/media/shot-desert.png\" alt=\"Desert biome with cacti and smooth rolling hills\"><figcaption>Desert dunes with procedural cacti &amp; distance fog</figcaption></figure>\n")
+    out.push_str("        <figure class=\"shot\"><img src=\"assets/media/shot-volcano.png\" alt=\"Overview across multiple biomes rendered with Marrow\"><figcaption>Multi-biome vista streaming chunks dynamically as you move</figcaption></figure>\n")
+    out.push_str("      </div>\n")
+    out.push_str("    </section>\n\n")
+
+    // Toolkit cards
+    out.push_str("    <section class=\"section\">\n")
+    out.push_str("      <div class=\"section-head\">\n")
+    out.push_str("        <div class=\"eyebrow\">Modular toolkit</div>\n")
+    out.push_str("        <h2>Use one tool or the whole stack.</h2>\n")
+    out.push_str("      </div>\n")
+    out.push_str("      <div class=\"cards\">\n")
+    out.push_str("        <div class=\"card\"><h3><code>marrow-bindgen</code></h3><p>Generates Blood <code>extern service</code> &amp; constant bindings from C headers/shims with byte-slice collapsing and <code>--check</code> drift mode.</p></div>\n")
+    out.push_str("        <div class=\"card\"><h3><code>marrow-cpp2blood</code></h3><p>Scans C++ headers to emit Blood skeletons and hazard reports (templates, virtual dispatch, exceptions, threads, raw pointers).</p></div>\n")
+    out.push_str("        <div class=\"card\"><h3><code>marrow.windows</code> + <code>marrow-pack</code></h3><p>DPI, dark mode/High Contrast, DWM Mica &amp; dark titlebars, single-instance guards, plus <code>app.manifest</code>, MSIX &amp; winget output.</p></div>\n")
+    out.push_str("        <div class=\"card\"><h3><code>marrow.platform</code> + <code>gfx</code></h3><p>Safe, effect-typed GLFW 3.3.8 windowing/input and OpenGL 3D rendering (perspective, camera, fog, crosshair, BMP capture).</p></div>\n")
+    out.push_str("        <div class=\"card\"><h3><code>marrow.audio</code></h3><p>Safe miniaudio 0.11.23 wrapper for device probing and playback with zero <code>std.Unsafe</code> in app code.</p></div>\n")
+    out.push_str("        <div class=\"card\"><h3><code>marrow.engine</code> + <code>ui_kit</code></h3><p>Fixed-step loop, generational ECS, parallel chunk jobs, docking splits, inspector model, and validated node graphs.</p></div>\n")
+    out.push_str("      </div>\n")
+    out.push_str("    </section>\n")
+    out.push_str("  </main>\n\n")
+
+    // Small progressive-enhancement script for the interactive 4-OS switcher & Web Audio sequencer
+    out.push_str("  <script>\n")
+    out.push_str("  (function(){\n")
+    out.push_str("    var win = document.getElementById('os-win');\n")
+    out.push_str("    var chrome = document.getElementById('os-chrome');\n")
+    out.push_str("    var titleEl = document.getElementById('os-title');\n")
+    out.push_str("    var ctrlEl = document.getElementById('os-controls');\n")
+    out.push_str("    var tabs = document.querySelectorAll('.shell-tab');\n")
+    out.push_str("    var meta = {\n")
+    out.push_str("      windows: { title: 'Pulse Sequencer — Windows 11 Mica', left: false, ctrl: '<span class=\"win-btn\">─</span><span class=\"win-btn\">□</span><span class=\"win-btn\">×</span>' },\n")
+    out.push_str("      mac:     { title: 'Pulse Sequencer — macOS', left: true, ctrl: '<span class=\"dot dot-r\"></span><span class=\"dot dot-y\"></span><span class=\"dot dot-g\"></span>' },\n")
+    out.push_str("      linux:   { title: 'Pulse Sequencer — Linux (Adwaita)', left: false, ctrl: '<span class=\"win-btn\">●</span>' },\n")
+    out.push_str("      web:     { title: '', left: false, ctrl: '<span class=\"url-bar\">https://DarkShadow1107.github.io/marrow/</span>' }\n")
+    out.push_str("    };\n")
+    out.push_str("    tabs.forEach(function(tab){\n")
+    out.push_str("      tab.addEventListener('click', function(){\n")
+    out.push_str("        var os = tab.getAttribute('data-target');\n")
+    out.push_str("        tabs.forEach(function(t){ t.setAttribute('aria-selected', t === tab ? 'true' : 'false'); });\n")
+    out.push_str("        win.setAttribute('data-os', os);\n")
+    out.push_str("        var m = meta[os];\n")
+    out.push_str("        titleEl.textContent = m.title;\n")
+    out.push_str("        ctrlEl.innerHTML = m.ctrl;\n")
+    out.push_str("        if (m.left) { chrome.insertBefore(ctrlEl, titleEl); } else { chrome.appendChild(ctrlEl); }\n")
+    out.push_str("      });\n")
+    out.push_str("    });\n")
+    out.push_str("    var names = ['Kick', 'Snare', 'Hat', 'Lead'];\n")
+    out.push_str("    var freqs = [110, 220, 660, 440];\n")
+    out.push_str("    var grid = [[1,0,0,0,1,0,0,0],[0,0,1,0,0,0,1,0],[1,1,1,1,1,1,1,1],[0,0,0,1,0,1,0,0]];\n")
+    out.push_str("    var rowsEl = document.getElementById('seq-rows');\n")
+    out.push_str("    var pads = [];\n")
+    out.push_str("    names.forEach(function(n, r){\n")
+    out.push_str("      var row = document.createElement('div'); row.className = 'seq-row';\n")
+    out.push_str("      var lbl = document.createElement('span'); lbl.className = 'seq-label'; lbl.textContent = n; row.appendChild(lbl);\n")
+    out.push_str("      pads[r] = [];\n")
+    out.push_str("      for (var c = 0; c < 8; c++) {\n")
+    out.push_str("        (function(rr, cc){\n")
+    out.push_str("          var b = document.createElement('button'); b.type = 'button';\n")
+    out.push_str("          b.className = 'pad' + (grid[rr][cc] ? ' on' : '');\n")
+    out.push_str("          b.setAttribute('aria-label', n + ' step ' + (cc+1));\n")
+    out.push_str("          b.addEventListener('click', function(){ grid[rr][cc] ^= 1; b.classList.toggle('on'); });\n")
+    out.push_str("          row.appendChild(b); pads[rr][cc] = b;\n")
+    out.push_str("        })(r, c);\n")
+    out.push_str("      }\n")
+    out.push_str("      rowsEl.appendChild(row);\n")
+    out.push_str("    });\n")
+    out.push_str("    var ctx = null, timer = null, step = 0, bpmEl = document.getElementById('seq-bpm'), bpmVal = document.getElementById('seq-bpm-val'), playBtn = document.getElementById('seq-play');\n")
+    out.push_str("    function beep(f){\n")
+    out.push_str("      if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();\n")
+    out.push_str("      var o = ctx.createOscillator(), g = ctx.createGain();\n")
+    out.push_str("      o.type = f > 500 ? 'triangle' : 'sine'; o.frequency.value = f;\n")
+    out.push_str("      g.gain.setValueAtTime(0.08, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.09);\n")
+    out.push_str("      o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.1);\n")
+    out.push_str("    }\n")
+    out.push_str("    function tick(){\n")
+    out.push_str("      for (var r = 0; r < 4; r++) { for (var c = 0; c < 8; c++) pads[r][c].classList.toggle('head', c === step); if (grid[r][step]) beep(freqs[r]); }\n")
+    out.push_str("      step = (step + 1) % 8;\n")
+    out.push_str("      timer = setTimeout(tick, Math.round(60000 / Number(bpmEl.value) / 2));\n")
+    out.push_str("    }\n")
+    out.push_str("    bpmEl.addEventListener('input', function(){ bpmVal.textContent = bpmEl.value; });\n")
+    out.push_str("    playBtn.addEventListener('click', function(){\n")
+    out.push_str("      if (timer) { clearTimeout(timer); timer = null; playBtn.textContent = 'Play'; for (var r=0;r<4;r++) for (var c=0;c<8;c++) pads[r][c].classList.remove('head'); }\n")
+    out.push_str("      else { playBtn.textContent = 'Stop'; tick(); }\n")
+    out.push_str("    });\n")
+    out.push_str("  })();\n")
+    out.push_str("  </script>\n")
+
+    out.push_str(page_footer())
     try { out.to_str()? } catch { _ => "" }
 }
 
@@ -92,5 +286,5 @@ pub fn render_sitemap_xml() -> str {
 }
 
 pub fn render_llms_txt() -> str {
-    "# Marrow\n\n> Marrow is an open-source toolkit for building games, GUI apps and Windows desktop apps in the Blood programming language. Community project (not affiliated with anomalyco/blood). Release: v0.1.0 (pre-alpha).\n\n## Docs\n\n- [Home](${SITE_BASE}): Overview of Marrow, packages, Windows focus and showcase.\n- [FAQ](${SITE_BASE}faq.html): Direct answers about Marrow, Blood FFI, C++ porting, OpenGL/Vulkan and MSIX packaging.\n- [Roadmap](${SITE_BASE}roadmap.html): Phased development plan from Phase 0 through v0.1.0.\n- [Showcase](${SITE_BASE}showcase.html): Playable 3D Minecraft-style Blood voxel world (`voxel-architect-lite`).\n- [Full docs](${SITE_BASE}llms-full.txt): Concatenated plain-text documentation.\n\n## Source\n\n- [GitHub repository](${REPO_URL}): Monorepo source, issue tracker and MIT license.\n"
+    "# Marrow\n\n> Marrow is an open-source toolkit for building games, GUI apps and Windows desktop apps in the Blood programming language. Community project (not affiliated with anomalyco/blood). Release: v0.1.0 (pre-alpha).\n\n## Docs\n\n- [Home](${SITE_BASE}): Overview of Marrow, interactive 4-OS switcher, real 3D voxel captures and packages.\n- [FAQ](${SITE_BASE}faq.html): Direct answers about Marrow, Blood FFI, C++ porting, OpenGL/Vulkan and MSIX packaging.\n- [Roadmap](${SITE_BASE}roadmap.html): Phased development plan from Phase 0 through v0.1.0.\n- [Showcase](${SITE_BASE}showcase.html): Infinite-streaming 3D Minecraft-style Blood voxel world (`voxel-architect-lite`).\n- [Full docs](${SITE_BASE}llms-full.txt): Concatenated plain-text documentation.\n\n## Source\n\n- [GitHub repository](${REPO_URL}): Monorepo source, issue tracker and MIT license.\n"
 }

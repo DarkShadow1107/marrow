@@ -123,3 +123,16 @@ pub fn emit_quad_3d(
     sys.opengl.Gl.vertex3f(x2, y2, z2)
     sys.opengl.Gl.vertex3f(x3, y3, z3)
 }
+
+pub fn set_fog(color: Color, density: f32) needs { sys.opengl.Gl } {
+    sys.opengl.Gl.set_fog(color.r, color.g, color.b, density)
+}
+
+pub fn draw_crosshair(w: i32, h: i32) needs { sys.opengl.Gl } {
+    sys.opengl.Gl.draw_crosshair(w, h)
+}
+
+pub fn save_screenshot_bmp(w: i32, h: i32, path: str) -> bool needs { sys.opengl.Gl } {
+    let bytes = std.bytes.of_str(path)
+    sys.opengl.Gl.save_bmp_raw(w, h, bytes) == 0i32
+}

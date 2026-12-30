@@ -11,53 +11,51 @@ fn draw_chunk_mesh(mesh: ChunkMesh) needs { sys.opengl.Gl } {
         let z1 = z0 + 1.0f32
         let col = block_color(q.block_type, q.dir)
         match q.dir {
-            // +X
             0u8 => marrow.gfx.emit_quad_3d(x1, y0, z1, x1, y0, z0, x1, y1, z0, x1, y1, z1, col)
-            // -X
             1u8 => marrow.gfx.emit_quad_3d(x0, y0, z0, x0, y0, z1, x0, y1, z1, x0, y1, z0, col)
-            // +Y (top)
             2u8 => marrow.gfx.emit_quad_3d(x0, y1, z1, x1, y1, z1, x1, y1, z0, x0, y1, z0, col)
-            // -Y (bottom)
             3u8 => marrow.gfx.emit_quad_3d(x0, y0, z0, x1, y0, z0, x1, y0, z1, x0, y0, z1, col)
-            // +Z
             4u8 => marrow.gfx.emit_quad_3d(x0, y0, z1, x1, y0, z1, x1, y1, z1, x0, y1, z1, col)
-            // -Z
             _ => marrow.gfx.emit_quad_3d(x1, y0, z0, x0, y0, z0, x0, y1, z0, x1, y1, z0, col)
         }
     }
     marrow.gfx.end_quads()
 }
 
-fn build_world_meshes(seed: u64) -> Vec<ChunkMesh> needs { std.tasks.Tasks } {
-    let jobs: Vec<ChunkJob> = Vec.new()
-    let cx = 0i32
-    while cx < 4i32 {
-        let cz = 0i32
-        while cz < 4i32 {
-            jobs.push(ChunkJob { seed: seed, cx: cx, cz: cz })
-            cz = cz + 1i32
-        }
-        cx = cx + 1i32
-    }
-    std.tasks.par_map(jobs, build_chunk_mesh)
-}
-
-fn render_world(w: i32, h: i32, cam: FlyCamera, meshes: Vec<ChunkMesh>, tick: u64) needs { sys.opengl.Gl } {
+fn render_world(w: i32, h: i32, cam: FlyCamera, world: ChunkWorld, tick: u64, show_crosshair: bool) needs { sys.opengl.Gl } {
     let aspect = if h > 0i32 { w.to_f64() / h.to_f64() } else { 16.0 / 9.0 }
     marrow.gfx.set_viewport(0i32, 0i32, w, h)
-    // Gentle day sky gradient cycling over time
-    let cycle = 0.5f32 + 0.5f32 * std.f32.sin(tick.to_f32() * 0.002f32)
+    let cycle = 0.5f32 + 0.5f32 * std.f32.sin(tick.to_f32() * 0.015f32)
     let sky = marrow.gfx.Color.rgb(
-        0.16f32 + cycle * 0.32f32,
-        0.24f32 + cycle * 0.44f32,
-        0.40f32 + cycle * 0.50f32,
+        0.26f32 + cycle * 0.30f32,
+        0.44f32 + cycle * 0.32f32,
+        0.68f32 + cycle * 0.24f32,
     )
     marrow.gfx.clear_3d(sky)
-    marrow.gfx.set_perspective(70.0, aspect, 0.1, 200.0)
+    marrow.gfx.set_fog(sky, 0.012f32)
+    marrow.gfx.set_perspective(70.0, aspect, 0.1, 220.0)
     marrow.gfx.set_camera(cam.x, cam.y, cam.z, cam.yaw, cam.pitch)
-    for m in meshes {
+    for m in world.chunks {
         draw_chunk_mesh(m)
     }
+    if show_crosshair {
+        marrow.gfx.draw_crosshair(w, h)
+    }
+}
+
+fn selected_block(args_idx: u8) -> u8 {
+    match args_idx {
+        1u8 => BLK_GRASS
+        2u8 => BLK_STONE
+        3u8 => BLK_WOOD
+        4u8 => BLK_SAND
+        5u8 => BLK_SNOW
+        _ => BLK_LAVA
+    }
+}
+
+fn pad2(n: i32) -> str {
+    if n < 10i32 { "0${n}" } else { "${n}" }
 }
 
 pub fn main() fails { std.sys.IoError, marrow.platform.PlatformError, marrow.gfx.GfxError, marrow.windows.Win32Error } {
@@ -69,9 +67,18 @@ pub fn main() fails { std.sys.IoError, marrow.platform.PlatformError, marrow.gfx
                         provide { sys.opengl.Gl } {
                             let args = std.os.args()
                             let headless = false
-                            for arg in args {
-                                if arg == "--headless" {
+                            let capture_dir = ""
+                            let ai = 0u64
+                            while ai < args.len() {
+                                let a = args[ai].clone()
+                                if a == "--headless" {
                                     headless = true
+                                    ai = ai + 1u64
+                                } else if a == "--capture" && ai + 1u64 < args.len() {
+                                    capture_dir = args[ai + 1u64].clone()
+                                    ai = ai + 2u64
+                                } else {
+                                    ai = ai + 1u64
                                 }
                             }
 
@@ -81,11 +88,14 @@ pub fn main() fails { std.sys.IoError, marrow.platform.PlatformError, marrow.gfx
                             defer guard.release()
 
                             let seed = 1337u64
-                            let meshes = build_world_meshes(seed)
+                            let world = ChunkWorld.new(seed, 3i32)
+                            let cam = FlyCamera {}
+                            let _loaded = world.update_center(cam.x, cam.z)
+
                             let total_solid = 0u64
                             let total_faces = 0u64
                             let total_rle = 0u64
-                            for m in meshes {
+                            for m in world.chunks {
                                 total_solid = total_solid + m.summary.solid_voxels
                                 total_faces = total_faces + m.summary.visible_faces
                                 total_rle = total_rle + m.summary.rle_pairs
@@ -96,36 +106,86 @@ pub fn main() fails { std.sys.IoError, marrow.platform.PlatformError, marrow.gfx
                             let _m2 = ecs.spawn()
                             let _m3 = ecs.spawn()
                             let stepper = marrow.engine.FixedStepper.new(marrow.engine.LoopConfig {})
-                            let editor = build_editor(seed, 4i64, theme)
+                            let editor = build_editor(seed, 3i64, theme)
                             let audio_ver = marrow.audio.backend_version()
 
                             marrow.platform.init()?
                             defer marrow.platform.shutdown()
 
+                            let show_win = !headless && capture_dir.len() == 0u64
                             let win = marrow.platform.open_window(marrow.platform.WindowConfig {
-                                title: "Voxel-Sim Architect Lite — 3D World (WASD + Mouse, Space/Shift, R=Seed, Tab=Cursor, Esc=Quit)",
+                                title: "Voxel-Sim Architect Lite — Infinite 3D World (WASD+Mouse, LMB Break, RMB Place, 1-6 Block, R Seed, F2 Shot)",
                                 width: 1280i32,
                                 height: 720i32,
-                                visible: !headless,
+                                visible: show_win,
                             })?
                             defer marrow.platform.close_window(win)
 
                             marrow.gfx.enable_3d()
-                            let cam = FlyCamera {}
+
+                            if capture_dir.len() > 0u64 {
+                                std.sys.Fs.make_dir_all(capture_dir)?
+                                let sz = marrow.platform.framebuffer_size(win)
+
+                                // 4 scenic biome/angle screenshots
+                                let c1 = FlyCamera { x: 8.0f32, y: 24.0f32, z: 42.0f32, yaw: 0.0f32, pitch: -24.0f32 }
+                                let _l1 = world.update_center(c1.x, c1.z)
+                                render_world(sz.width, sz.height, c1, world, 150u64, true)
+                                marrow.gfx.finish()
+                                let _s1 = marrow.gfx.save_screenshot_bmp(sz.width, sz.height, std.path.join(capture_dir, "shot-forest.bmp"))
+
+                                let c2 = FlyCamera { x: 54.0f32, y: 28.0f32, z: 22.0f32, yaw: 115.0f32, pitch: -26.0f32 }
+                                let _l2 = world.update_center(c2.x, c2.z)
+                                render_world(sz.width, sz.height, c2, world, 60u64, true)
+                                marrow.gfx.finish()
+                                let _s2 = marrow.gfx.save_screenshot_bmp(sz.width, sz.height, std.path.join(capture_dir, "shot-mountains.bmp"))
+
+                                let c3 = FlyCamera { x: -34.0f32, y: 22.0f32, z: 18.0f32, yaw: -120.0f32, pitch: -22.0f32 }
+                                let _l3 = world.update_center(c3.x, c3.z)
+                                render_world(sz.width, sz.height, c3, world, 200u64, true)
+                                marrow.gfx.finish()
+                                let _s3 = marrow.gfx.save_screenshot_bmp(sz.width, sz.height, std.path.join(capture_dir, "shot-desert.bmp"))
+
+                                let c4 = FlyCamera { x: 26.0f32, y: 26.0f32, z: -32.0f32, yaw: 170.0f32, pitch: -28.0f32 }
+                                let _l4 = world.update_center(c4.x, c4.z)
+                                render_world(sz.width, sz.height, c4, world, 340u64, true)
+                                marrow.gfx.finish()
+                                let _s4 = marrow.gfx.save_screenshot_bmp(sz.width, sz.height, std.path.join(capture_dir, "shot-volcano.bmp"))
+
+                                // 24 orbital flythrough frames for animated GIF
+                                let pi = 3.14159265f32
+                                let fi = 0i32
+                                while fi < 24i32 {
+                                    let ang = (fi.to_f32() / 24.0f32) * 2.0f32 * pi
+                                    let fx = 16.0f32 + std.f32.sin(ang) * 44.0f32
+                                    let fz = 16.0f32 + std.f32.cos(ang) * 44.0f32
+                                    let fy = 26.0f32 + std.f32.sin(ang * 2.0f32) * 3.0f32
+                                    let yaw_deg = (fi.to_f32() / 24.0f32) * 360.0f32
+                                    let fcam = FlyCamera { x: fx, y: fy, z: fz, yaw: yaw_deg, pitch: -25.0f32 }
+                                    render_world(sz.width, sz.height, fcam, world, (fi * 16i32).to_u64(), false)
+                                    marrow.gfx.finish()
+                                    let fname = "frame_${pad2(fi)}.bmp"
+                                    let _sf = marrow.gfx.save_screenshot_bmp(sz.width, sz.height, std.path.join(capture_dir, fname))
+                                    fi = fi + 1i32
+                                }
+                                marrow.gfx.check_error()?
+                                std.sys.Stdio.write_out("captured 4 shots + 24 flythrough frames to ${capture_dir}\n")?
+                                return
+                            }
 
                             if headless {
                                 let i = 0i32
                                 while i < 3i32 {
                                     let _steps = stepper.step(0.0166667)
                                     let sz = marrow.platform.framebuffer_size(win)
-                                    render_world(sz.width, sz.height, cam, meshes, stepper.tick)
+                                    render_world(sz.width, sz.height, cam, world, stepper.tick, true)
                                     marrow.platform.swap_buffers(win)
                                     marrow.platform.poll_events()
                                     i = i + 1i32
                                 }
                                 marrow.gfx.finish()
                                 marrow.gfx.check_error()?
-                                std.sys.Stdio.write_out("voxel-architect-lite: 3d chunks=${meshes.len()} solid=${total_solid} quads=${total_faces} rle=${total_rle} mobs=${ecs.alive_count()} nodes=${editor.ai_graph.node_count()} audio=${audio_ver} dpi=${dpi} theme=${theme} gl=ok\n")?
+                                std.sys.Stdio.write_out("voxel-architect-lite: infinite-3d chunks=${world.chunk_count()} solid=${total_solid} quads=${total_faces} rle=${total_rle} mobs=${ecs.alive_count()} nodes=${editor.ai_graph.node_count()} audio=${audio_ver} dpi=${dpi} theme=${theme} gl=ok\n")?
                                 return
                             }
 
@@ -136,6 +196,10 @@ pub fn main() fails { std.sys.IoError, marrow.platform.PlatformError, marrow.gfx
                             let last_t = marrow.platform.time_sec()
                             let prev_tab = false
                             let prev_r = false
+                            let prev_f2 = false
+                            let prev_lmb = false
+                            let prev_rmb = false
+                            let place_slot = 1u8
 
                             while !marrow.platform.should_close(win) {
                                 let now = marrow.platform.time_sec()
@@ -145,6 +209,12 @@ pub fn main() fails { std.sys.IoError, marrow.platform.PlatformError, marrow.gfx
                                 if marrow.platform.is_key_down(win, marrow.platform.KEY_ESC) {
                                     marrow.platform.request_close(win)
                                 }
+                                if marrow.platform.is_key_down(win, marrow.platform.KEY_1) { place_slot = 1u8 }
+                                if marrow.platform.is_key_down(win, marrow.platform.KEY_2) { place_slot = 2u8 }
+                                if marrow.platform.is_key_down(win, marrow.platform.KEY_3) { place_slot = 3u8 }
+                                if marrow.platform.is_key_down(win, marrow.platform.KEY_4) { place_slot = 4u8 }
+                                if marrow.platform.is_key_down(win, marrow.platform.KEY_5) { place_slot = 5u8 }
+                                if marrow.platform.is_key_down(win, marrow.platform.KEY_6) { place_slot = 6u8 }
 
                                 let tab_down = marrow.platform.is_key_down(win, marrow.platform.KEY_TAB)
                                 if tab_down && !prev_tab {
@@ -158,7 +228,8 @@ pub fn main() fails { std.sys.IoError, marrow.platform.PlatformError, marrow.gfx
                                 let r_down = marrow.platform.is_key_down(win, marrow.platform.KEY_R)
                                 if r_down && !prev_r {
                                     seed = seed + 17u64
-                                    meshes = build_world_meshes(seed)
+                                    world = ChunkWorld.new(seed, 3i32)
+                                    let _re = world.update_center(cam.x, cam.z)
                                 }
                                 prev_r = r_down
 
@@ -183,9 +254,40 @@ pub fn main() fails { std.sys.IoError, marrow.platform.PlatformError, marrow.gfx
                                 if marrow.platform.is_key_down(win, marrow.platform.KEY_SHIFT) { up = up - 1.0f32 }
                                 cam.move_local(fwd, right, up, dt)
 
+                                // Stream new chunks dynamically as you move!
+                                let _streamed = world.update_center(cam.x, cam.z)
+
+                                // Raycast block break / place
+                                let lmb = marrow.platform.is_mouse_down(win, marrow.platform.MOUSE_LEFT)
+                                if lmb && !prev_lmb && cursor_locked {
+                                    let (dx, dy, dz) = cam.forward_dir()
+                                    let hit = world.raycast(cam.x, cam.y, cam.z, dx, dy, dz, 10.0f32)
+                                    if hit is .Some(h) {
+                                        let _brk = world.set_block_world(h.hit_x, h.hit_y, h.hit_z, BLK_AIR)
+                                    }
+                                }
+                                prev_lmb = lmb
+
+                                let rmb = marrow.platform.is_mouse_down(win, marrow.platform.MOUSE_RIGHT)
+                                if rmb && !prev_rmb && cursor_locked {
+                                    let (dx, dy, dz) = cam.forward_dir()
+                                    let hit = world.raycast(cam.x, cam.y, cam.z, dx, dy, dz, 10.0f32)
+                                    if hit is .Some(h) {
+                                        let _plc = world.set_block_world(h.prev_x, h.prev_y, h.prev_z, selected_block(place_slot))
+                                    }
+                                }
+                                prev_rmb = rmb
+
                                 let _steps = stepper.step(dt.to_f64())
                                 let sz = marrow.platform.framebuffer_size(win)
-                                render_world(sz.width, sz.height, cam, meshes, stepper.tick)
+                                render_world(sz.width, sz.height, cam, world, stepper.tick, true)
+
+                                let f2 = marrow.platform.is_key_down(win, marrow.platform.KEY_F2)
+                                if f2 && !prev_f2 {
+                                    let _shot = marrow.gfx.save_screenshot_bmp(sz.width, sz.height, "screenshot.bmp")
+                                }
+                                prev_f2 = f2
+
                                 marrow.platform.swap_buffers(win)
                                 marrow.platform.poll_events()
                             }

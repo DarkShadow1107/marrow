@@ -1,8 +1,8 @@
 namespace showcase.voxel_architect_lite
 
 pub const CHUNK_W: i32 = 16i32
-pub const CHUNK_H: i32 = 24i32
-pub const WATER_LEVEL: i32 = 7i32
+pub const CHUNK_H: i32 = 28i32
+pub const WATER_LEVEL: i32 = 8i32
 
 // Block IDs
 pub const BLK_AIR: u8 = 0u8
@@ -17,6 +17,15 @@ pub const BLK_LAVA: u8 = 8u8
 pub const BLK_WOOD: u8 = 9u8
 pub const BLK_LEAVES: u8 = 10u8
 pub const BLK_CACTUS: u8 = 11u8
+pub const BLK_BEDROCK: u8 = 12u8
+pub const BLK_CHERRY_LEAVES: u8 = 13u8
+pub const BLK_BIRCH_WOOD: u8 = 14u8
+pub const BLK_COAL_ORE: u8 = 15u8
+pub const BLK_IRON_ORE: u8 = 16u8
+pub const BLK_GOLD_ORE: u8 = 17u8
+pub const BLK_DIAMOND_ORE: u8 = 18u8
+pub const BLK_FLOWER_RED: u8 = 19u8
+pub const BLK_FLOWER_YELLOW: u8 = 20u8
 
 @derive(Copy, Eq)
 pub enum Biome {
@@ -62,6 +71,7 @@ pub struct QuadFace {
 
 pub struct ChunkMesh {
     summary: ChunkSummary
+    blocks: Vec<u8>
     quads: Vec<QuadFace>
 }
 
@@ -73,12 +83,23 @@ pub fn hash2d(seed: u64, x: i32, z: i32) -> u64 {
     h ^ (h >> 31u64)
 }
 
+@overflow(wrap)
+pub fn hash3d(seed: u64, x: i32, y: i32, z: i32) -> u64 {
+    let h = seed ^ (x.to_u64() * 0x9E3779B97F4A7C15u64) ^ (y.to_u64() * 0xD6E8FEB86659FD93u64) ^ (z.to_u64() * 0xBF58476D1CE4E5B9u64)
+    h = (h ^ (h >> 30u64)) * 0xBF58476D1CE4E5B9u64
+    h = (h ^ (h >> 27u64)) * 0x94D049BB133111EBu64
+    h ^ (h >> 31u64)
+}
+
+fn floor_div(a: i32, b: i32) -> i32 {
+    if a >= 0i32 { a / b } else { (a - b + 1i32) / b }
+}
+
 fn value_noise(seed: u64, wx: i32, wz: i32, cell: i32) -> f32 {
-    let gx = if wx >= 0i32 { wx / cell } else { (wx - cell + 1i32) / cell }
-    let gz = if wz >= 0i32 { wz / cell } else { (wz - cell + 1i32) / cell }
+    let gx = floor_div(wx, cell)
+    let gz = floor_div(wz, cell)
     let fx = (wx - gx * cell).to_f32() / cell.to_f32()
     let fz = (wz - gz * cell).to_f32() / cell.to_f32()
-    // Smoothstep
     let ux = fx * fx * (3.0f32 - 2.0f32 * fx)
     let uz = fz * fz * (3.0f32 - 2.0f32 * fz)
 
@@ -92,16 +113,36 @@ fn value_noise(seed: u64, wx: i32, wz: i32, cell: i32) -> f32 {
     top + (bot - top) * uz
 }
 
-pub fn classify_biome(seed: u64, cx: i32, cz: i32) -> Biome {
-    let h = hash2d(seed + 91u64, cx, cz) % 6u64
-    match h {
-        0u64 => Biome.Polar
-        1u64 => Biome.Desert
-        2u64 => Biome.Forest
-        3u64 => Biome.Mountains
-        4u64 => Biome.Volcano
-        _ => Biome.Plains
+fn is_cave(seed: u64, wx: i32, wy: i32, wz: i32, surface: i32) -> bool {
+    if wy <= 1i32 || wy >= surface - 2i32 {
+        return false
     }
+    let cell = 4i32
+    let gx = floor_div(wx, cell)
+    let gy = floor_div(wy, cell)
+    let gz = floor_div(wz, cell)
+    let v = (hash3d(seed + 777u64, gx, gy, gz) & 0xFFu64)
+    v < 18u64
+}
+
+pub fn classify_biome(seed: u64, cx: i32, cz: i32) -> Biome {
+    let n = value_noise(seed + 91u64, cx * 16i32, cz * 16i32, 40i32)
+    if n < 0.17f32 {
+        return Biome.Polar
+    }
+    if n < 0.34f32 {
+        return Biome.Desert
+    }
+    if n < 0.52f32 {
+        return Biome.Plains
+    }
+    if n < 0.70f32 {
+        return Biome.Forest
+    }
+    if n < 0.86f32 {
+        return Biome.Mountains
+    }
+    Biome.Volcano
 }
 
 pub fn rle_compress(data: Vec<u8>) -> Vec<RlePair> {
@@ -141,21 +182,22 @@ pub fn rle_decompress(pairs: Vec<RlePair>) -> Vec<u8> {
 }
 
 fn terrain_height(seed: u64, wx: i32, wz: i32, biome: Biome) -> i32 {
-    let n1 = value_noise(seed, wx, wz, 16i32)
-    let n2 = value_noise(seed + 17u64, wx, wz, 6i32)
-    let n = n1 * 0.7f32 + n2 * 0.3f32
+    let cont = value_noise(seed, wx, wz, 24i32)
+    let hill = value_noise(seed + 17u64, wx, wz, 10i32)
+    let detail = value_noise(seed + 43u64, wx, wz, 5i32)
+    let n = cont * 0.55f32 + hill * 0.30f32 + detail * 0.15f32
     let (base, amp) = match biome {
-        .Polar => (6.0f32, 7.0f32)
-        .Desert => (6.0f32, 5.0f32)
-        .Forest => (7.0f32, 6.0f32)
-        .Mountains => (9.0f32, 11.0f32)
-        .Volcano => (8.0f32, 10.0f32)
-        .Plains => (7.0f32, 4.0f32)
+        .Polar => (7.0f32, 8.0f32)
+        .Desert => (7.0f32, 6.0f32)
+        .Forest => (8.0f32, 8.0f32)
+        .Mountains => (10.0f32, 13.0f32)
+        .Volcano => (9.0f32, 12.0f32)
+        .Plains => (8.0f32, 5.0f32)
     }
-    std.num.clamp<i32>((base + n * amp).to_i32(), 2i32, CHUNK_H - 6i32)
+    std.num.clamp<i32>((base + n * amp).to_i32(), 2i32, CHUNK_H - 7i32)
 }
 
-fn block_idx(x: i32, y: i32, z: i32) -> u64 {
+pub fn block_idx(x: i32, y: i32, z: i32) -> u64 {
     (x * (CHUNK_W * CHUNK_H) + z * CHUNK_H + y).to_u64()
 }
 
@@ -174,101 +216,28 @@ fn set_block(mut blocks: Vec<u8>, x: i32, y: i32, z: i32, b: u8) {
     let _old = try { std.Vec.replace(mut blocks, idx, b)? } catch { _ => 0u8 }
 }
 
-pub fn build_chunk_mesh(job: ChunkJob) -> ChunkMesh {
-    let biome = classify_biome(job.seed, job.cx, job.cz)
-    let top_blk = match biome {
-        .Polar => BLK_SNOW
-        .Desert => BLK_SAND
-        .Forest => BLK_GRASS
-        .Mountains => BLK_STONE
-        .Volcano => BLK_OBSIDIAN
-        .Plains => BLK_GRASS
+fn choose_ore(seed: u64, wx: i32, wy: i32, wz: i32) -> u8 {
+    let r = hash3d(seed + 521u64, wx, wy, wz) % 100u64
+    if wy <= 4i32 && r < 4u64 {
+        return BLK_DIAMOND_ORE
     }
-    let sub_blk = match biome {
-        .Desert => BLK_SAND
-        .Volcano => BLK_OBSIDIAN
-        _ => BLK_DIRT
+    if wy <= 7i32 && r < 6u64 {
+        return BLK_GOLD_ORE
     }
-    let fluid_blk = match biome {
-        .Volcano => BLK_LAVA
-        _ => BLK_WATER
+    if wy <= 11i32 && r < 10u64 {
+        return BLK_IRON_ORE
     }
+    if r < 12u64 {
+        return BLK_COAL_ORE
+    }
+    BLK_STONE
+}
 
-    let total_cells = (CHUNK_W * CHUNK_W * CHUNK_H).to_u64()
-    let blocks: Vec<u8> = Vec.with_capacity(total_cells)
-    let x = 0i32
-    while x < CHUNK_W {
-        let z = 0i32
-        while z < CHUNK_W {
-            let h = terrain_height(job.seed, job.cx * CHUNK_W + x, job.cz * CHUNK_W + z, biome)
-            let y = 0i32
-            while y < CHUNK_H {
-                if y < h - 2i32 {
-                    blocks.push(BLK_STONE)
-                } else if y < h {
-                    blocks.push(sub_blk)
-                } else if y == h {
-                    if biome is .Mountains && h >= 14i32 {
-                        blocks.push(BLK_SNOW)
-                    } else {
-                        blocks.push(top_blk)
-                    }
-                } else if y <= WATER_LEVEL {
-                    blocks.push(fluid_blk)
-                } else {
-                    blocks.push(BLK_AIR)
-                }
-                y = y + 1i32
-            }
-            z = z + 1i32
-        }
-        x = x + 1i32
-    }
-
-    // Place simple procedural trees / cacti away from chunk borders
-    let tx = 2i32
-    while tx < CHUNK_W - 2i32 {
-        let tz = 2i32
-        while tz < CHUNK_W - 2i32 {
-            let wx = job.cx * CHUNK_W + tx
-            let wz = job.cz * CHUNK_W + tz
-            let chance = hash2d(job.seed + 313u64, wx, wz) % 100u64
-            let h = terrain_height(job.seed, wx, wz, biome)
-            if h > WATER_LEVEL {
-                if (biome is .Forest && chance < 6u64) || (biome is .Plains && chance < 2u64) {
-                    let th = 3i32
-                    let dy = 1i32
-                    while dy <= th {
-                        set_block(mut blocks, tx, h + dy, tz, BLK_WOOD)
-                        dy = dy + 1i32
-                    }
-                    let lx = -1i32
-                    while lx <= 1i32 {
-                        let lz = -1i32
-                        while lz <= 1i32 {
-                            set_block(mut blocks, tx + lx, h + th + 1i32, tz + lz, BLK_LEAVES)
-                            set_block(mut blocks, tx + lx, h + th, tz + lz, BLK_LEAVES)
-                            lz = lz + 1i32
-                        }
-                        lx = lx + 1i32
-                    }
-                    set_block(mut blocks, tx, h + th + 2i32, tz, BLK_LEAVES)
-                    set_block(mut blocks, tx, h + th, tz, BLK_WOOD)
-                } else if biome is .Desert && chance < 2u64 {
-                    set_block(mut blocks, tx, h + 1i32, tz, BLK_CACTUS)
-                    set_block(mut blocks, tx, h + 2i32, tz, BLK_CACTUS)
-                    set_block(mut blocks, tx, h + 3i32, tz, BLK_CACTUS)
-                }
-            }
-            tz = tz + 2i32
-        }
-        tx = tx + 2i32
-    }
-
+pub fn remesh_chunk(cx: i32, cz: i32, biome: Biome, move blocks: Vec<u8>) -> ChunkMesh {
     let solid = 0u64
     let quads: Vec<QuadFace> = Vec.new()
-    let base_wx = job.cx * CHUNK_W
-    let base_wz = job.cz * CHUNK_W
+    let base_wx = cx * CHUNK_W
+    let base_wz = cz * CHUNK_W
     let mx = 0i32
     while mx < CHUNK_W {
         let mz = 0i32
@@ -310,14 +279,124 @@ pub fn build_chunk_mesh(job: ChunkJob) -> ChunkMesh {
     let face_count = quads.len()
     let compressed = rle_compress(blocks)
     let summary = ChunkSummary {
-        cx: job.cx,
-        cz: job.cz,
+        cx: cx,
+        cz: cz,
         biome: biome,
         solid_voxels: solid,
         visible_faces: face_count,
         rle_pairs: compressed.len(),
     }
-    ChunkMesh { summary: summary, quads: move quads }
+    ChunkMesh { summary: summary, blocks: move blocks, quads: move quads }
+}
+
+pub fn build_chunk_mesh(job: ChunkJob) -> ChunkMesh {
+    let biome = classify_biome(job.seed, job.cx, job.cz)
+    let top_blk = match biome {
+        .Polar => BLK_SNOW
+        .Desert => BLK_SAND
+        .Forest => BLK_GRASS
+        .Mountains => BLK_STONE
+        .Volcano => BLK_OBSIDIAN
+        .Plains => BLK_GRASS
+    }
+    let sub_blk = match biome {
+        .Desert => BLK_SAND
+        .Volcano => BLK_OBSIDIAN
+        _ => BLK_DIRT
+    }
+    let fluid_blk = match biome {
+        .Volcano => BLK_LAVA
+        _ => BLK_WATER
+    }
+
+    let total_cells = (CHUNK_W * CHUNK_W * CHUNK_H).to_u64()
+    let blocks: Vec<u8> = Vec.with_capacity(total_cells)
+    let base_wx = job.cx * CHUNK_W
+    let base_wz = job.cz * CHUNK_W
+
+    let x = 0i32
+    while x < CHUNK_W {
+        let z = 0i32
+        while z < CHUNK_W {
+            let wx = base_wx + x
+            let wz = base_wz + z
+            let h = terrain_height(job.seed, wx, wz, biome)
+            let y = 0i32
+            while y < CHUNK_H {
+                if y == 0i32 {
+                    blocks.push(BLK_BEDROCK)
+                } else if is_cave(job.seed, wx, y, wz, h) {
+                    blocks.push(BLK_AIR)
+                } else if y < h - 3i32 {
+                    blocks.push(choose_ore(job.seed, wx, y, wz))
+                } else if y < h {
+                    blocks.push(sub_blk)
+                } else if y == h {
+                    if biome is .Mountains && h >= 16i32 {
+                        blocks.push(BLK_SNOW)
+                    } else {
+                        blocks.push(top_blk)
+                    }
+                } else if y <= WATER_LEVEL {
+                    blocks.push(fluid_blk)
+                } else {
+                    blocks.push(BLK_AIR)
+                }
+                y = y + 1i32
+            }
+            z = z + 1i32
+        }
+        x = x + 1i32
+    }
+
+    // Place biome trees (Oak, Birch, Cherry), cacti, and flowers
+    let tx = 2i32
+    while tx < CHUNK_W - 2i32 {
+        let tz = 2i32
+        while tz < CHUNK_W - 2i32 {
+            let wx = base_wx + tx
+            let wz = base_wz + tz
+            let chance = hash2d(job.seed + 313u64, wx, wz) % 100u64
+            let h = terrain_height(job.seed, wx, wz, biome)
+            if h > WATER_LEVEL {
+                if (biome is .Forest && chance < 10u64) || (biome is .Plains && chance < 4u64) {
+                    let is_cherry = (chance == 0u64)
+                    let is_birch = (chance == 1u64 || chance == 5u64)
+                    let trunk = if is_birch { BLK_BIRCH_WOOD } else { BLK_WOOD }
+                    let leaf = if is_cherry { BLK_CHERRY_LEAVES } else { BLK_LEAVES }
+                    let th = if is_birch { 4i32 } else { 3i32 }
+                    let dy = 1i32
+                    while dy <= th {
+                        set_block(mut blocks, tx, h + dy, tz, trunk)
+                        dy = dy + 1i32
+                    }
+                    let lx = -1i32
+                    while lx <= 1i32 {
+                        let lz = -1i32
+                        while lz <= 1i32 {
+                            set_block(mut blocks, tx + lx, h + th + 1i32, tz + lz, leaf)
+                            set_block(mut blocks, tx + lx, h + th, tz + lz, leaf)
+                            lz = lz + 1i32
+                        }
+                        lx = lx + 1i32
+                    }
+                    set_block(mut blocks, tx, h + th + 2i32, tz, leaf)
+                    set_block(mut blocks, tx, h + th, tz, trunk)
+                } else if biome is .Desert && chance < 3u64 {
+                    set_block(mut blocks, tx, h + 1i32, tz, BLK_CACTUS)
+                    set_block(mut blocks, tx, h + 2i32, tz, BLK_CACTUS)
+                    set_block(mut blocks, tx, h + 3i32, tz, BLK_CACTUS)
+                } else if (biome is .Plains || biome is .Forest) && chance >= 94u64 {
+                    let fl = if (chance % 2u64) == 0u64 { BLK_FLOWER_RED } else { BLK_FLOWER_YELLOW }
+                    set_block(mut blocks, tx, h + 1i32, tz, fl)
+                }
+            }
+            tz = tz + 2i32
+        }
+        tx = tx + 2i32
+    }
+
+    remesh_chunk(job.cx, job.cz, biome, move blocks)
 }
 
 pub fn generate_chunk(job: ChunkJob) -> ChunkSummary {
@@ -327,25 +406,34 @@ pub fn generate_chunk(job: ChunkJob) -> ChunkSummary {
 
 pub fn block_color(block_type: u8, face_dir: u8) -> marrow.gfx.Color {
     let (r, g, b) = match block_type {
-        1u8 => (0.52f32, 0.53f32, 0.55f32)
-        2u8 => if face_dir == 2u8 { (0.31f32, 0.69f32, 0.27f32) } else { (0.47f32, 0.34f32, 0.22f32) }
+        1u8 => (0.52f32, 0.53f32, 0.56f32)
+        2u8 => if face_dir == 2u8 { (0.31f32, 0.72f32, 0.26f32) } else { (0.48f32, 0.34f32, 0.22f32) }
         3u8 => (0.50f32, 0.35f32, 0.22f32)
-        4u8 => (0.86f32, 0.80f32, 0.58f32)
+        4u8 => (0.87f32, 0.81f32, 0.56f32)
         5u8 => (0.94f32, 0.96f32, 0.99f32)
-        6u8 => (0.16f32, 0.13f32, 0.21f32)
-        7u8 => (0.18f32, 0.48f32, 0.86f32)
-        8u8 => (0.96f32, 0.38f32, 0.08f32)
-        9u8 => (0.42f32, 0.28f32, 0.16f32)
-        10u8 => (0.20f32, 0.52f32, 0.18f32)
-        11u8 => (0.24f32, 0.56f32, 0.20f32)
+        6u8 => (0.16f32, 0.13f32, 0.22f32)
+        7u8 => (0.16f32, 0.48f32, 0.88f32)
+        8u8 => (0.98f32, 0.38f32, 0.08f32)
+        9u8 => (0.42f32, 0.27f32, 0.15f32)
+        10u8 => (0.18f32, 0.54f32, 0.17f32)
+        11u8 => (0.22f32, 0.58f32, 0.20f32)
+        12u8 => (0.20f32, 0.20f32, 0.22f32)
+        13u8 => (0.95f32, 0.62f32, 0.76f32)
+        14u8 => (0.88f32, 0.86f32, 0.82f32)
+        15u8 => (0.28f32, 0.29f32, 0.31f32)
+        16u8 => (0.72f32, 0.56f32, 0.46f32)
+        17u8 => (0.95f32, 0.80f32, 0.22f32)
+        18u8 => (0.24f32, 0.85f32, 0.92f32)
+        19u8 => (0.92f32, 0.18f32, 0.24f32)
+        20u8 => (0.96f32, 0.86f32, 0.18f32)
         _ => (0.9f32, 0.2f32, 0.9f32)
     }
     let shade = match face_dir {
         2u8 => 1.0f32
-        3u8 => 0.55f32
-        0u8 => 0.84f32
-        1u8 => 0.80f32
-        _ => 0.72f32
+        3u8 => 0.52f32
+        0u8 => 0.85f32
+        1u8 => 0.78f32
+        _ => 0.70f32
     }
     marrow.gfx.Color.rgb(r * shade, g * shade, b * shade)
 }

@@ -137,3 +137,10 @@ double marrow_glfw_get_cursor_y(uint64_t win) {
     }
     return y;
 }
+
+int32_t marrow_glfw_get_mouse_button(uint64_t win, int32_t button) {
+    if (win == 0) {
+        return 0;
+    }
+    return (int32_t)glfwGetMouseButton((GLFWwindow*)(uintptr_t)win, button);
+}

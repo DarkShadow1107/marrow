@@ -54,6 +54,23 @@ test "build_chunk_mesh emits face-culled 3d quads" {
     assert m.quads.len() < m.summary.solid_voxels * 6u64
 }
 
+test "chunk world streams chunks on move and supports block edits" {
+    provide { std.tasks.PoolTasks } {
+        let w = ChunkWorld.new(1337u64, 1i32)
+        assert w.update_center(8.0f32, 8.0f32)
+        assert w.chunk_count() == 9u64
+        // Moving far away streams in new chunks and evicts old ones
+        assert w.update_center(200.0f32, 8.0f32)
+        assert w.chunk_count() == 9u64
+        // Place and read back a diamond ore block
+        assert w.set_block_world(200i32, 20i32, 8i32, BLK_DIAMOND_ORE)
+        assert w.get_block_world(200i32, 20i32, 8i32) == BLK_DIAMOND_ORE
+        // Raycast downward hits the placed block
+        let hit = w.raycast(200.5f32, 25.0f32, 8.5f32, 0.0f32, -1.0f32, 0.0f32, 10.0f32)
+        assert hit is .Some(_)
+    }
+}
+
 test "fly camera clamps pitch and moves forward" {
     let cam = FlyCamera {}
     let z0 = cam.z
@@ -64,7 +81,7 @@ test "fly camera clamps pitch and moves forward" {
 }
 
 test "editor state wires docking, inspector, and mob ai graph" {
-    let ed = build_editor(1337u64, 8i64, "Dark")
+    let ed = build_editor(1337u64, 3i64, "Dark")
     assert ed.viewport.w == 960.0f32
     assert ed.sidebar.w == 320.0f32
     assert ed.inspector.field_count() == 4u64

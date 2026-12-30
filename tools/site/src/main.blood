@@ -1,8 +1,25 @@
 namespace tools.site
 
+fn copy_media_assets() needs { std.sys.Fs } fails { std.sys.IoError } {
+    let src_dir = "site/static/assets/media"
+    let dst_dir = "site/dist/assets/media"
+    if !std.sys.Fs.exists(src_dir)? {
+        return
+    }
+    std.sys.Fs.make_dir_all(dst_dir)?
+    let entries = std.sys.Fs.list(src_dir)?
+    for e in entries {
+        let sp = std.path.join(src_dir, e.name.clone())
+        let dp = std.path.join(dst_dir, e.name.clone())
+        let bytes = std.sys.Fs.read(sp)?
+        std.sys.Fs.write(dp, bytes)?
+    }
+}
+
 pub fn main() fails { std.sys.IoError, std.Malformed } {
     provide { std.sys.Host } {
         std.sys.Fs.make_dir_all("site/dist/assets")?
+        copy_media_assets()?
 
         let index_md = std.sys.Fs.read_text("site/content/index.md")?
         let faq_md = std.sys.Fs.read_text("site/content/faq.md")?
@@ -10,14 +27,13 @@ pub fn main() fails { std.sys.IoError, std.Malformed } {
         let showcase_md = std.sys.Fs.read_text("site/content/showcase.md")?
         let style_css = std.sys.Fs.read_text("site/static/assets/style.css")?
 
-        let p_index = parse_front_matter(index_md)
         let p_faq = parse_front_matter(faq_md)
         let p_roadmap = parse_front_matter(roadmap_md)
         let p_showcase = parse_front_matter(showcase_md)
 
         let faq_items = extract_faq_items(p_faq.body)
 
-        std.sys.write_text("site/dist/index.html", render_html_page(p_index, software_jsonld()))?
+        std.sys.write_text("site/dist/index.html", render_landing_page())?
         std.sys.write_text("site/dist/faq.html", render_html_page(p_faq, faq_jsonld(faq_items)))?
         std.sys.write_text("site/dist/roadmap.html", render_html_page(p_roadmap, ""))?
         std.sys.write_text("site/dist/showcase.html", render_html_page(p_showcase, ""))?
@@ -29,6 +45,6 @@ pub fn main() fails { std.sys.IoError, std.Malformed } {
         std.sys.write_text("site/dist/llms.txt", render_llms_txt())?
         std.sys.write_text("site/dist/llms-full.txt", "${index_md}\n\n---\n\n${faq_md}\n\n---\n\n${roadmap_md}\n\n---\n\n${showcase_md}\n")?
 
-        std.sys.Stdio.write_out("built site in site/dist (11 files)\n")?
+        std.sys.Stdio.write_out("built site in site/dist (11 files + media assets)\n")?
     }
 }

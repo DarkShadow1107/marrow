@@ -1,0 +1,165 @@
+namespace showcase.voxel_architect_lite
+
+@derive(Copy)
+pub struct RayHit {
+    hit_x: i32
+    hit_y: i32
+    hit_z: i32
+    prev_x: i32
+    prev_y: i32
+    prev_z: i32
+}
+
+pub struct ChunkWorld {
+    seed: u64
+    render_dist: i32
+    center_cx: i32
+    center_cz: i32
+    chunks: Vec<ChunkMesh>
+}
+
+pub fn world_to_chunk(coord: i32) -> i32 {
+    if coord >= 0i32 { coord / CHUNK_W } else { (coord - CHUNK_W + 1i32) / CHUNK_W }
+}
+
+fn abs_i32(x: i32) -> i32 {
+    if x < 0i32 { -x } else { x }
+}
+
+fn has_chunk(chunks: Vec<ChunkMesh>, cx: i32, cz: i32) -> bool {
+    for c in chunks {
+        if c.summary.cx == cx && c.summary.cz == cz {
+            return true
+        }
+    }
+    false
+}
+
+pub fn ChunkWorld.new(seed: u64, render_dist: i32) -> ChunkWorld {
+    ChunkWorld {
+        seed: seed,
+        render_dist: render_dist,
+        center_cx: 99999i32,
+        center_cz: 99999i32,
+        chunks: Vec.new(),
+    }
+}
+
+pub fn ChunkWorld.chunk_count(w: ChunkWorld) -> u64 {
+    w.chunks.len()
+}
+
+pub fn ChunkWorld.update_center(mut w: ChunkWorld, player_x: f32, player_z: f32) -> bool needs { std.tasks.Tasks } {
+    let new_cx = world_to_chunk(player_x.to_i32())
+    let new_cz = world_to_chunk(player_z.to_i32())
+    if new_cx == w.center_cx && new_cz == w.center_cz {
+        return false
+    }
+    w.center_cx = new_cx
+    w.center_cz = new_cz
+
+    // Keep chunks still inside render distance
+    let kept: Vec<ChunkMesh> = Vec.new()
+    for c in move std.mem.take(mut w.chunks) {
+        let dx = abs_i32(c.summary.cx - new_cx)
+        let dz = abs_i32(c.summary.cz - new_cz)
+        if dx <= w.render_dist && dz <= w.render_dist {
+            kept.push(move c)
+        }
+    }
+
+    // Queue missing chunks in parallel
+    let jobs: Vec<ChunkJob> = Vec.new()
+    let dx = -w.render_dist
+    while dx <= w.render_dist {
+        let dz = -w.render_dist
+        while dz <= w.render_dist {
+            let cx = new_cx + dx
+            let cz = new_cz + dz
+            if !has_chunk(kept, cx, cz) {
+                jobs.push(ChunkJob { seed: w.seed, cx: cx, cz: cz })
+            }
+            dz = dz + 1i32
+        }
+        dx = dx + 1i32
+    }
+
+    if jobs.len() > 0u64 {
+        let built = std.tasks.par_map(jobs, build_chunk_mesh)
+        for m in move built {
+            kept.push(move m)
+        }
+    }
+    w.chunks = move kept
+    true
+}
+
+pub fn ChunkWorld.get_block_world(w: ChunkWorld, wx: i32, wy: i32, wz: i32) -> u8 {
+    if wy < 0i32 || wy >= CHUNK_H {
+        return BLK_AIR
+    }
+    let cx = world_to_chunk(wx)
+    let cz = world_to_chunk(wz)
+    let lx = wx - cx * CHUNK_W
+    let lz = wz - cz * CHUNK_W
+    for c in w.chunks {
+        if c.summary.cx == cx && c.summary.cz == cz {
+            return c.blocks[block_idx(lx, wy, lz)]
+        }
+    }
+    BLK_AIR
+}
+
+pub fn ChunkWorld.set_block_world(mut w: ChunkWorld, wx: i32, wy: i32, wz: i32, block: u8) -> bool {
+    if wy <= 0i32 || wy >= CHUNK_H {
+        return false
+    }
+    let cx = world_to_chunk(wx)
+    let cz = world_to_chunk(wz)
+    let lx = wx - cx * CHUNK_W
+    let lz = wz - cz * CHUNK_W
+
+    let idx = 0u64
+    let n = w.chunks.len()
+    while idx < n {
+        if w.chunks[idx].summary.cx == cx && w.chunks[idx].summary.cz == cz {
+            let updated: Vec<u8> = w.chunks[idx].blocks.clone()
+            let biome = w.chunks[idx].summary.biome
+            let bidx = block_idx(lx, wy, lz)
+            let _old = try { std.Vec.replace(mut updated, bidx, block)? } catch { _ => 0u8 }
+            let rebuilt = remesh_chunk(cx, cz, biome, move updated)
+            let _prev = try { std.Vec.replace(mut w.chunks, idx, move rebuilt)? } catch { _ => build_chunk_mesh(ChunkJob { seed: 0u64, cx: cx, cz: cz }) }
+            return true
+        }
+        idx = idx + 1u64
+    }
+    false
+}
+
+pub fn ChunkWorld.raycast(w: ChunkWorld, ox: f32, oy: f32, oz: f32, dx: f32, dy: f32, dz: f32, max_dist: f32) -> Option<RayHit> {
+    let step = 0.25f32
+    let dist = 0.25f32
+    let prev_x = ox.to_i32()
+    let prev_y = oy.to_i32()
+    let prev_z = oz.to_i32()
+    while dist <= max_dist {
+        let px = (ox + dx * dist).to_i32()
+        let py = (oy + dy * dist).to_i32()
+        let pz = (oz + dz * dist).to_i32()
+        if w.get_block_world(px, py, pz) != BLK_AIR {
+            return Option.Some(RayHit {
+                hit_x: px,
+                hit_y: py,
+                hit_z: pz,
+                prev_x: prev_x,
+                prev_y: prev_y,
+                prev_z: prev_z,
+            })
+        }
+        prev_x = px
+        prev_y = py
+        prev_z = pz
+        dist = dist + step
+    }
+    Option.None<RayHit>
+}
