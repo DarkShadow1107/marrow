@@ -23,5 +23,7 @@ Workspace {
         "examples/vulkan-probe",
         "showcase/voxel-architect-lite",
         "showcase/pulse-monitor",
+        "showcase/marrow-files",
+        "showcase/api-desk",
     ]
 }

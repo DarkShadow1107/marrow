@@ -1,0 +1,184 @@
+namespace showcase.api_desk
+
+fn draw_rect(x0: f32, y0: f32, x1: f32, y1: f32, col: marrow.gfx.Color) needs { sys.opengl.Gl } {
+    marrow.gfx.emit_quad_3d(x0, y0, 0.0f32, x1, y0, 0.0f32, x1, y1, 0.0f32, x0, y1, 0.0f32, col)
+}
+
+fn px_to_ndc_x(px: f32, w: i32) -> f32 {
+    if w <= 0i32 { return 0.0f32 }
+    (px / w.to_f32()) * 2.0f32 - 1.0f32
+}
+
+fn px_to_ndc_y(py: f32, h: i32) -> f32 {
+    if h <= 0i32 { return 0.0f32 }
+    1.0f32 - (py / h.to_f32()) * 2.0f32
+}
+
+fn draw_rect_px(w: i32, h: i32, x: f32, y: f32, rw: f32, rh: f32, col: marrow.gfx.Color) needs { sys.opengl.Gl } {
+    let x0 = px_to_ndc_x(x, w)
+    let x1 = px_to_ndc_x(x + rw, w)
+    let y1 = px_to_ndc_y(y, h)
+    let y0 = px_to_ndc_y(y + rh, h)
+    draw_rect(x0, y0, x1, y1, col)
+}
+
+fn draw_border_px(w: i32, h: i32, x: f32, y: f32, rw: f32, rh: f32, t: f32, col: marrow.gfx.Color) needs { sys.opengl.Gl } {
+    draw_rect_px(w, h, x, y, rw, t, col)
+    draw_rect_px(w, h, x, y + rh - t, rw, t, col)
+    draw_rect_px(w, h, x, y, t, rh, col)
+    draw_rect_px(w, h, x + rw - t, y, t, rh, col)
+}
+
+pub fn render_desk(
+    w: i32,
+    h: i32,
+    collection: Vec<ApiRequest>,
+    hist: LatencyHistory,
+    resp: ApiResponse,
+) needs { sys.opengl.Gl } {
+    marrow.gfx.set_viewport(0i32, 0i32, w, h)
+    let bg = marrow.gfx.Color.rgb(0.055f32, 0.063f32, 0.086f32)
+    marrow.gfx.clear(bg)
+
+    let fw = w.to_f32()
+    let fh = h.to_f32()
+    let header_bg = marrow.gfx.Color.rgb(0.082f32, 0.092f32, 0.125f32)
+    let side_bg = marrow.gfx.Color.rgb(0.072f32, 0.080f32, 0.110f32)
+    let card_bg = marrow.gfx.Color.rgb(0.090f32, 0.100f32, 0.135f32)
+    let row_sel = marrow.gfx.Color.rgb(0.110f32, 0.180f32, 0.145f32)
+    let border_col = marrow.gfx.Color.rgb(0.185f32, 0.205f32, 0.260f32)
+    let grid_col = marrow.gfx.Color.rgb(0.155f32, 0.172f32, 0.220f32)
+
+    let crimson = marrow.gfx.Color.rgb(0.950f32, 0.300f32, 0.355f32)
+    let emerald = marrow.gfx.Color.rgb(0.240f32, 0.820f32, 0.500f32)
+    let amber = marrow.gfx.Color.rgb(0.960f32, 0.720f32, 0.260f32)
+    let cyan = marrow.gfx.Color.rgb(0.380f32, 0.760f32, 0.980f32)
+    let fg = marrow.gfx.Color.rgb(0.945f32, 0.955f32, 0.975f32)
+    let muted = marrow.gfx.Color.rgb(0.590f32, 0.625f32, 0.700f32)
+
+    let root = marrow.ui_kit.Rect { x: 0.0f32, y: 0.0f32, w: fw, h: fh }
+    let (hdr_r, below) = marrow.ui_kit.split_rect(root, .Vertical, 0.105f32)
+    let (body_r, ftr_r) = marrow.ui_kit.split_rect(below, .Vertical, 0.92f32)
+    let (side_r, main_r) = marrow.ui_kit.split_rect(body_r, .Horizontal, 0.27f32)
+
+    marrow.gfx.begin_quads()
+
+    // Header bar (URL bar + SEND button)
+    draw_rect_px(w, h, hdr_r.x, hdr_r.y, hdr_r.w, hdr_r.h, header_bg)
+    draw_rect_px(w, h, 0.0f32, hdr_r.h - 1.0f32, fw, 1.0f32, border_col)
+    draw_rect_px(w, h, 18.0f32, 18.0f32, 14.0f32, 14.0f32, crimson)
+
+    // GET pill + URL box + SEND button
+    draw_rect_px(w, h, 198.0f32, 12.0f32, 62.0f32, 30.0f32, marrow.gfx.Color.rgb(0.08f32, 0.23f32, 0.15f32))
+    draw_border_px(w, h, 198.0f32, 12.0f32, 62.0f32, 30.0f32, 1.0f32, emerald)
+    draw_rect_px(w, h, 266.0f32, 12.0f32, fw - 380.0f32, 30.0f32, card_bg)
+    draw_border_px(w, h, 266.0f32, 12.0f32, fw - 380.0f32, 30.0f32, 1.0f32, border_col)
+    draw_rect_px(w, h, fw - 104.0f32, 12.0f32, 86.0f32, 30.0f32, marrow.gfx.Color.rgb(0.82f32, 0.18f32, 0.23f32))
+
+    // Sidebar
+    draw_rect_px(w, h, side_r.x, side_r.y, side_r.w, side_r.h, side_bg)
+    draw_rect_px(w, h, side_r.x + side_r.w - 1.0f32, side_r.y, 1.0f32, side_r.h, border_col)
+    draw_rect_px(w, h, side_r.x + 10.0f32, side_r.y + 42.0f32, side_r.w - 22.0f32, 32.0f32, row_sel)
+    draw_rect_px(w, h, side_r.x + 10.0f32, side_r.y + 42.0f32, 3.0f32, 32.0f32, emerald)
+
+    // KPI strip (top of main pane)
+    let px = main_r.x + 14.0f32
+    let py = main_r.y + 12.0f32
+    let pw = main_r.w - 28.0f32
+    let kw = (pw - 24.0f32) / 3.0f32
+    draw_rect_px(w, h, px, py, kw, 66.0f32, card_bg)
+    draw_border_px(w, h, px, py, kw, 66.0f32, 1.0f32, border_col)
+    draw_rect_px(w, h, px + kw + 12.0f32, py, kw, 66.0f32, card_bg)
+    draw_border_px(w, h, px + kw + 12.0f32, py, kw, 66.0f32, 1.0f32, border_col)
+    draw_rect_px(w, h, px + (kw + 12.0f32) * 2.0f32, py, kw, 66.0f32, card_bg)
+    draw_border_px(w, h, px + (kw + 12.0f32) * 2.0f32, py, kw, 66.0f32, 1.0f32, border_col)
+
+    // Latency sparkline card
+    let cy = py + 78.0f32
+    let ch = 152.0f32
+    draw_rect_px(w, h, px, cy, pw, ch, card_bg)
+    draw_border_px(w, h, px, cy, pw, ch, 1.0f32, border_col)
+    let gx = px + 18.0f32
+    let gy = cy + 36.0f32
+    let gw = pw - 36.0f32
+    let gh = ch - 50.0f32
+    draw_rect_px(w, h, gx, gy, gw, 1.0f32, grid_col)
+    draw_rect_px(w, h, gx, gy + gh * 0.5f32, gw, 1.0f32, grid_col)
+    draw_rect_px(w, h, gx, gy + gh, gw, 1.0f32, grid_col)
+
+    let sc = hist.samples.len()
+    if sc > 0u64 {
+        let slot = gw / MAX_LAT_SAMPLES.to_f32()
+        let bw = slot * 0.72f32
+        let peak = hist.peak_ms()
+        let si = 0u64
+        while si < sc {
+            let v = hist.samples[si]
+            let bh = gh * std.num.clamp<f32>(v.to_f32() / 45.0f32, 0.08f32, 1.0f32)
+            let bx = gx + si.to_f32() * slot
+            let by = gy + gh - bh
+            let bcol = if v == peak { crimson } else { cyan }
+            draw_rect_px(w, h, bx, by, bw, bh, bcol)
+            si = si + 1u64
+        }
+    }
+
+    // Response preview card
+    let ry = cy + ch + 12.0f32
+    let rh = main_r.h - (ry - main_r.y) - 12.0f32
+    draw_rect_px(w, h, px, ry, pw, rh, card_bg)
+    draw_border_px(w, h, px, ry, pw, rh, 1.0f32, border_col)
+
+    // Footer
+    draw_rect_px(w, h, ftr_r.x, ftr_r.y, ftr_r.w, ftr_r.h, header_bg)
+    draw_rect_px(w, h, 0.0f32, ftr_r.y, fw, 1.0f32, border_col)
+
+    marrow.gfx.end_quads()
+
+    // Text pass
+    marrow.gfx.draw_text(w, h, 40.0f32, 18.0f32, 1.8f32, fg, "MARROW DESK")
+    marrow.gfx.draw_text(w, h, 214.0f32, 22.0f32, 1.3f32, emerald, "GET")
+    marrow.gfx.draw_text(w, h, 278.0f32, 22.0f32, 1.2f32, fg, "HTTPS://DARKSHADOW1107.GITHUB.IO/MARROW/")
+    marrow.gfx.draw_text(w, h, fw - 84.0f32, 22.0f32, 1.3f32, fg, "SEND")
+
+    // Collection sidebar
+    marrow.gfx.draw_text(w, h, side_r.x + 16.0f32, side_r.y + 18.0f32, 1.2f32, crimson, "COLLECTIONS")
+    let ci = 0u64
+    while ci < collection.len() && ci < 6u64 {
+        let item_y = side_r.y + 52.0f32 + ci.to_f32() * 40.0f32
+        let m = collection[ci].method
+        let mcol = match m {
+            .Get => emerald
+            .Post => amber
+            .Put => cyan
+            .Delete => crimson
+        }
+        marrow.gfx.draw_text(w, h, side_r.x + 18.0f32, item_y, 1.15f32, mcol, method_name(m))
+        marrow.gfx.draw_text(w, h, side_r.x + 68.0f32, item_y, 1.15f32, fg, collection[ci].name.clone())
+        ci = ci + 1u64
+    }
+
+    // KPI values
+    marrow.gfx.draw_text(w, h, px + 12.0f32, py + 12.0f32, 1.15f32, emerald, "STATUS")
+    marrow.gfx.draw_text(w, h, px + 12.0f32, py + 32.0f32, 2.5f32, fg, "${resp.status} OK")
+
+    marrow.gfx.draw_text(w, h, px + kw + 24.0f32, py + 12.0f32, 1.15f32, cyan, "LATENCY (AVG / P95)")
+    marrow.gfx.draw_text(w, h, px + kw + 24.0f32, py + 32.0f32, 2.1f32, fg, "${hist.avg_ms()} / ${hist.p95_ms()} MS")
+
+    let kb = resp.body_bytes / 1024u32
+    marrow.gfx.draw_text(w, h, px + (kw + 12.0f32) * 2.0f32 + 12.0f32, py + 12.0f32, 1.15f32, amber, "PAYLOAD SIZE")
+    marrow.gfx.draw_text(w, h, px + (kw + 12.0f32) * 2.0f32 + 12.0f32, py + 32.0f32, 2.5f32, fg, "${kb} KB")
+
+    // Chart title
+    marrow.gfx.draw_text(w, h, px + 16.0f32, cy + 12.0f32, 1.2f32, cyan, "REQUEST LATENCY (40 SAMPLES)")
+    marrow.gfx.draw_text(w, h, px + pw - 120.0f32, cy + 12.0f32, 1.15f32, crimson, "PEAK: ${hist.peak_ms()} MS")
+
+    // JSON preview
+    marrow.gfx.draw_text(w, h, px + 16.0f32, ry + 12.0f32, 1.2f32, emerald, "RESPONSE BODY (JSON)")
+    marrow.gfx.draw_text(w, h, px + 16.0f32, ry + 40.0f32, 1.15f32, fg, "  NAME: MARROW TOOLKIT")
+    marrow.gfx.draw_text(w, h, px + 16.0f32, ry + 62.0f32, 1.15f32, cyan, "  VERSION: 0.2.3  BLOOD: 0.0.28")
+    marrow.gfx.draw_text(w, h, px + 16.0f32, ry + 84.0f32, 1.15f32, emerald, "  STATUS: OK  STD.UNSAFE: 0")
+    marrow.gfx.draw_text(w, h, px + 16.0f32, ry + 106.0f32, 1.15f32, muted, "  BACKEND: WIN32 + VULKAN 1.4")
+
+    marrow.gfx.draw_text(w, h, 18.0f32, ftr_r.y + 11.0f32, 1.2f32, muted, "MARROW DESK v0.2.3 | ZERO STD.UNSAFE | NATIVE WIN11 MICA | [F2] SHOT [ESC] QUIT")
+}

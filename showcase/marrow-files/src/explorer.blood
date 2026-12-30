@@ -1,0 +1,204 @@
+namespace showcase.marrow_files
+
+@derive(Copy, Eq)
+pub enum RemoteProto {
+    Local
+    Ftp
+    Sftp
+}
+
+pub struct FileEntry {
+    name: str
+    is_dir: bool
+    size_bytes: u64
+}
+
+pub struct RemoteBookmark {
+    label: str
+    proto: RemoteProto
+    host: str
+    port: u32
+    user: str
+    remote_path: str
+    dpapi_protected: bool
+}
+
+pub fn proto_label(p: RemoteProto) -> str {
+    match p {
+        .Local => "LOCAL"
+        .Ftp => "FTP"
+        .Sftp => "SFTP"
+    }
+}
+
+pub fn format_size(bytes: u64) -> str {
+    if bytes < 1024u64 {
+        return "${bytes} B"
+    }
+    let kb = bytes / 1024u64
+    if kb < 1024u64 {
+        return "${kb} KB"
+    }
+    let mb = kb / 1024u64
+    if mb < 1024u64 {
+        return "${mb} MB"
+    }
+    let gb = mb / 1024u64
+    "${gb} GB"
+}
+
+fn find_char(s: str, ch: u8, start: u64) -> i64 {
+    let bytes = std.bytes.of_str(s)
+    let i = start
+    let n = bytes.len()
+    while i < n {
+        if bytes[i] == ch {
+            return i.to_i64()
+        }
+        i = i + 1u64
+    }
+    -1i64
+}
+
+fn slice_str(s: str, start: u64, end: u64) -> str {
+    let bytes = std.bytes.of_str(s)
+    let out = std.bytes.Bytes.new()
+    let i = start
+    let lim = if end < bytes.len() { end } else { bytes.len() }
+    while i < lim {
+        out.push_byte(bytes[i])
+        i = i + 1u64
+    }
+    try { out.to_str()? } catch { _ => "" }
+}
+
+pub fn parse_remote_url(url: str) -> Option<RemoteBookmark> {
+    let proto = RemoteProto.Local
+    let rest_start = 0u64
+    let default_port = 0u32
+    if url.starts_with("sftp://") {
+        proto = RemoteProto.Sftp
+        rest_start = 7u64
+        default_port = 22u32
+    } else if url.starts_with("ftp://") {
+        proto = RemoteProto.Ftp
+        rest_start = 6u64
+        default_port = 21u32
+    } else {
+        return Option.None<RemoteBookmark>
+    }
+
+    let rest = slice_str(url, rest_start, url.len())
+    if rest.len() == 0u64 {
+        return Option.None<RemoteBookmark>
+    }
+
+    let user = "anonymous"
+    let host_part = rest.clone()
+    let at_pos = find_char(rest, 64u8, 0u64) // '@'
+    if at_pos >= 0i64 {
+        user = slice_str(rest, 0u64, at_pos.to_u64())
+        host_part = slice_str(rest, (at_pos + 1i64).to_u64(), rest.len())
+    }
+
+    let remote_path = "/"
+    let slash_pos = find_char(host_part, 47u8, 0u64) // '/'
+    if slash_pos >= 0i64 {
+        remote_path = slice_str(host_part, slash_pos.to_u64(), host_part.len())
+        host_part = slice_str(host_part, 0u64, slash_pos.to_u64())
+    }
+
+    let port = default_port
+    let host = host_part.clone()
+    let colon_pos = find_char(host_part, 58u8, 0u64) // ':'
+    if colon_pos >= 0i64 {
+        host = slice_str(host_part, 0u64, colon_pos.to_u64())
+        let port_str = slice_str(host_part, (colon_pos + 1i64).to_u64(), host_part.len())
+        let parsed = try { port_str.parse_i64()? } catch { _ => default_port.to_i64() }
+        if parsed > 0i64 && parsed <= 65535i64 {
+            port = parsed.to_u32()
+        }
+    }
+
+    if host.len() == 0u64 {
+        return Option.None<RemoteBookmark>
+    }
+    Option.Some(RemoteBookmark {
+        label: "${proto_label(proto)}://${host}",
+        proto: proto,
+        host: host,
+        port: port,
+        user: user,
+        remote_path: remote_path,
+        dpapi_protected: true,
+    })
+}
+
+pub fn scan_directory(path: str) -> Vec<FileEntry> needs { std.sys.Fs } fails { std.sys.IoError } {
+    let entries = std.sys.Fs.list(path)?
+    let dirs: Vec<FileEntry> = Vec.new()
+    let files: Vec<FileEntry> = Vec.new()
+    for e in entries {
+        let is_d = e.kind is .Dir
+        let item = FileEntry {
+            name: e.name.clone(),
+            is_dir: is_d,
+            size_bytes: 0u64,
+        }
+        if is_d {
+            dirs.push(move item)
+        } else {
+            files.push(move item)
+        }
+    }
+    for f in move files {
+        dirs.push(move f)
+    }
+    dirs
+}
+
+fn ascii_lower(s: str) -> str {
+    let bytes = std.bytes.of_str(s)
+    let out = std.bytes.Bytes.new()
+    let i = 0u64
+    let n = bytes.len()
+    while i < n {
+        let b = bytes[i]
+        if b >= 65u8 && b <= 90u8 {
+            out.push_byte(b + 32u8)
+        } else {
+            out.push_byte(b)
+        }
+        i = i + 1u64
+    }
+    try { out.to_str()? } catch { _ => "" }
+}
+
+pub fn fuzzy_filter(entries: Vec<FileEntry>, query: str) -> Vec<FileEntry> {
+    if query.len() == 0u64 {
+        let copy: Vec<FileEntry> = Vec.new()
+        for e in entries {
+            copy.push(FileEntry { name: e.name.clone(), is_dir: e.is_dir, size_bytes: e.size_bytes })
+        }
+        return copy
+    }
+    let q = ascii_lower(query)
+    let out: Vec<FileEntry> = Vec.new()
+    for e in entries {
+        if ascii_lower(e.name.clone()).contains(q) {
+            out.push(FileEntry { name: e.name.clone(), is_dir: e.is_dir, size_bytes: e.size_bytes })
+        }
+    }
+    out
+}
+
+pub fn default_bookmarks() -> Vec<RemoteBookmark> {
+    let out: Vec<RemoteBookmark> = Vec.new()
+    if parse_remote_url("sftp://deploy@prod.example.dev:22/srv/releases") is .Some(b1) {
+        out.push(move b1)
+    }
+    if parse_remote_url("ftp://assets@cdn.example.dev:21/public/media") is .Some(b2) {
+        out.push(move b2)
+    }
+    out
+}

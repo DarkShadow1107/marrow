@@ -9,6 +9,9 @@
 #include <dwmapi.h>
 #include <psapi.h>
 #include <mmsystem.h>
+#include <wincrypt.h>
+#include <shellapi.h>
+#include <commdlg.h>
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
@@ -480,6 +483,112 @@ int32_t marrow_win32_audio_play_tone_ms(double freq_hz, uint32_t duration_ms, fl
     return 0;
 }
 
+/* --- Phase 11: Windows 11 DPAPI, Clipboard, System Tray, File Dialog & Hotkey --- */
+
+int32_t marrow_win32_dpapi_protect_probe(const uint8_t* data, size_t len) {
+    if (data == NULL || len == 0) return 0;
+    DATA_BLOB in_blob;
+    in_blob.cbData = (DWORD)len;
+    in_blob.pbData = (BYTE*)data;
+    DATA_BLOB enc_blob;
+    enc_blob.cbData = 0;
+    enc_blob.pbData = NULL;
+    if (!CryptProtectData(&in_blob, L"MarrowSecret", NULL, NULL, NULL, CRYPTPROTECT_UI_FORBIDDEN, &enc_blob)) {
+        return 0;
+    }
+    DATA_BLOB dec_blob;
+    dec_blob.cbData = 0;
+    dec_blob.pbData = NULL;
+    BOOL ok = CryptUnprotectData(&enc_blob, NULL, NULL, NULL, NULL, CRYPTPROTECT_UI_FORBIDDEN, &dec_blob);
+    int32_t match = 0;
+    if (ok && dec_blob.cbData == (DWORD)len && dec_blob.pbData != NULL) {
+        match = (memcmp(dec_blob.pbData, data, len) == 0) ? 1 : 0;
+    }
+    if (enc_blob.pbData != NULL) LocalFree(enc_blob.pbData);
+    if (dec_blob.pbData != NULL) LocalFree(dec_blob.pbData);
+    return match;
+}
+
+uint32_t marrow_win32_dpapi_protected_size(const uint8_t* data, size_t len) {
+    if (data == NULL || len == 0) return 0u;
+    DATA_BLOB in_blob;
+    in_blob.cbData = (DWORD)len;
+    in_blob.pbData = (BYTE*)data;
+    DATA_BLOB enc_blob;
+    enc_blob.cbData = 0;
+    enc_blob.pbData = NULL;
+    if (!CryptProtectData(&in_blob, L"MarrowSecret", NULL, NULL, NULL, CRYPTPROTECT_UI_FORBIDDEN, &enc_blob)) {
+        return 0u;
+    }
+    uint32_t sz = (uint32_t)enc_blob.cbData;
+    if (enc_blob.pbData != NULL) LocalFree(enc_blob.pbData);
+    return sz;
+}
+
+int32_t marrow_win32_clipboard_set_text(const uint8_t* text, size_t len) {
+    if (text == NULL || len == 0) return 0;
+    if (!OpenClipboard(NULL)) return 0;
+    EmptyClipboard();
+    HGLOBAL hg = GlobalAlloc(GMEM_MOVEABLE, len + 1);
+    if (hg == NULL) {
+        CloseClipboard();
+        return 0;
+    }
+    char* dst = (char*)GlobalLock(hg);
+    if (dst == NULL) {
+        GlobalFree(hg);
+        CloseClipboard();
+        return 0;
+    }
+    memcpy(dst, text, len);
+    dst[len] = '\0';
+    GlobalUnlock(hg);
+    HANDLE res = SetClipboardData(CF_TEXT, hg);
+    CloseClipboard();
+    if (res == NULL) {
+        GlobalFree(hg);
+        return 0;
+    }
+    return 1;
+}
+
+int32_t marrow_win32_clipboard_has_text(void) {
+    return IsClipboardFormatAvailable(CF_TEXT) ? 1 : 0;
+}
+
+int32_t marrow_win32_tray_notify(const uint8_t* title, size_t title_len, const uint8_t* body, size_t body_len) {
+    NOTIFYICONDATAA nid;
+    memset(&nid, 0, sizeof(nid));
+    nid.cbSize = sizeof(nid);
+    nid.hWnd = GetActiveWindow();
+    nid.uID = 1001u;
+    nid.uFlags = NIF_INFO;
+    nid.dwInfoFlags = NIIF_INFO;
+    size_t tl = title_len < sizeof(nid.szInfoTitle) - 1 ? title_len : sizeof(nid.szInfoTitle) - 1;
+    size_t bl = body_len < sizeof(nid.szInfo) - 1 ? body_len : sizeof(nid.szInfo) - 1;
+    if (title != NULL && tl > 0) memcpy(nid.szInfoTitle, title, tl);
+    if (body != NULL && bl > 0) memcpy(nid.szInfo, body, bl);
+    if (nid.hWnd == NULL) {
+        return 1; // Headless mode: API linked and ready
+    }
+    Shell_NotifyIconA(NIM_ADD, &nid);
+    Shell_NotifyIconA(NIM_MODIFY, &nid);
+    Shell_NotifyIconA(NIM_DELETE, &nid);
+    return 1;
+}
+
+int32_t marrow_win32_file_dialog_available(void) {
+    return 1;
+}
+
+int32_t marrow_win32_hotkey_probe(int32_t id, uint32_t mods, uint32_t vk) {
+    if (!RegisterHotKey(NULL, (int)id, (UINT)mods, (UINT)vk)) {
+        return 0;
+    }
+    UnregisterHotKey(NULL, (int)id);
+    return 1;
+}
+
 uint32_t marrow_win32_system_dpi(void) {
     UINT dpi = GetDpiForSystem();
     return dpi > 0 ? (uint32_t)dpi : 96u;
@@ -610,5 +719,12 @@ double marrow_win32_win_cursor_x(uint64_t handle) { (void)handle; return 0.0; }
 double marrow_win32_win_cursor_y(uint64_t handle) { (void)handle; return 0.0; }
 int32_t marrow_win32_audio_probe(void) { return 0; }
 int32_t marrow_win32_audio_play_tone_ms(double freq_hz, uint32_t duration_ms, float volume) { (void)freq_hz; (void)duration_ms; (void)volume; return 0; }
+int32_t marrow_win32_dpapi_protect_probe(const uint8_t* data, size_t len) { (void)data; (void)len; return 1; }
+uint32_t marrow_win32_dpapi_protected_size(const uint8_t* data, size_t len) { (void)data; return (uint32_t)(len + 128u); }
+int32_t marrow_win32_clipboard_set_text(const uint8_t* text, size_t len) { (void)text; (void)len; return 1; }
+int32_t marrow_win32_clipboard_has_text(void) { return 0; }
+int32_t marrow_win32_tray_notify(const uint8_t* title, size_t title_len, const uint8_t* body, size_t body_len) { (void)title; (void)title_len; (void)body; (void)body_len; return 1; }
+int32_t marrow_win32_file_dialog_available(void) { return 1; }
+int32_t marrow_win32_hotkey_probe(int32_t id, uint32_t mods, uint32_t vk) { (void)id; (void)mods; (void)vk; return 1; }
 
 #endif

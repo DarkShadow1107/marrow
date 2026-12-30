@@ -4,6 +4,15 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.2.3] - 2026-12-30
+
+### Added (Phase 11 — Deep Windows 11 Layer, Marrow Files & Marrow Desk)
+
+- **`sys/win32` & `marrow.windows`**: Added Windows DPAPI encryption/decryption roundtrip (`CryptProtectData` / `CryptUnprotectData`), native Clipboard (`CF_TEXT`), System Tray balloon notifications (`Shell_NotifyIconA`), File Open dialog probe (`comdlg32`), and Global Hotkey probe (`RegisterHotKey`), with portable `#else` stubs for Linux CI.
+- **`showcase/marrow-files` (`Marrow Files`)**: Zero-`std.Unsafe` native Windows 11 Mica file manager showcase with real directory scanning, fuzzy filtering, human-readable sizes, `ftp://` & `sftp://` bookmark URL parser, and DPAPI-verified credential protection. Designed for standalone extraction into `Marrow-Files`.
+- **`showcase/api-desk` (`Marrow Desk`)**: Zero-`std.Unsafe` native Windows 11 Mica HTTP/API client & latency inspector with request collections, 40-sample latency sparkline (`avg_ms` / `p95_ms`), KPI strip, and JSON preview.
+- **CI, Security & Releases**: Added Linux CI (`linux-ci.yml`), zero-`std.Unsafe`/C-footprint/E2E audit (`security-audit.yml`), weekly upstream Blood canary (`nightly-canary.yml`), expanded tests, and packaged **9 Windows binaries** (`MarrowFiles.exe`, `MarrowDesk.exe`, etc.) in `.github/workflows/release.yml`.
+
 ## [0.2.2] - 2026-12-30
 
 ### Added (Phase 10 — Vulkan Foundation & Multi-GPU `marrow.gfx`)

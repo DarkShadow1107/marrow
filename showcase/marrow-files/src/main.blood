@@ -1,0 +1,79 @@
+namespace showcase.marrow_files
+
+pub fn main() fails { std.sys.IoError, marrow.platform.PlatformError, marrow.gfx.GfxError, marrow.windows.Win32Error } {
+    provide { std.sys.Host } {
+        provide { sys.win32.Win32 } {
+            provide { sys.opengl.Gl } {
+                let args = std.os.args()
+                let headless = false
+                let capture_path = ""
+                let ai = 0u64
+                while ai < args.len() {
+                    let a = args[ai].clone()
+                    if a == "--headless" {
+                        headless = true
+                        ai = ai + 1u64
+                    } else if a == "--capture" && ai + 1u64 < args.len() {
+                        capture_path = args[ai + 1u64].clone()
+                        ai = ai + 2u64
+                    } else {
+                        ai = ai + 1u64
+                    }
+                }
+
+                let guard = marrow.windows.acquire_single_instance("marrow_files_showcase")?
+                defer guard.release()
+
+                let dpapi_ok = marrow.windows.dpapi_protect_verify("sftp://deploy@prod.example.dev")
+                let entries = scan_directory(".")?
+                let bookmarks = default_bookmarks()
+                let selected = 0u64
+
+                marrow.platform.init()?
+                defer marrow.platform.shutdown()
+
+                let show_win = !headless && capture_path.len() == 0u64
+                let win = marrow.platform.open_window(marrow.platform.WindowConfig {
+                    title: "Marrow Files — Native Windows 11 File Manager (FTP/SFTP + DPAPI)",
+                    width: 960i32,
+                    height: 540i32,
+                    visible: show_win,
+                })?
+                defer marrow.platform.close_window(win)
+
+                if show_win {
+                    let _mica = marrow.windows.style_active_window(true, .Mica)
+                }
+
+                if capture_path.len() > 0u64 {
+                    let sz = marrow.platform.framebuffer_size(win)
+                    render_explorer(sz.width, sz.height, "MARROW WORKSPACE", entries, bookmarks, selected, dpapi_ok)
+                    marrow.gfx.finish()
+                    let _saved = marrow.gfx.save_screenshot_bmp(sz.width, sz.height, capture_path)
+                    marrow.gfx.check_error()?
+                    std.sys.Stdio.write_out("marrow-files: captured ${sz.width}x${sz.height} -> ${capture_path}\n")?
+                    return
+                }
+
+                if headless {
+                    let sz = marrow.platform.framebuffer_size(win)
+                    render_explorer(sz.width, sz.height, "MARROW WORKSPACE", entries, bookmarks, selected, dpapi_ok)
+                    marrow.gfx.finish()
+                    marrow.gfx.check_error()?
+                    std.sys.Stdio.write_out("marrow-files: entries=${entries.len()} bookmarks=${bookmarks.len()} dpapi=${dpapi_ok} gl=ok\n")?
+                    return
+                }
+
+                while !marrow.platform.should_close(win) {
+                    if marrow.platform.is_key_down(win, marrow.platform.KEY_ESC) {
+                        marrow.platform.request_close(win)
+                    }
+                    let sz = marrow.platform.framebuffer_size(win)
+                    render_explorer(sz.width, sz.height, "MARROW WORKSPACE", entries, bookmarks, selected, dpapi_ok)
+                    marrow.platform.swap_buffers(win)
+                    marrow.platform.poll_events()
+                }
+            }
+        }
+    }
+}

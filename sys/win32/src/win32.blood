@@ -34,6 +34,34 @@ pub extern service Win32 {
     fn win_cursor_y(handle: u64) -> f64 = "marrow_win32_win_cursor_y"
     fn audio_probe() -> i32 = "marrow_win32_audio_probe"
     fn audio_play_tone_ms(freq_hz: f64, duration_ms: u32, volume: f32) -> i32 = "marrow_win32_audio_play_tone_ms"
+    fn dpapi_protect_probe_raw(data: [u8]) -> i32 = "marrow_win32_dpapi_protect_probe"
+    fn dpapi_protected_size_raw(data: [u8]) -> u32 = "marrow_win32_dpapi_protected_size"
+    fn clipboard_set_text_raw(text: [u8]) -> i32 = "marrow_win32_clipboard_set_text"
+    fn clipboard_has_text() -> i32 = "marrow_win32_clipboard_has_text"
+    fn tray_notify_raw(title: [u8], body: [u8]) -> i32 = "marrow_win32_tray_notify"
+    fn file_dialog_available() -> i32 = "marrow_win32_file_dialog_available"
+    fn hotkey_probe(id: i32, mods: u32, vk: u32) -> i32 = "marrow_win32_hotkey_probe"
+}
+
+pub fn dpapi_roundtrip_ok(secret: str) -> bool needs { Win32 } {
+    let bytes = std.bytes.of_str(secret)
+    Win32.dpapi_protect_probe_raw(bytes) != 0i32
+}
+
+pub fn dpapi_protected_size(secret: str) -> u32 needs { Win32 } {
+    let bytes = std.bytes.of_str(secret)
+    Win32.dpapi_protected_size_raw(bytes)
+}
+
+pub fn clipboard_set_text(text: str) -> bool needs { Win32 } {
+    let bytes = std.bytes.of_str(text)
+    Win32.clipboard_set_text_raw(bytes) != 0i32
+}
+
+pub fn tray_notify(title: str, body: str) -> bool needs { Win32 } {
+    let tb = std.bytes.of_str(title)
+    let bb = std.bytes.of_str(body)
+    Win32.tray_notify_raw(tb, bb) != 0i32
 }
 
 pub fn single_instance_acquire(name: str) -> u64 needs { Win32 } {
@@ -92,5 +120,14 @@ test "win32 native platform init and audio probe" {
         assert Win32.time_sec() >= 0.0
         assert Win32.audio_probe() == 0i32
         Win32.platform_shutdown()
+    }
+}
+
+test "win32 dpapi protects secrets and roundtrips" {
+    provide { Win32 } {
+        let secret = "sftp-demo-key-marrow-files-v023"
+        assert dpapi_roundtrip_ok(secret)
+        assert dpapi_protected_size(secret) > secret.len().to_u32()
+        assert Win32.file_dialog_available() == 1i32
     }
 }

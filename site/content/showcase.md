@@ -38,6 +38,6 @@ Professional, production-oriented native Windows 11 apps demonstrating Marrow be
 
 | App | Package | Description | Status |
 |---|---|---|---|
-| **Marrow Pulse** | `showcase/pulse-monitor` | Ultra-lean Windows 11 Mica CPU/RAM/Process monitor with live Win32 telemetry & dual 60-sample sparklines (< 15 MB RAM vs. Electron) | **v0.1 implemented** |
-| **Marrow Vault** | `showcase/env-vault` | Native Windows 11 Mica `.env` & local developer secrets manager (workspace switcher, masked values, diff/export, Windows DPAPI / Credential Manager, MSIX + winget) | Planned (Phase 11) |
-| **Marrow Desk** | `showcase/api-desk` | Native Windows 11 Mica HTTP/API & WebSocket client (lean native alternative to Postman/Insomnia: collections, latency timings, JSON inspector, < 25 MB RAM vs. 600 MB+ Electron) | Planned (Phase 11) |
+| **Marrow Pulse** | `showcase/pulse-monitor` | Ultra-lean Windows 11 Mica CPU/RAM/Process monitor with live Win32 telemetry & dual 60-sample sparklines | **v0.2.3 implemented** |
+| **Marrow Files** | `showcase/marrow-files` | Ultra-fast native Windows 11 Mica file manager with fuzzy search, `ftp://`/`sftp://` bookmarks & DPAPI credential protection (standalone `Marrow-Files` extraction target) | **v0.2.3 implemented** |
+| **Marrow Desk** | `showcase/api-desk` | Native Windows 11 Mica HTTP/API client & latency inspector (collections, 40-sample sparkline, avg/p95 ms, JSON preview) | **v0.2.3 implemented** |

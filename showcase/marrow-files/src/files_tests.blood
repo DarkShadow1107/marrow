@@ -1,0 +1,50 @@
+namespace showcase.marrow_files
+
+test "parse_remote_url supports sftp and ftp with defaults" {
+    let sftp = parse_remote_url("sftp://deploy@prod.dev/var/www")
+    assert sftp is .Some(_)
+    if sftp is .Some(b) {
+        assert b.proto == RemoteProto.Sftp
+        assert b.port == 22u32
+        assert b.user == "deploy"
+        assert b.host == "prod.dev"
+        assert b.remote_path == "/var/www"
+    }
+
+    let ftp = parse_remote_url("ftp://assets@cdn.dev:2121/files")
+    assert ftp is .Some(_)
+    if ftp is .Some(b2) {
+        assert b2.proto == RemoteProto.Ftp
+        assert b2.port == 2121u32
+        assert b2.host == "cdn.dev"
+    }
+
+    let bad = parse_remote_url("http://not-ftp.dev")
+    assert bad is .None
+}
+
+test "format_size scales cleanly across units" {
+    assert format_size(512u64) == "512 B"
+    assert format_size(2048u64) == "2 KB"
+    assert format_size(3145728u64) == "3 MB"
+}
+
+test "fuzzy_filter matches case-insensitively" {
+    let items: Vec<FileEntry> = Vec.new()
+    items.push(FileEntry { name: "README.md", is_dir: false, size_bytes: 100u64 })
+    items.push(FileEntry { name: "packages", is_dir: true, size_bytes: 0u64 })
+    items.push(FileEntry { name: "PLAN.md", is_dir: false, size_bytes: 200u64 })
+    let filtered = fuzzy_filter(items, "readme")
+    assert filtered.len() == 1u64
+    assert filtered[0u64].name == "README.md"
+}
+
+test "scan_directory lists workspace entries and dpapi works" {
+    provide { std.sys.Host } {
+        provide { sys.win32.Win32 } {
+            let entries = scan_directory(".")?
+            assert entries.len() > 0u64
+            assert marrow.windows.dpapi_protect_verify("sftp-bookmark-key")
+        }
+    }
+}

@@ -46,7 +46,7 @@ test "render_landing_page includes seo favicons videos and version" {
     assert html.contains("og-marrow.png")
     assert html.contains("voxel-gameplay.mp4")
     assert html.contains("pulse-demo.mp4")
-    assert html.contains("v0.2.2")
+    assert html.contains("v0.2.3")
     assert html.contains("Blood v0.0.28")
 }
 
@@ -56,7 +56,7 @@ test "render_showcase_page renders both showcases and planned apps" {
     assert html.contains("Marrow Pulse")
     assert html.contains("voxel-gameplay.mp4")
     assert html.contains("pulse-demo.mp4")
-    assert html.contains("Marrow Vault")
+    assert html.contains("Marrow Files")
     assert html.contains("Marrow Desk")
 }
 

@@ -67,7 +67,7 @@ jobs:
 
       - name: Run pure & software tests
         run: |
-          blood test marrow.platform marrow.audio marrow.gfx marrow.interop marrow.engine marrow.ui_kit tools.bindgen tools.cpp2blood tools.packager tools.site examples.sound_player examples.voxel_chunk examples.node_editor sys.win32 sys.vulkan marrow.windows examples.tray_app examples.vulkan_probe showcase.voxel_architect_lite showcase.pulse_monitor
+          blood test marrow.platform marrow.audio marrow.gfx marrow.interop marrow.engine marrow.ui_kit tools.bindgen tools.cpp2blood tools.packager tools.site examples.sound_player examples.voxel_chunk examples.node_editor sys.win32 sys.vulkan marrow.windows examples.tray_app examples.vulkan_probe showcase.voxel_architect_lite showcase.pulse_monitor showcase.marrow_files showcase.api_desk
           blood test sys.opengl -k constants
 
       - name: Build smoke checks
@@ -82,6 +82,8 @@ jobs:
           blood build examples.vulkan_probe.main -o build/marrow-vk-probe.exe
           blood build showcase.voxel_architect_lite.main -o build/VoxelArchitectLite.exe
           blood build showcase.pulse_monitor.main -o build/MarrowPulse.exe
+          blood build showcase.marrow_files.main -o build/MarrowFiles.exe
+          blood build showcase.api_desk.main -o build/MarrowDesk.exe
 
       - name: CLI runtime smoke tests
         shell: pwsh
