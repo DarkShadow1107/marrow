@@ -1,5 +1,7 @@
 # `voxel-architect-lite` — Playable 3D Minecraft-Style Voxel World
 
+[![Built with Marrow](https://img.shields.io/badge/Built%20with-Marrow-e53945.svg)](https://github.com/DarkShadow1107/marrow)
+
 **Status:** Phase 7 — v0.2 playable 3D world written **100 % in Blood** on top of Marrow (zero `std.Unsafe` in app code).
 
 ## What it does

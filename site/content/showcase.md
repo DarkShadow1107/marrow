@@ -31,3 +31,13 @@ slug: showcase
 - **S3** — Audio + weather
 - **S4** — Windows polish + MSIX + web demo
 - **S5** — v0.1 release with video + write-up
+
+## Proposed Windows Showcase Apps (Planned — Phase 11)
+
+Three additional lean native Windows 11 apps demonstrating Marrow beyond games:
+
+| App | Package | Description | Exercises |
+|---|---|---|---|
+| **Marrow Pulse** | `showcase/pulse-monitor` (Planned, Phase 11) | Ultra-lean Windows 11 Mica CPU/RAM/GPU resource monitor with live tray sparkline (< 15 MB RAM vs. Electron monitors) | `marrow.windows`, `marrow.ui_kit`, `marrow-pack` |
+| **Marrow Clip** | `showcase/clip-vault` (Planned, Phase 11) | Instant-launch Windows clipboard & snippet vault with global hotkey, single-instance guard, High Contrast + 125–200% DPI v2, and zero-GC fuzzy search | `marrow.windows`, `sys/win32`, MSIX/winget |
+| **Marrow Synth** | `showcase/beat-studio` (Planned, Phase 11) | Native Windows 11 Mica `Beat` drum machine & audio pad running directly on Windows with zero browser overhead | `marrow.windows`, `marrow.audio`, `marrow.gfx` |

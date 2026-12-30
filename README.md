@@ -6,6 +6,7 @@
 [![Docs](https://img.shields.io/badge/docs-GitHub%20Pages-blue.svg)](https://DarkShadow1107.github.io/marrow/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20macOS%20%7C%20WASM-informational.svg)](PLAN.md)
+[![Built with Marrow](https://img.shields.io/badge/Built%20with-Marrow-e53945.svg)](https://github.com/DarkShadow1107/marrow)
 
 Toolkit for games, GUI apps and Windows desktop apps in the Blood programming language.
 
@@ -52,25 +53,29 @@ Or use the interactive command builder on the [Marrow docs site](https://DarkSha
 Full system, UML class, and runtime sequence diagrams live in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ```mermaid
-flowchart TB
-  subgraph Apps["Apps & Showcase"]
-    voxel["showcase/voxel-architect-lite"]
-    ex["examples/*"]
+flowchart LR
+  classDef app fill:#2b1116,stroke:#ff4d5a,color:#ffffff,stroke-width:2px
+  classDef safe fill:#0e241c,stroke:#3ddc84,color:#e9fff4,stroke-width:1.5px
+  classDef ffi fill:#261c0d,stroke:#f5b942,color:#fff6e0,stroke-width:1.5px
+
+  subgraph Apps["1. Apps & Showcase"]
+    voxel["voxel-architect-lite"]:::app
+    ex["examples/*"]:::app
   end
-  subgraph Safe["Safe Blood Packages (0 std.Unsafe)"]
-    engine["marrow.engine"]
-    uikit["marrow.ui_kit"]
-    platform["marrow.platform"]
-    gfx["marrow.gfx"]
-    audio["marrow.audio"]
-    windows["marrow.windows"]
+  subgraph Safe["2. Safe Blood Packages (0 std.Unsafe)"]
+    engine["marrow.engine"]:::safe
+    uikit["marrow.ui_kit"]:::safe
+    platform["marrow.platform"]:::safe
+    gfx["marrow.gfx"]:::safe
+    audio["marrow.audio"]:::safe
+    windows["marrow.windows"]:::safe
   end
-  subgraph FFI["FFI & ABI Boundary"]
-    mip["marrow.interop"]
-    sglfw["sys.glfw"]
-    sgl["sys.opengl"]
-    sma["sys.miniaudio"]
-    swin["sys.win32"]
+  subgraph FFI["3. FFI & ABI Boundary"]
+    mip["marrow.interop"]:::ffi
+    sglfw["sys.glfw"]:::ffi
+    sgl["sys.opengl"]:::ffi
+    sma["sys.miniaudio"]:::ffi
+    swin["sys.win32"]:::ffi
   end
   voxel --> engine & uikit & platform & gfx & audio & windows
   ex --> platform & gfx & audio & windows
@@ -79,6 +84,14 @@ flowchart TB
   audio --> sma
   windows --> swin
   mip --> sglfw
+```
+
+## Built with Marrow badge
+
+Add this badge to any app built with Marrow templates or packages:
+
+```markdown
+[![Built with Marrow](https://img.shields.io/badge/Built%20with-Marrow-e53945.svg)](https://github.com/DarkShadow1107/marrow)
 ```
 
 ## What's inside
@@ -105,7 +118,15 @@ flowchart TB
 
 ## Showcase: `voxel-architect-lite`
 
-The planned flagship demo app proving Marrow works is [`showcase/voxel-architect-lite`](showcase/voxel-architect-lite/README.md) — a small Windows desktop app (with Linux and web builds where possible) built on top of Marrow and derived from Voxel-Sim Architect. It will exercise multithreaded chunk meshing, OpenGL rendering, audio, editor panels, Windows polish and MSIX/winget packaging.
+The flagship demo app proving Marrow works is [`showcase/voxel-architect-lite`](showcase/voxel-architect-lite/README.md) — a playable 3D Minecraft-style voxel world written 100% in Blood on top of Marrow (zero `std.Unsafe`).
+
+### Proposed Windows Showcase Apps (Planned — Phase 11)
+
+| App | Package | Description | Status |
+|---|---|---|---|
+| **Marrow Pulse** | `showcase/pulse-monitor` | Ultra-lean Windows 11 Mica CPU/RAM/GPU resource monitor with live tray sparkline (< 15 MB RAM vs. Electron monitors) | Planned (Phase 11) |
+| **Marrow Clip** | `showcase/clip-vault` | Instant-launch Windows clipboard & snippet vault with global hotkey, single-instance guard, High Contrast + 125–200% DPI v2, and zero-GC fuzzy search | Planned (Phase 11) |
+| **Marrow Synth** | `showcase/beat-studio` | Native Windows 11 Mica `Beat` drum machine & audio pad powered by `marrow.windows` + low-latency `marrow.audio` + `marrow.gfx` | Planned (Phase 11) |
 
 ## Why Windows
 

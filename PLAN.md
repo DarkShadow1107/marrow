@@ -2,7 +2,7 @@
 
 > *Bone marrow is where blood is made.* Marrow is an open-source toolkit that makes it practical to **port existing C/C++ engines to Blood** and to **build GUI apps, Windows desktop apps, tools and games in Blood**, plus a parallel track of **upstream contributions to the Blood compiler/stdlib** ([anomalyco/blood](https://github.com/anomalyco/blood)).
 
-Status: **planning** · Author: Alexandru Gabriel (Layerline Studio) · Created: 2026-12-30
+Status: **v0.1.0 shipped** (Phases 0–8 complete; Phases 9–12 planned) · Author: Alexandru Gabriel (Layerline Studio) · Created: 2026-12-30
 
 ---
 
@@ -170,6 +170,10 @@ Order (each step only after the previous lands or gets maintainer feedback):
 | **6. Windows layer** (4–6 wk) | Easy Windows apps | `sys/win32` from win32metadata; `packages/windows`; `tools/packager` (MSIX, winget); `templates/windows-app`, `templates/winui-shell` | Template app: Mica window + tray + dialogs, installs via MSIX, passes FlaUI smoke + DPI/High Contrast checks |
 | **7. Showcase** (6–8 wk, overlaps 5–6) | Prove it works | `showcase/voxel-architect-lite` milestones S1–S5 (§5) | §5 acceptance criteria met; video + write-up published |
 | **8. Templates & release** (2 wk) | Adoption | `templates/` game / tool / web / windows-app; docs site; v0.1.0 tagged release; launch per §8.4 | New project → running window in < 5 min following README |
+| **9. Modern OpenGL 3.3+/4.5 Core & Voxel Upgrade** (v0.2, planned) | Modern GPU rendering | Generate full modern OpenGL bindings from Khronos `gl.xml` via `marrow-bindgen`; GLSL shader compilation, VBO/VAO/EBO batched rendering, greedy chunk meshing, per-vertex ambient occlusion, frustum culling, dynamic day/night skybox in `packages/gfx` & `showcase/voxel-architect-lite` | ≥ 120 FPS at 12-chunk render distance; zero fixed-function GL calls in `gfx.gl3` |
+| **10. Vulkan Backend & Multi-GPU `marrow.gfx`** (v0.3, planned) | Explicit GPU backend | Generate `sys/vulkan` from Khronos `vk.xml` via `marrow-bindgen`; implement Vulkan instance/device/swapchain/render-pass/pipeline/command-buffer backend behind `marrow.gfx` (`GfxBackend.OpenGL` \| `GfxBackend.Vulkan`) plus optional compute-shader hook for GPU chunk meshing | `examples/triangle` and `showcase/voxel-architect-lite` run on both OpenGL 3.3+ and Vulkan with validation layers clean |
+| **11. Deep Windows 11 Native Layer & 3 Windows Showcase Apps** (v0.4, planned) | First-class Win11 apps | Add `win32metadata` generator mode to `marrow-bindgen`; expand `packages/windows` with system tray (`Shell_NotifyIconW`), native toast notifications, COM `IFileDialog` open/save/folder, and global hotkeys; 3D positional audio in `packages/audio`; build `Marrow Pulse`, `Marrow Clip`, and `Marrow Synth` | All 3 Windows showcase apps ship with MSIX + winget manifests and pass DPI/High Contrast checks |
+| **12. WebAssembly `ui.web` Live Island & Ecosystem Launch** (v0.5, planned) | Adoption & upstream | Compile a real Blood `ui.web` WASM `Beat` & terrain demo embedded on GitHub Pages; land ≥ 3 upstream PRs to `anomalyco/blood`; curate/publish `awesome-blood`; tag signed GitHub Releases | Live WASM demo on Pages; ≥ 3 merged upstream PRs; `awesome-blood` published |
 | **Ongoing** | Track B + discoverability | PRs per §6; FAQ, docs, blog per §8 | ≥ 3 merged upstream PRs by v0.1.0; listed on at least one Blood ecosystem page |
 
 Timelines are estimates for a solo developer working part-time; pre-alpha churn in Blood will stretch them.
