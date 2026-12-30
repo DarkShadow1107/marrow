@@ -46,7 +46,10 @@ test "render_landing_page includes seo favicons videos and version" {
     assert html.contains("og-marrow.png")
     assert html.contains("voxel-gameplay.mp4")
     assert html.contains("pulse-demo.mp4")
-    assert html.contains("v0.2.4")
+    assert html.contains(MARROW_VERSION)
+    assert html.contains("value=\"safetensors\"")
+    assert html.contains("value=\"llama\"")
+    assert !html.contains("GLFW window")
     assert html.contains("marrow-island.wasm")
     assert html.contains("Blood v0.0.28")
 }

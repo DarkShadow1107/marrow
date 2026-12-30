@@ -1,0 +1,176 @@
+namespace marrow.llama
+
+@derive(Copy)
+pub struct LlamaConfig {
+    n_ctx: u32
+    n_batch: u32
+    n_gpu_layers: u32
+    n_threads: u32
+    use_mmap: bool
+}
+
+@derive(Copy)
+pub struct LlamaRuntimeInfo {
+    available: bool
+    gpu_offload: bool
+    mmap_supported: bool
+    max_devices: u32
+    abi_version: u32
+}
+
+@derive(Copy)
+pub struct SamplingParams {
+    temperature_milli: u32
+    top_p_milli: u32
+    top_k: u32
+    max_tokens: u32
+    seed: u32
+}
+
+pub struct LoadPreflight {
+    ok: bool
+    reason: str
+    estimated_vram_mib: u64
+    recommended_gpu_layers: u32
+}
+
+pub fn default_config() -> LlamaConfig needs { sys.llama.Llama } {
+    LlamaConfig {
+        n_ctx: sys.llama.default_n_ctx(),
+        n_batch: sys.llama.default_n_batch(),
+        n_gpu_layers: 99u32,
+        n_threads: 4u32,
+        use_mmap: true,
+    }
+}
+
+pub fn default_sampling() -> SamplingParams {
+    SamplingParams {
+        temperature_milli: 700u32,
+        top_p_milli: 900u32,
+        top_k: 40u32,
+        max_tokens: 512u32,
+        seed: 0u32,
+    }
+}
+
+pub fn is_sampling_valid(s: SamplingParams) -> bool {
+    s.temperature_milli <= 2000u32
+        && s.top_p_milli > 0u32
+        && s.top_p_milli <= 1000u32
+        && s.max_tokens > 0u32
+}
+
+pub fn probe_runtime() -> LlamaRuntimeInfo needs { sys.llama.Llama } {
+    LlamaRuntimeInfo {
+        available: sys.llama.is_available(),
+        gpu_offload: sys.llama.supports_gpu_offload(),
+        mmap_supported: sys.llama.supports_mmap(),
+        max_devices: sys.llama.max_devices(),
+        abi_version: sys.llama.abi_version(),
+    }
+}
+
+pub fn preflight_gguf(info: marrow.safetensors.GgufInfo, cfg: LlamaConfig, host_vram_mib: u64) -> LoadPreflight {
+    if !info.ok {
+        return LoadPreflight {
+            ok: false,
+            reason: "invalid GGUF header",
+            estimated_vram_mib: 0u64,
+            recommended_gpu_layers: 0u32,
+        }
+    }
+    if cfg.n_ctx == 0u32 {
+        return LoadPreflight {
+            ok: false,
+            reason: "context length must be > 0",
+            estimated_vram_mib: info.estimated_vram_mib,
+            recommended_gpu_layers: 0u32,
+        }
+    }
+    let blocks = if info.block_count > 0u64 { info.block_count.to_u32() } else { cfg.n_gpu_layers }
+    if info.estimated_vram_mib <= host_vram_mib {
+        return LoadPreflight {
+            ok: true,
+            reason: "fits in host VRAM (full GPU offload)",
+            estimated_vram_mib: info.estimated_vram_mib,
+            recommended_gpu_layers: blocks,
+        }
+    }
+    if host_vram_mib == 0u64 || info.estimated_vram_mib == 0u64 {
+        return LoadPreflight {
+            ok: true,
+            reason: "CPU-only mode",
+            estimated_vram_mib: info.estimated_vram_mib,
+            recommended_gpu_layers: 0u32,
+        }
+    }
+    let partial = (blocks.to_u64() * host_vram_mib / info.estimated_vram_mib).to_u32()
+    LoadPreflight {
+        ok: true,
+        reason: "exceeds host VRAM (partial GPU offload recommended)",
+        estimated_vram_mib: info.estimated_vram_mib,
+        recommended_gpu_layers: partial,
+    }
+}
+
+test "default config sampling and runtime probe" {
+    provide { sys.llama.Llama } {
+        let cfg = default_config()
+        assert cfg.n_ctx == 4096u32
+        assert cfg.n_batch == 512u32
+        let rt = probe_runtime()
+        assert rt.abi_version == 1u32
+    }
+    assert is_sampling_valid(default_sampling())
+    assert !is_sampling_valid(SamplingParams {
+        temperature_milli: 2500u32,
+        top_p_milli: 900u32,
+        top_k: 40u32,
+        max_tokens: 128u32,
+        seed: 0u32,
+    })
+}
+
+test "preflight_gguf handles full offload partial offload and invalid headers" {
+    let cfg = LlamaConfig { n_ctx: 4096u32, n_batch: 512u32, n_gpu_layers: 32u32, n_threads: 4u32, use_mmap: true }
+    let ok_info = marrow.safetensors.GgufInfo {
+        ok: true,
+        error: "",
+        version: 3u32,
+        tensor_count: 291u64,
+        kv_count: 4u64,
+        architecture: "llama",
+        model_name: "Llama-3-8B",
+        file_type: 15u32,
+        quant_name: "Q4_K_M",
+        context_length: 8192u64,
+        embedding_length: 4096u64,
+        block_count: 32u64,
+        estimated_vram_mib: 5500u64,
+    }
+    let full = preflight_gguf(ok_info.clone(), cfg, 8192u64)
+    assert full.ok
+    assert full.recommended_gpu_layers == 32u32
+
+    let part = preflight_gguf(ok_info.clone(), cfg, 2750u64)
+    assert part.ok
+    assert part.recommended_gpu_layers == 16u32
+
+    let bad_info = marrow.safetensors.GgufInfo {
+        ok: false,
+        error: "bad",
+        version: 0u32,
+        tensor_count: 0u64,
+        kv_count: 0u64,
+        architecture: "",
+        model_name: "",
+        file_type: 0u32,
+        quant_name: "UNKNOWN",
+        context_length: 0u64,
+        embedding_length: 0u64,
+        block_count: 0u64,
+        estimated_vram_mib: 0u64,
+    }
+    assert !preflight_gguf(bad_info, cfg, 8192u64).ok
+}

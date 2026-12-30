@@ -1,0 +1,7 @@
+Package {
+    name: "marrow.llama"
+    deps: [
+        Dep { name: "sys.llama", allow_ffi: true }
+        Dep { name: "marrow.safetensors" }
+    ]
+}

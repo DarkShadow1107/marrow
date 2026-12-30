@@ -2,6 +2,7 @@ namespace tools.site
 
 pub const SITE_BASE: str = "https://DarkShadow1107.github.io/marrow/"
 pub const REPO_URL: str = "https://github.com/DarkShadow1107/marrow"
+pub const MARROW_VERSION: str = "v0.3.2"
 
 pub fn software_jsonld() -> str {
     "  <script type=\"application/ld+json\">\n  {\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"WebSite\",\n    \"name\": \"Marrow\",\n    \"alternateName\": \"Marrow Blood Toolkit\",\n    \"url\": \"${SITE_BASE}\"\n  }\n  </script>\n  <script type=\"application/ld+json\">\n  {\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"SoftwareSourceCode\",\n    \"name\": \"Marrow (Blood Programming Language Toolkit)\",\n    \"applicationCategory\": \"DeveloperApplication\",\n    \"operatingSystem\": \"Windows, Linux, macOS, WebAssembly\",\n    \"description\": \"Marrow is an open-source software toolkit for building games, GUI apps and Windows 11 desktop apps in the Blood programming language (not medical bone marrow).\",\n    \"codeRepository\": \"${REPO_URL}\",\n    \"programmingLanguage\": \"Blood\",\n    \"license\": \"https://opensource.org/licenses/MIT\",\n    \"image\": \"${SITE_BASE}assets/media/og-marrow.png\",\n    \"author\": { \"@type\": \"Person\", \"name\": \"Alexandru Gabriel\" }\n  }\n  </script>\n"
@@ -115,7 +116,7 @@ pub fn render_landing_page() -> str {
     out.push_str("    <section class=\"hero\">\n")
     out.push_str("      <div>\n")
     out.push_str("        <div class=\"pill-row\">\n")
-    out.push_str("          <span class=\"pill pill-accent\">v0.2.4 · Blood v0.0.28</span>\n")
+    out.push_str("          <span class=\"pill pill-accent\">${MARROW_VERSION} · Blood v0.0.28</span>\n")
     out.push_str("          <span class=\"pill\">Community toolkit · MIT</span>\n")
     out.push_str("          <span class=\"pill\">Windows · Linux · macOS · WASM</span>\n")
     out.push_str("        </div>\n")
@@ -271,13 +272,17 @@ pub fn render_landing_page() -> str {
     out.push_str("      </div>\n")
     out.push_str("      <div class=\"pkg-picker\">\n")
     out.push_str("        <div class=\"pkg-checks\" id=\"pkg-checks\">\n")
-    out.push_str("          <label class=\"pkg-opt\"><input type=\"checkbox\" value=\"platform\" checked><span><strong>platform</strong><small>GLFW window &amp; input</small></span></label>\n")
-    out.push_str("          <label class=\"pkg-opt\"><input type=\"checkbox\" value=\"gfx\" checked><span><strong>gfx</strong><small>OpenGL 3D &amp; fog</small></span></label>\n")
-    out.push_str("          <label class=\"pkg-opt\"><input type=\"checkbox\" value=\"audio\"><span><strong>audio</strong><small>miniaudio sound</small></span></label>\n")
-    out.push_str("          <label class=\"pkg-opt\"><input type=\"checkbox\" value=\"windows\" checked><span><strong>windows</strong><small>DPI, Mica &amp; Win32</small></span></label>\n")
+    out.push_str("          <label class=\"pkg-opt\"><input type=\"checkbox\" value=\"platform\" checked><span><strong>platform</strong><small>Native Win32+WGL window &amp; input</small></span></label>\n")
+    out.push_str("          <label class=\"pkg-opt\"><input type=\"checkbox\" value=\"gfx\" checked><span><strong>gfx</strong><small>OpenGL 3.3+ &amp; zero-SDK Vulkan</small></span></label>\n")
+    out.push_str("          <label class=\"pkg-opt\"><input type=\"checkbox\" value=\"audio\"><span><strong>audio</strong><small>Native WinMM PCM audio</small></span></label>\n")
+    out.push_str("          <label class=\"pkg-opt\"><input type=\"checkbox\" value=\"windows\" checked><span><strong>windows</strong><small>DPI, Mica, DPAPI &amp; Tray</small></span></label>\n")
     out.push_str("          <label class=\"pkg-opt\"><input type=\"checkbox\" value=\"engine\"><span><strong>engine</strong><small>Fixed loop &amp; ECS</small></span></label>\n")
     out.push_str("          <label class=\"pkg-opt\"><input type=\"checkbox\" value=\"ui-kit\"><span><strong>ui-kit</strong><small>Docking &amp; node graph</small></span></label>\n")
     out.push_str("          <label class=\"pkg-opt\"><input type=\"checkbox\" value=\"interop\"><span><strong>interop</strong><small>ABI &amp; HandleTable</small></span></label>\n")
+    out.push_str("          <label class=\"pkg-opt\"><input type=\"checkbox\" value=\"auth\"><span><strong>auth</strong><small>Audited Argon2id &amp; libsodium</small></span></label>\n")
+    out.push_str("          <label class=\"pkg-opt\"><input type=\"checkbox\" value=\"web-kit\"><span><strong>web-kit</strong><small>Zero-Node SSR, CSRF &amp; islands</small></span></label>\n")
+    out.push_str("          <label class=\"pkg-opt\"><input type=\"checkbox\" value=\"safetensors\"><span><strong>safetensors</strong><small>.safetensors &amp; GGUF inspector</small></span></label>\n")
+    out.push_str("          <label class=\"pkg-opt\"><input type=\"checkbox\" value=\"llama\"><span><strong>llama</strong><small>Zero-SDK dynamic llama.cpp FFI</small></span></label>\n")
     out.push_str("          <label class=\"pkg-opt\"><input type=\"checkbox\" id=\"pkg-all\"><span><strong>all packages</strong><small>Toggle full toolkit</small></span></label>\n")
     out.push_str("        </div>\n")
     out.push_str("        <div class=\"pkg-out-wrap\">\n")
@@ -534,14 +539,14 @@ pub fn render_landing_page() -> str {
     out.push_str("    var pkgAll = document.getElementById('pkg-all');\n")
     out.push_str("    var pkgOut = document.getElementById('pkg-out');\n")
     out.push_str("    var pkgCopy = document.getElementById('pkg-copy');\n")
-    out.push_str("    var ffiPkgs = { platform: true, gfx: true, audio: true, windows: true };\n")
+    out.push_str("    var ffiPkgs = { platform: true, gfx: true, audio: true, windows: true, auth: true, llama: true };\n")
     out.push_str("    function updatePkg(){\n")
     out.push_str("      var lines = [];\n")
     out.push_str("      pkgBoxes.forEach(function(cb){\n")
     out.push_str("        if (!cb.checked) return;\n")
     out.push_str("        var name = cb.value;\n")
     out.push_str("        var flag = ffiPkgs[name] ? ' --allow-ffi' : '';\n")
-    out.push_str("        lines.push('blood pkg add github:DarkShadow1107/marrow@v0.2.4 --path packages/' + name + flag);\n")
+    out.push_str("        lines.push('blood pkg add github:DarkShadow1107/marrow@${MARROW_VERSION} --path packages/' + name + flag);\n")
     out.push_str("      });\n")
     out.push_str("      if (lines.length === 0) lines.push('# Select one or more Marrow packages above');\n")
     out.push_str("      else lines.push('blood pkg lock');\n")
@@ -653,7 +658,7 @@ pub fn render_showcase_page() -> str {
     out.push_str("      <div class=\"cards\">\n")
     out.push_str("        <div class=\"card\"><h3>Marrow-Files (Standalone)</h3><p>Extract <code>showcase/marrow-files</code> into its own repo with live SFTP/FTPS transport, tabs, previews &amp; drag-and-drop.</p><span class=\"status-pill\">Planned · Standalone</span></div>\n")
     out.push_str("        <div class=\"card\"><h3>WASM Live Island</h3><p>Real pure-Blood WebAssembly module (<code>marrow-island.wasm</code>) compiled via <code>--target wasm32-wasip1</code> and loaded live in <strong>Beat</strong>.</p><span class=\"status-pill\" style=\"border-color:rgba(61,220,132,.45);background:rgba(61,220,132,.12);color:#3ddc84\">v0.2.4 implemented</span></div>\n")
-    out.push_str("        <div class=\"card\"><h3>brew-lite</h3><p>Full-stack Filspresso-inspired coffee catalog, cart &amp; order app in Blood (<code>http</code> + <code>sql</code> + <code>web-kit</code> + Caddy TLS).</p><span class=\"status-pill\">Planned · Phase 15</span></div>\n")
+    out.push_str("        <div class=\"card\"><h3>brew-lite</h3><p>Full-stack Filspresso-inspired coffee catalog, cart, exact integer EUR + 9% VAT &amp; order app in Blood (<code>web-kit</code> + Caddy TLS + Docker Compose, zero Node.js).</p><span class=\"status-pill\" style=\"border-color:rgba(61,220,132,.45);background:rgba(61,220,132,.12);color:#3ddc84\">v0.3.0 implemented</span></div>\n")
     out.push_str("      </div>\n")
     out.push_str("    </section>\n")
     out.push_str("  </main>\n")
@@ -682,5 +687,5 @@ pub fn render_sitemap_xml() -> str {
 }
 
 pub fn render_llms_txt() -> str {
-    "# Marrow\n\n> Marrow is an open-source toolkit for building games, GUI apps and Windows desktop apps in the Blood programming language. Community project (not affiliated with anomalyco/blood). Release: v0.1.0 (pre-alpha).\n\n## Docs\n\n- [Home](${SITE_BASE}): Overview of Marrow, 60 FPS voxel gameplay video, Blood-style 1:1 4-OS Beat simulator, blood pkg add picker and color-coded Mermaid UML diagrams.\n- [FAQ](${SITE_BASE}faq.html): Direct answers about Marrow, Blood FFI, C++ porting, OpenGL/Vulkan and MSIX packaging.\n- [Roadmap](${SITE_BASE}roadmap.html): Phased development plan from Phase 0 through v0.1.0 and Phases 9–12 (OpenGL 3.3+, Vulkan, Win11 showcase apps, WASM).\n- [Showcase](${SITE_BASE}showcase.html): Infinite-streaming 3D Minecraft-style Blood voxel world (`voxel-architect-lite`) and 3 proposed Windows 11 apps.\n- [Full docs](${SITE_BASE}llms-full.txt): Concatenated plain-text documentation.\n\n## Source\n\n- [GitHub repository](${REPO_URL}): Monorepo source, issue tracker and MIT license.\n"
+    "# Marrow\n\n> Marrow is an open-source toolkit for building games, GUI apps, Windows 11 desktop apps, zero-Node SSR web apps and local AI tools in the Blood programming language. Community project (not affiliated with anomalyco/blood). Release: ${MARROW_VERSION} (pre-alpha).\n\n## Docs\n\n- [Home](${SITE_BASE}): Overview of Marrow, 60 FPS voxel gameplay video, Blood-style 1:1 4-OS Beat simulator, blood pkg add picker (11 packages at ${MARROW_VERSION}) and color-coded Mermaid UML diagrams.\n- [FAQ](${SITE_BASE}faq.html): Direct answers about Marrow, Blood FFI, C++ porting, OpenGL/Vulkan and MSIX packaging.\n- [Roadmap](${SITE_BASE}roadmap.html): Phased development plan from Phase 0 through ${MARROW_VERSION} and Phases 18–19 (llama-server HTTP/SSE, FastAPI/LangChain-core, py2blood).\n- [Showcase](${SITE_BASE}showcase.html): Infinite-streaming 3D Minecraft-style Blood voxel world (`voxel-architect-lite`), 3 Windows 11 apps, WASM live island and `brew-lite`.\n- [Full docs](${SITE_BASE}llms-full.txt): Concatenated plain-text documentation.\n\n## Source\n\n- [GitHub repository](${REPO_URL}): Monorepo source, issue tracker and MIT license.\n"
 }

@@ -1,6 +1,6 @@
 # <img src="site/static/assets/marrow-icon.svg" alt="Marrow icon" width="32" height="32" align="absmiddle"> Marrow
 
-[![Release v0.3.1](https://img.shields.io/badge/release-v0.3.1-blue.svg)](https://github.com/DarkShadow1107/marrow/releases/tag/v0.3.1)
+[![Release v0.3.2](https://img.shields.io/badge/release-v0.3.2-blue.svg)](https://github.com/DarkShadow1107/marrow/releases/tag/v0.3.2)
 [![Blood v0.0.28](https://img.shields.io/badge/Blood-v0.0.28-a61e2a.svg)](https://github.com/anomalyco/blood)
 [![CI](https://github.com/DarkShadow1107/marrow/actions/workflows/ci.yml/badge.svg)](https://github.com/DarkShadow1107/marrow/actions/workflows/ci.yml)
 [![Docs](https://img.shields.io/badge/docs-GitHub%20Pages-blue.svg)](https://DarkShadow1107.github.io/marrow/)
@@ -26,7 +26,7 @@ Marrow is an open-source toolkit for building games, GUI apps and Windows deskto
 
 > **Community project** — not affiliated with or endorsed by the Blood team (`anomalyco/blood`).
 >
-> **Status:** **v0.3.1** (pre-alpha) — **0 third-party C/C++ libraries**, direct Win32+WGL+WinMM+DPAPI shims, **GL 3.3+ loader + greedy meshing/AO**, **zero-SDK dynamic Vulkan loader (`sys/vulkan`)**, **audited crypto/auth bridge (`sys/argon2`, `sys/sodium`, `packages/auth`) + `tools/ts2blood` + `templates/caddy-blood`**, **`packages/web-kit` SSR/CSRF/WASM-island layer + `examples/ssr-app`**, **`showcase/brew-lite` (Filspresso-lite in Blood)**, **`packages/safetensors` + GGUF v2/v3 inspector**, **live Blood WebAssembly island (`marrow-island.wasm`)**, **33 lean Blood workspace members**, 5 showcases, starter templates, and Blood-generated GitHub Pages site. See [PLAN.md](PLAN.md), [docs/ECOSYSTEM.md](docs/ECOSYSTEM.md), and [CHANGELOG.md](CHANGELOG.md).
+> **Status:** **v0.3.2** (pre-alpha) — **0 third-party C/C++ libraries**, direct Win32+WGL+WinMM+DPAPI shims, **GL 3.3+ loader + greedy meshing/AO**, **zero-SDK dynamic Vulkan loader (`sys/vulkan`)**, **audited crypto/auth bridge (`sys/argon2`, `sys/sodium`, `packages/auth`) + `tools/ts2blood` + `templates/caddy-blood`**, **`packages/web-kit` SSR/CSRF/WASM-island layer + `examples/ssr-app`**, **`showcase/brew-lite` (Filspresso-lite in Blood)**, **`packages/safetensors` + GGUF v2/v3 inspector**, **zero-SDK dynamic `llama.cpp` FFI (`sys/llama`, `packages/llama`)**, **live Blood WebAssembly island (`marrow-island.wasm`)**, **35 lean Blood workspace members**, 5 showcases, starter templates, and Blood-generated GitHub Pages site. See [PLAN.md](PLAN.md), [docs/ECOSYSTEM.md](docs/ECOSYSTEM.md), and [CHANGELOG.md](CHANGELOG.md).
 
 ## Install with `blood pkg`
 
@@ -34,15 +34,17 @@ Blood uses Git-based package dependencies (`package.blood` + `package.lock`) rat
 
 ```bash
 # Individual packages
-blood pkg add github:DarkShadow1107/marrow@v0.2.4 --path packages/platform --allow-ffi
-blood pkg add github:DarkShadow1107/marrow@v0.2.4 --path packages/gfx --allow-ffi
-blood pkg add github:DarkShadow1107/marrow@v0.2.4 --path packages/audio --allow-ffi
-blood pkg add github:DarkShadow1107/marrow@v0.2.4 --path packages/windows --allow-ffi
-blood pkg add github:DarkShadow1107/marrow@v0.2.4 --path packages/engine
-blood pkg add github:DarkShadow1107/marrow@v0.2.4 --path packages/ui-kit
-blood pkg add github:DarkShadow1107/marrow@v0.2.4 --path packages/interop
-blood pkg add github:DarkShadow1107/marrow@v0.2.6 --path packages/web-kit
-blood pkg add github:DarkShadow1107/marrow@v0.3.1 --path packages/safetensors
+blood pkg add github:DarkShadow1107/marrow@v0.3.2 --path packages/platform --allow-ffi
+blood pkg add github:DarkShadow1107/marrow@v0.3.2 --path packages/gfx --allow-ffi
+blood pkg add github:DarkShadow1107/marrow@v0.3.2 --path packages/audio --allow-ffi
+blood pkg add github:DarkShadow1107/marrow@v0.3.2 --path packages/windows --allow-ffi
+blood pkg add github:DarkShadow1107/marrow@v0.3.2 --path packages/engine
+blood pkg add github:DarkShadow1107/marrow@v0.3.2 --path packages/ui-kit
+blood pkg add github:DarkShadow1107/marrow@v0.3.2 --path packages/interop
+blood pkg add github:DarkShadow1107/marrow@v0.3.2 --path packages/auth --allow-ffi
+blood pkg add github:DarkShadow1107/marrow@v0.3.2 --path packages/web-kit
+blood pkg add github:DarkShadow1107/marrow@v0.3.2 --path packages/safetensors
+blood pkg add github:DarkShadow1107/marrow@v0.3.2 --path packages/llama --allow-ffi
 
 # Lock dependencies
 blood pkg lock
@@ -121,6 +123,7 @@ Add this badge to any app built with Marrow templates or packages:
 | `packages/web-kit`, `examples/ssr-app` | Pure-Blood SSR layouts, `:param` routing, HTTP/1.1 serializer, cookies, constant-time CSRF, form actions & progressive WASM islands | **v0.2.6** (Phase 14) |
 | `showcase/brew-lite` | Filspresso-lite coffee storefront: exact integer EUR + 9% VAT, CSRF checkout, JSON API, Caddy TLS + Docker Compose & benchmarks | **v0.3.0** (Phase 15) |
 | `packages/safetensors` | Pure-Blood `.safetensors` parser (bounds checks, tensor slicing) + GGUF v2/v3 metadata & VRAM inspector | **v0.3.1** (Phase 16) |
+| `sys/llama`, `packages/llama` | Zero-SDK dynamic `llama.cpp` FFI loader (fail-closed `-100`) + safe config/sampling/VRAM offload preflight | **v0.3.2** (Phase 17) |
 
 ## Showcase: `voxel-architect-lite`
 

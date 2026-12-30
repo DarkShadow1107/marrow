@@ -1,0 +1,66 @@
+namespace sys.llama
+
+pub extern service Llama {
+    fn is_available_raw() -> i32 = "marrow_llama_is_available"
+    fn backend_init() -> i32 = "marrow_llama_backend_init"
+    fn backend_free() = "marrow_llama_backend_free"
+    fn max_devices() -> u32 = "marrow_llama_max_devices"
+    fn supports_gpu_offload_raw() -> i32 = "marrow_llama_supports_gpu_offload"
+    fn supports_mmap_raw() -> i32 = "marrow_llama_supports_mmap"
+    fn abi_version() -> u32 = "marrow_llama_abi_version"
+    fn default_n_ctx() -> u32 = "marrow_llama_default_n_ctx"
+    fn default_n_batch() -> u32 = "marrow_llama_default_n_batch"
+}
+
+pub fn is_available() -> bool needs { Llama } {
+    Llama.is_available_raw() != 0i32
+}
+
+pub fn backend_init() -> i32 needs { Llama } {
+    Llama.backend_init()
+}
+
+pub fn backend_free() needs { Llama } {
+    Llama.backend_free()
+}
+
+pub fn max_devices() -> u32 needs { Llama } {
+    Llama.max_devices()
+}
+
+pub fn supports_gpu_offload() -> bool needs { Llama } {
+    Llama.supports_gpu_offload_raw() != 0i32
+}
+
+pub fn supports_mmap() -> bool needs { Llama } {
+    Llama.supports_mmap_raw() != 0i32
+}
+
+pub fn abi_version() -> u32 needs { Llama } {
+    Llama.abi_version()
+}
+
+pub fn default_n_ctx() -> u32 needs { Llama } {
+    Llama.default_n_ctx()
+}
+
+pub fn default_n_batch() -> u32 needs { Llama } {
+    Llama.default_n_batch()
+}
+
+test "llama ABI defaults and fail-closed init" {
+    provide { Llama } {
+        assert abi_version() == 1u32
+        assert default_n_ctx() == 4096u32
+        assert default_n_batch() == 512u32
+        let avail = is_available()
+        let rc = backend_init()
+        if avail {
+            assert rc == 0i32
+            backend_free()
+        } else {
+            assert rc == -100i32
+            assert max_devices() == 0u32
+        }
+    }
+}
