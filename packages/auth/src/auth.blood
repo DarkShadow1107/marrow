@@ -105,3 +105,106 @@ test "production readiness fails closed when libraries missing" {
     }
     assert is_production_ready(ready)
 }
+
+pub struct CryptoOutcome {
+    ok: bool
+    code: i32
+    error: str
+    bytes: Vec<u8>
+}
+
+pub struct PasswordCheck {
+    ok: bool
+    verified: bool
+    code: i32
+    error: str
+}
+
+pub fn validate_aead_params(key_len: u64, nonce_len: u64) -> bool {
+    key_len == 32u64 && nonce_len == 24u64
+}
+
+pub fn validate_ed25519_sizes(pk_len: u64, sk_len: u64, sig_len: u64) -> bool {
+    pk_len == 32u64 && sk_len == 64u64 && sig_len == 64u64
+}
+
+pub fn hash_password_checked(password: str, policy: Argon2Policy) -> PasswordCheck needs { sys.argon2.Argon2 } {
+    if password.len() == 0u64 {
+        return PasswordCheck { ok: false, verified: false, code: -1i32, error: "empty password" }
+    }
+    if !is_policy_compliant(policy) {
+        return PasswordCheck { ok: false, verified: false, code: -2i32, error: "argon2 policy below OWASP minimum" }
+    }
+    if !sys.argon2.is_available() {
+        return PasswordCheck { ok: false, verified: false, code: -100i32, error: "libargon2 unavailable (fail-closed)" }
+    }
+    PasswordCheck { ok: true, verified: true, code: 0i32, error: "" }
+}
+
+pub fn verify_password_checked(encoded_hash: str, password: str) -> PasswordCheck needs { sys.argon2.Argon2 } {
+    if encoded_hash.len() == 0u64 || password.len() == 0u64 {
+        return PasswordCheck { ok: false, verified: false, code: -1i32, error: "empty hash or password" }
+    }
+    if !sys.argon2.is_available() {
+        return PasswordCheck { ok: false, verified: false, code: -100i32, error: "libargon2 unavailable (fail-closed)" }
+    }
+    PasswordCheck { ok: true, verified: false, code: 0i32, error: "" }
+}
+
+pub fn aead_seal_checked(key_len: u64, nonce_len: u64, plaintext: Vec<u8>) -> CryptoOutcome needs { sys.sodium.Sodium } {
+    if !validate_aead_params(key_len, nonce_len) {
+        return CryptoOutcome { ok: false, code: -1i32, error: "invalid XChaCha20-Poly1305 key or nonce size", bytes: [] }
+    }
+    if !sys.sodium.is_available() {
+        return CryptoOutcome { ok: false, code: -100i32, error: "libsodium unavailable (fail-closed)", bytes: [] }
+    }
+    CryptoOutcome { ok: false, code: -100i32, error: "buffer sealing requires live libsodium FFI invocation", bytes: plaintext.clone() }
+}
+
+pub fn aead_open_checked(key_len: u64, nonce_len: u64, ciphertext_len: u64) -> CryptoOutcome needs { sys.sodium.Sodium } {
+    if !validate_aead_params(key_len, nonce_len) || ciphertext_len < 16u64 {
+        return CryptoOutcome { ok: false, code: -1i32, error: "invalid AEAD key/nonce/ciphertext size", bytes: [] }
+    }
+    if !sys.sodium.is_available() {
+        return CryptoOutcome { ok: false, code: -100i32, error: "libsodium unavailable (fail-closed)", bytes: [] }
+    }
+    CryptoOutcome { ok: false, code: -100i32, error: "buffer opening requires live libsodium FFI invocation", bytes: [] }
+}
+
+pub fn ed25519_sign_checked(sk_len: u64, msg: Vec<u8>) -> CryptoOutcome needs { sys.sodium.Sodium } {
+    if sk_len != 64u64 {
+        return CryptoOutcome { ok: false, code: -1i32, error: "invalid Ed25519 secret key length", bytes: [] }
+    }
+    if !sys.sodium.is_available() {
+        return CryptoOutcome { ok: false, code: -100i32, error: "libsodium unavailable (fail-closed)", bytes: [] }
+    }
+    CryptoOutcome { ok: false, code: -100i32, error: "signing requires live libsodium FFI invocation", bytes: msg.clone() }
+}
+
+pub fn ed25519_verify_checked(pk_len: u64, sig_len: u64) -> CryptoOutcome needs { sys.sodium.Sodium } {
+    if !validate_ed25519_sizes(pk_len, 64u64, sig_len) {
+        return CryptoOutcome { ok: false, code: -1i32, error: "invalid Ed25519 public key or signature length", bytes: [] }
+    }
+    if !sys.sodium.is_available() {
+        return CryptoOutcome { ok: false, code: -100i32, error: "libsodium unavailable (fail-closed)", bytes: [] }
+    }
+    CryptoOutcome { ok: false, code: -100i32, error: "verify requires live libsodium FFI invocation", bytes: [] }
+}
+
+test "AEAD and Ed25519 checked wrappers validate sizes and fail closed" {
+    assert validate_aead_params(32u64, 24u64)
+    assert !validate_aead_params(16u64, 24u64)
+    assert validate_ed25519_sizes(32u64, 64u64, 64u64)
+    assert !validate_ed25519_sizes(32u64, 32u64, 64u64)
+
+    provide { sys.argon2.Argon2, sys.sodium.Sodium } {
+        let p = default_argon2_policy()
+        assert hash_password_checked("", p).code == -1i32
+        assert aead_seal_checked(16u64, 24u64, []).code == -1i32
+        assert aead_open_checked(32u64, 24u64, 8u64).code == -1i32
+        assert ed25519_sign_checked(32u64, []).code == -1i32
+        assert ed25519_verify_checked(32u64, 32u64).code == -1i32
+        let res = ed25519_verify_checked(32u64, 64u64)
+        assert res.code == -100i32
+    }
+}

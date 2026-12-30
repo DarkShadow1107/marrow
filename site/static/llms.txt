@@ -1,12 +1,12 @@
 # Marrow
 
-> Marrow is an open-source toolkit for building games, GUI apps, Windows 11 desktop apps, zero-Node SSR web apps and local AI tools in the Blood programming language. Community project (not affiliated with anomalyco/blood). Release: v0.4.0 (pre-alpha).
+> Marrow is an open-source toolkit for building games, GUI apps, Windows 11 desktop apps, zero-Node SSR web apps and local AI tools in the Blood programming language. Community project (not affiliated with anomalyco/blood). Release: v0.4.1 (pre-alpha).
 
 ## Docs
 
-- [Home](https://DarkShadow1107.github.io/marrow/): Overview of Marrow, 60 FPS voxel gameplay video, Blood-style 1:1 4-OS Beat simulator, blood pkg add picker (12 packages at v0.4.0) and color-coded Mermaid UML diagrams.
+- [Home](https://DarkShadow1107.github.io/marrow/): Overview of Marrow, 60 FPS voxel gameplay video, Blood-style 1:1 4-OS Beat simulator, blood pkg add picker (12 packages at v0.4.1) and color-coded Mermaid UML diagrams.
 - [FAQ](https://DarkShadow1107.github.io/marrow/faq.html): Direct answers about Marrow, Blood FFI, C++ porting, OpenGL/Vulkan and MSIX packaging.
-- [Roadmap](https://DarkShadow1107.github.io/marrow/roadmap.html): Phased development plan from Phase 0 through v0.4.0 and Phases 21–25 (production backend & Filspresso migration track).
+- [Roadmap](https://DarkShadow1107.github.io/marrow/roadmap.html): Phased development plan from Phase 0 through v0.4.1 and Phases 21–25 (production backend & Filspresso migration track).
 - [Showcase](https://DarkShadow1107.github.io/marrow/showcase.html): Infinite-streaming 3D Minecraft-style Blood voxel world (`voxel-architect-lite`), 3 Windows 11 apps, WASM live island and `brew-lite`.
 - [Full docs](https://DarkShadow1107.github.io/marrow/llms-full.txt): Concatenated plain-text documentation.
 

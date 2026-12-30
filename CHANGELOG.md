@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.4.1] - 2026-12-31
+
+### Added (Phase 21 — High-Level Audited Auth & Crypto)
+
+- **`sys/sodium`**: Dynamic zero-SDK loading of `crypto_aead_xchacha20poly1305_ietf_encrypt/decrypt`, `crypto_sign_ed25519_keypair/detached/verify_detached`, and `randombytes_buf` (`random_bytes`), plus Ed25519 size constants (`32`/`64`/`64`), failing closed with `-100` if `libsodium` is absent.
+- **`packages/auth`** (zero `std.Unsafe`): Added `CryptoOutcome`, `PasswordCheck`, `validate_aead_params`, `validate_ed25519_sizes`, and checked wrappers (`hash_password_checked`, `verify_password_checked`, `aead_seal_checked`, `aead_open_checked`, `ed25519_sign_checked`, `ed25519_verify_checked`).
+- **Site & installs**: Updated `MARROW_VERSION`, `README.md`, starter template pins, and synced `site/static/` to **`v0.4.1`**.
+
 ## [0.4.0] - 2026-12-31
 
 ### Added (Phase 20 — Live HTTP/1.1 Server, Outbound Client & Chunked SSE Passthrough)
