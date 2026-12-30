@@ -1,0 +1,29 @@
+namespace my_game
+
+pub fn main() fails { std.sys.IoError, marrow.platform.PlatformError } {
+    provide { std.sys.Host } {
+        provide { sys.glfw.Glfw } {
+            provide { sys.opengl.Gl } {
+                marrow.platform.init()?
+                defer marrow.platform.shutdown()
+
+                let win = marrow.platform.open_window(marrow.platform.WindowConfig {
+                    title: "My Blood Game",
+                    width: 1280i32,
+                    height: 720i32,
+                })?
+                defer marrow.platform.close_window(win)
+
+                let stepper = marrow.engine.FixedStepper.new(marrow.engine.LoopConfig {})
+                while !marrow.platform.should_close(win) {
+                    let _steps = stepper.step(0.0166667)
+                    let sz = marrow.platform.framebuffer_size(win)
+                    marrow.gfx.set_viewport(0i32, 0i32, sz.width, sz.height)
+                    marrow.gfx.clear(marrow.gfx.Color.rgb(0.10f32, 0.12f32, 0.16f32))
+                    marrow.platform.swap_buffers(win)
+                    marrow.platform.poll_events()
+                }
+            }
+        }
+    }
+}

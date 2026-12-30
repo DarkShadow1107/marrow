@@ -15,6 +15,7 @@ Workspace {
         "tools/bindgen",
         "tools/cpp2blood",
         "tools/packager",
+        "tools/site",
         "examples/sound-player",
         "examples/triangle",
         "examples/voxel-chunk",

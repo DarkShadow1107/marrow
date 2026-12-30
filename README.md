@@ -1,5 +1,6 @@
 # Marrow
 
+[![Release v0.1.0](https://img.shields.io/badge/release-v0.1.0-blue.svg)](https://github.com/DarkShadow1107/marrow/releases/tag/v0.1.0)
 [![Blood v0.0.26](https://img.shields.io/badge/Blood-v0.0.26-a61e2a.svg)](https://github.com/anomalyco/blood)
 [![CI](https://github.com/DarkShadow1107/marrow/actions/workflows/ci.yml/badge.svg)](https://github.com/DarkShadow1107/marrow/actions/workflows/ci.yml)
 [![Docs](https://img.shields.io/badge/docs-GitHub%20Pages-blue.svg)](https://DarkShadow1107.github.io/marrow/)
@@ -14,7 +15,7 @@ Marrow is an open-source toolkit for building games, GUI apps and Windows deskto
 
 > **Community project** — not affiliated with or endorsed by the Blood team (`anomalyco/blood`).
 >
-> **Status:** pre-alpha — Phases 0–7 v0.1 implemented (20 Blood workspace members, zero `std.Unsafe` in app code). See [PLAN.md](PLAN.md).
+> **Status:** **v0.1.0** (pre-alpha) — Phases 0–8 implemented (**21 Blood workspace members**, playable 3D voxel showcase, starter templates, and Blood-generated GitHub Pages site). See [PLAN.md](PLAN.md) and [CHANGELOG.md](CHANGELOG.md).
 
 ## What's inside
 
@@ -35,7 +36,8 @@ Marrow is an open-source toolkit for building games, GUI apps and Windows deskto
 | `examples/voxel-chunk`, `examples/node-editor` | Multithreaded chunk meshing + Mob AI node-editor demos | **v0.1** (Phase 5) |
 | `sys/win32`, `packages/windows` | Win32 DPI, dark mode/High Contrast, DWM Mica/dark titlebar, single-instance guard | **v0.1** (Phase 6) |
 | `tools/packager`, `examples/tray-app` | `marrow-pack` (`app.manifest`, MSIX `AppxManifest.xml`, `winget.yaml`) + Windows probe demo | **v0.1** (Phase 6) |
-| `showcase/voxel-architect-lite` | Flagship Blood app wiring `platform`, `gfx`, `audio`, `engine`, `ui-kit`, `windows` & `packager` | **v0.1** (Phase 7) |
+| `showcase/voxel-architect-lite` | Playable 3D Minecraft-style Blood voxel world wiring every Marrow layer | **v0.1.0** (Phase 7) |
+| `tools/site`, `templates/*` | Pure-Blood static site generator (`marrow-site`) + `game`, `desktop-tool`, `windows-app` templates | **v0.1.0** (Phase 8) |
 
 ## Showcase: `voxel-architect-lite`
 

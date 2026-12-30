@@ -1,0 +1,96 @@
+namespace tools.site
+
+pub const SITE_BASE: str = "https://DarkShadow1107.github.io/marrow/"
+pub const REPO_URL: str = "https://github.com/DarkShadow1107/marrow"
+
+pub fn software_jsonld() -> str {
+    "  <script type=\"application/ld+json\">\n  {\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"SoftwareSourceCode\",\n    \"name\": \"Marrow\",\n    \"description\": \"Marrow is an open-source toolkit for building games, GUI apps and Windows desktop apps in the Blood programming language.\",\n    \"codeRepository\": \"${REPO_URL}\",\n    \"programmingLanguage\": \"Blood\",\n    \"license\": \"https://opensource.org/licenses/MIT\",\n    \"author\": { \"@type\": \"Person\", \"name\": \"Alexandru Gabriel\" }\n  }\n  </script>\n"
+}
+
+pub fn faq_jsonld(items: Vec<FaqItem>) -> str {
+    let out = std.bytes.Bytes.new()
+    out.push_str("  <script type=\"application/ld+json\">\n")
+    out.push_str("  {\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"FAQPage\",\n    \"mainEntity\": [\n")
+    let i = 0u64
+    let n = items.len()
+    while i < n {
+        let q = escape_json(items[i].question.clone())
+        let a = escape_json(items[i].answer.clone())
+        let comma = if i + 1u64 < n { "," } else { "" }
+        out.push_str("      {\"@type\":\"Question\",\"name\":\"${q}\",\"acceptedAnswer\":{\"@type\":\"Answer\",\"text\":\"${a}\"}}${comma}\n")
+        i = i + 1u64
+    }
+    out.push_str("    ]\n  }\n  </script>\n")
+    try { out.to_str()? } catch { _ => "" }
+}
+
+fn nav_link(href: str, label: str, active: bool) -> str {
+    if active {
+        return "        <a href=\"${href}\" aria-current=\"page\">${label}</a>\n"
+    }
+    "        <a href=\"${href}\">${label}</a>\n"
+}
+
+pub fn render_html_page(page: ParsedPage, extra_jsonld: str) -> str {
+    let file_name = if page.meta.slug == "index" { "" } else { "${page.meta.slug}.html" }
+    let canonical = "${SITE_BASE}${file_name}"
+    let t_esc = escape_html(page.meta.title.clone())
+    let d_esc = escape_html(page.meta.description.clone())
+
+    let out = std.bytes.Bytes.new()
+    out.push_str("<!doctype html>\n<html lang=\"en\">\n<head>\n")
+    out.push_str("  <meta charset=\"utf-8\">\n")
+    out.push_str("  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n")
+    out.push_str("  <title>${t_esc}</title>\n")
+    out.push_str("  <meta name=\"description\" content=\"${d_esc}\">\n")
+    out.push_str("  <link rel=\"canonical\" href=\"${canonical}\">\n")
+    out.push_str("  <meta property=\"og:type\" content=\"website\">\n")
+    out.push_str("  <meta property=\"og:title\" content=\"${t_esc}\">\n")
+    out.push_str("  <meta property=\"og:description\" content=\"${d_esc}\">\n")
+    out.push_str("  <meta property=\"og:url\" content=\"${canonical}\">\n")
+    out.push_str("  <meta name=\"twitter:card\" content=\"summary\">\n")
+    out.push_str("  <meta name=\"twitter:title\" content=\"${t_esc}\">\n")
+    out.push_str("  <meta name=\"twitter:description\" content=\"${d_esc}\">\n")
+    out.push_str("  <link rel=\"stylesheet\" href=\"assets/style.css\">\n")
+    if extra_jsonld.len() > 0u64 {
+        out.push_str(extra_jsonld)
+    }
+    out.push_str("</head>\n<body>\n  <header>\n    <div class=\"wrap\">\n")
+    out.push_str("      <a class=\"brand\" href=\"index.html\">Marrow</a>\n      <nav aria-label=\"Main\">\n")
+    out.push_str(nav_link("index.html", "Home", page.meta.slug == "index"))
+    out.push_str(nav_link("faq.html", "FAQ", page.meta.slug == "faq"))
+    out.push_str(nav_link("roadmap.html", "Roadmap", page.meta.slug == "roadmap"))
+    out.push_str(nav_link("showcase.html", "Showcase", page.meta.slug == "showcase"))
+    out.push_str("        <a href=\"${REPO_URL}\">GitHub</a>\n")
+    out.push_str("      </nav>\n    </div>\n  </header>\n\n  <main class=\"wrap\">\n")
+    out.push_str(render_markdown(page.body))
+    out.push_str("  </main>\n\n  <footer>\n    <div class=\"wrap\">\n")
+    out.push_str("      <p>Marrow is a community project, not affiliated with the Blood team · MIT License</p>\n")
+    out.push_str("      <p>Built with Blood + Marrow (<code>tools/site</code>).</p>\n")
+    out.push_str("    </div>\n  </footer>\n</body>\n</html>\n")
+    try { out.to_str()? } catch { _ => "" }
+}
+
+pub fn render_404_html() -> str {
+    let page = ParsedPage {
+        meta: PageMeta {
+            title: "Page not found — Marrow",
+            description: "The requested Marrow documentation page could not be found.",
+            slug: "404",
+        },
+        body: "# 404 — Page not found\n\nThat page does not exist. Try the navigation above to return to Marrow's docs.\n",
+    }
+    render_html_page(page, "")
+}
+
+pub fn render_robots_txt() -> str {
+    "User-agent: *\nAllow: /\nSitemap: ${SITE_BASE}sitemap.xml\n"
+}
+
+pub fn render_sitemap_xml() -> str {
+    "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n  <url><loc>${SITE_BASE}</loc><lastmod>2026-12-30</lastmod></url>\n  <url><loc>${SITE_BASE}faq.html</loc><lastmod>2026-12-30</lastmod></url>\n  <url><loc>${SITE_BASE}roadmap.html</loc><lastmod>2026-12-30</lastmod></url>\n  <url><loc>${SITE_BASE}showcase.html</loc><lastmod>2026-12-30</lastmod></url>\n</urlset>\n"
+}
+
+pub fn render_llms_txt() -> str {
+    "# Marrow\n\n> Marrow is an open-source toolkit for building games, GUI apps and Windows desktop apps in the Blood programming language. Community project (not affiliated with anomalyco/blood). Release: v0.1.0 (pre-alpha).\n\n## Docs\n\n- [Home](${SITE_BASE}): Overview of Marrow, packages, Windows focus and showcase.\n- [FAQ](${SITE_BASE}faq.html): Direct answers about Marrow, Blood FFI, C++ porting, OpenGL/Vulkan and MSIX packaging.\n- [Roadmap](${SITE_BASE}roadmap.html): Phased development plan from Phase 0 through v0.1.0.\n- [Showcase](${SITE_BASE}showcase.html): Playable 3D Minecraft-style Blood voxel world (`voxel-architect-lite`).\n- [Full docs](${SITE_BASE}llms-full.txt): Concatenated plain-text documentation.\n\n## Source\n\n- [GitHub repository](${REPO_URL}): Monorepo source, issue tracker and MIT license.\n"
+}

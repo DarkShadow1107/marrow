@@ -1,0 +1,13 @@
+namespace my_windows_app
+
+pub fn main() fails { std.sys.IoError, marrow.windows.Win32Error } {
+    provide { std.sys.Host } {
+        provide { sys.win32.Win32 } {
+            let guard = marrow.windows.acquire_single_instance("my_windows_app")?
+            defer guard.release()
+            let theme = marrow.windows.theme_name(marrow.windows.detect_theme())
+            let scale = marrow.windows.dpi_scale_percent()
+            std.sys.Stdio.write_out("my_windows_app: theme=${theme} scale=${scale}%\n")?
+        }
+    }
+}

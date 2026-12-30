@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "site/**"
+      - "tools/site/**"
       - ".github/workflows/pages.yml"
   workflow_dispatch:
 
@@ -24,15 +25,29 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Install Blood v0.0.26
+        run: |
+          set -euo pipefail
+          curl -fsSL -o /tmp/blood.tar.gz "https://github.com/anomalyco/blood/releases/download/v0.0.26/blood-0.0.26-linux-x86_64.tar.gz"
+          echo "48d8559540831112ae35d5699db990eec5176566eee8e3ac29505fd34e62c1e6  /tmp/blood.tar.gz" | sha256sum -c -
+          mkdir -p /tmp/blood
+          tar -xzf /tmp/blood.tar.gz -C /tmp/blood
+          BLOOD_BIN="$(dirname "$(find /tmp/blood -name blood -type f | head -n 1)")"
+          echo "$BLOOD_BIN" >> "$GITHUB_PATH"
+
+      - name: Build site with Blood (marrow-site)
+        run: |
+          blood --version
+          blood build tools.site.main -o build/marrow-site
+          ./build/marrow-site
+
       - name: Configure Pages
         uses: actions/configure-pages@v5
 
-      # When the Blood static site generator exists (see site/SITE-PLAN.md),
-      # run it here and upload site/dist instead of site/static.
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: site/static
+          path: site/dist
 
   deploy:
     needs: build

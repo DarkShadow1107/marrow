@@ -2,7 +2,7 @@
 
 > Goal: host Marrow's documentation site on **GitHub Pages** (`https://DarkShadow1107.github.io/marrow/`, no paid domain) and generate it with a **Blood program** — dogfooding the language while keeping SEO and AEO strong.
 
-Status: **planning (S0 hand-written HTML live-ready)** · Created: 2026-12-30
+Status: **S1–S3 implemented (`tools/site` builds `site/dist/` in CI with Blood `v0.0.26`)** · Updated: 2026-12-30
 
 ---
 

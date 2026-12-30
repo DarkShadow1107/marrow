@@ -1,0 +1,304 @@
+namespace tools.site
+
+pub struct PageMeta {
+    title: str
+    description: str
+    slug: str
+}
+
+pub struct ParsedPage {
+    meta: PageMeta
+    body: str
+}
+
+pub struct FaqItem {
+    question: str
+    answer: str
+}
+
+pub fn escape_html(s: str) -> str {
+    let out = std.bytes.Bytes.new()
+    let i = 0u64
+    let n = s.len()
+    while i < n {
+        let b = s.byte(i)
+        if b == 38u8 {
+            out.push_str("&amp;")
+        } else if b == 60u8 {
+            out.push_str("&lt;")
+        } else if b == 62u8 {
+            out.push_str("&gt;")
+        } else if b == 34u8 {
+            out.push_str("&quot;")
+        } else {
+            out.push_byte(b)
+        }
+        i = i + 1u64
+    }
+    try { out.to_str()? } catch { _ => "" }
+}
+
+pub fn escape_json(s: str) -> str {
+    let out = std.bytes.Bytes.new()
+    let i = 0u64
+    let n = s.len()
+    while i < n {
+        let b = s.byte(i)
+        if b == 92u8 {
+            out.push_str("\\\\")
+        } else if b == 34u8 {
+            out.push_str("\\\"")
+        } else if b == 10u8 {
+            out.push_str("\\n")
+        } else if b == 13u8 {
+            out.push_str("")
+        } else {
+            out.push_byte(b)
+        }
+        i = i + 1u64
+    }
+    try { out.to_str()? } catch { _ => "" }
+}
+
+pub fn parse_front_matter(src: str) -> ParsedPage {
+    let title = "Marrow"
+    let desc = "Marrow is an open-source toolkit for building games, GUI apps and Windows desktop apps in the Blood programming language."
+    let slug = "index"
+
+    let lines = src.lines()
+    let n = lines.len()
+    let body_start = 0u64
+
+    if n > 0u64 && lines[0u64].trim() == "---" {
+        let i = 1u64
+        while i < n {
+            let t = lines[i].trim()
+            if t == "---" {
+                body_start = i + 1u64
+                break
+            }
+            if t.starts_with("title:") {
+                title = t[6u64..t.len()].clone().trim()
+            } else if t.starts_with("description:") {
+                desc = t[12u64..t.len()].clone().trim()
+            } else if t.starts_with("slug:") {
+                slug = t[5u64..t.len()].clone().trim()
+            }
+            i = i + 1u64
+        }
+    }
+
+    let body = std.bytes.Bytes.new()
+    let j = body_start
+    while j < n {
+        body.push_str(lines[j].clone())
+        body.push_byte(10u8)
+        j = j + 1u64
+    }
+    let body_str = try { body.to_str()? } catch { _ => "" }
+    ParsedPage {
+        meta: PageMeta { title: title, description: desc, slug: slug },
+        body: body_str,
+    }
+}
+
+pub fn render_inline(s: str) -> str {
+    let out = std.bytes.Bytes.new()
+    let in_code = false
+    let in_bold = false
+    let i = 0u64
+    let n = s.len()
+    while i < n {
+        let b = s.byte(i)
+        if b == 96u8 {
+            if in_code {
+                out.push_str("</code>")
+                in_code = false
+            } else {
+                out.push_str("<code>")
+                in_code = true
+            }
+            i = i + 1u64
+        } else if !in_code && b == 42u8 && i + 1u64 < n && s.byte(i + 1u64) == 42u8 {
+            if in_bold {
+                out.push_str("</strong>")
+                in_bold = false
+            } else {
+                out.push_str("<strong>")
+                in_bold = true
+            }
+            i = i + 2u64
+        } else if b == 38u8 {
+            out.push_str("&amp;")
+            i = i + 1u64
+        } else if b == 60u8 {
+            out.push_str("&lt;")
+            i = i + 1u64
+        } else if b == 62u8 {
+            out.push_str("&gt;")
+            i = i + 1u64
+        } else if b == 34u8 {
+            out.push_str("&quot;")
+            i = i + 1u64
+        } else {
+            out.push_byte(b)
+            i = i + 1u64
+        }
+    }
+    if in_code {
+        out.push_str("</code>")
+    }
+    if in_bold {
+        out.push_str("</strong>")
+    }
+    try { out.to_str()? } catch { _ => "" }
+}
+
+fn is_table_sep(line: str) -> bool {
+    let t = line.trim()
+    if !t.starts_with("|") {
+        return false
+    }
+    t.contains("---")
+}
+
+fn render_table_row(line: str, is_header: bool) -> str {
+    let t = line.trim()
+    if t.starts_with("|") {
+        t = t[1u64..t.len()].clone()
+    }
+    if t.ends_with("|") {
+        t = t[0u64..t.len() - 1u64].clone()
+    }
+    let cells = t.split("|")
+    let out = std.bytes.Bytes.new()
+    out.push_str("<tr>")
+    let tag = if is_header { "th" } else { "td" }
+    for cell in cells {
+        out.push_str("<${tag}>")
+        out.push_str(render_inline(cell.trim()))
+        out.push_str("</${tag}>")
+    }
+    out.push_str("</tr>\n")
+    try { out.to_str()? } catch { _ => "" }
+}
+
+pub fn render_markdown(md: str) -> str {
+    let out = std.bytes.Bytes.new()
+    let lines = md.lines()
+    let in_list = false
+    let in_table = false
+    let table_header_done = false
+
+    for raw in lines {
+        let t = raw.trim()
+        if t.len() == 0u64 {
+            if in_list {
+                out.push_str("</ul>\n")
+                in_list = false
+            }
+            if in_table {
+                out.push_str("</tbody></table></div>\n")
+                in_table = false
+                table_header_done = false
+            }
+            continue
+        }
+
+        if t.starts_with("|") {
+            if in_list {
+                out.push_str("</ul>\n")
+                in_list = false
+            }
+            if !in_table {
+                out.push_str("<div class=\"table-scroll\"><table><thead>\n")
+                out.push_str(render_table_row(t, true))
+                out.push_str("</thead><tbody>\n")
+                in_table = true
+                table_header_done = false
+            } else if is_table_sep(t) && !table_header_done {
+                table_header_done = true
+            } else {
+                out.push_str(render_table_row(t, false))
+            }
+            continue
+        }
+
+        if in_table {
+            out.push_str("</tbody></table></div>\n")
+            in_table = false
+            table_header_done = false
+        }
+
+        if t.starts_with("- ") {
+            if !in_list {
+                out.push_str("<ul>\n")
+                in_list = true
+            }
+            out.push_str("  <li>")
+            out.push_str(render_inline(t[2u64..t.len()].clone()))
+            out.push_str("</li>\n")
+            continue
+        }
+
+        if in_list {
+            out.push_str("</ul>\n")
+            in_list = false
+        }
+
+        if t.starts_with("### ") {
+            out.push_str("<h3>")
+            out.push_str(render_inline(t[4u64..t.len()].clone()))
+            out.push_str("</h3>\n")
+        } else if t.starts_with("## ") {
+            out.push_str("<h2>")
+            out.push_str(render_inline(t[3u64..t.len()].clone()))
+            out.push_str("</h2>\n")
+        } else if t.starts_with("# ") {
+            out.push_str("<h1>")
+            out.push_str(render_inline(t[2u64..t.len()].clone()))
+            out.push_str("</h1>\n")
+        } else {
+            out.push_str("<p>")
+            out.push_str(render_inline(t))
+            out.push_str("</p>\n")
+        }
+    }
+
+    if in_list {
+        out.push_str("</ul>\n")
+    }
+    if in_table {
+        out.push_str("</tbody></table></div>\n")
+    }
+    try { out.to_str()? } catch { _ => "" }
+}
+
+pub fn extract_faq_items(md: str) -> Vec<FaqItem> {
+    let out: Vec<FaqItem> = Vec.new()
+    let lines = md.lines()
+    let cur_q = ""
+    let cur_a = std.bytes.Bytes.new()
+
+    for raw in lines {
+        let t = raw.trim()
+        if t.starts_with("### ") {
+            if cur_q.len() > 0u64 {
+                let ans = try { cur_a.to_str()? } catch { _ => "" }
+                out.push(FaqItem { question: cur_q.clone(), answer: ans.trim() })
+            }
+            cur_q = t[4u64..t.len()].clone().trim()
+            cur_a = std.bytes.Bytes.new()
+        } else if cur_q.len() > 0u64 && t.len() > 0u64 {
+            if cur_a.len() > 0u64 {
+                cur_a.push_byte(32u8)
+            }
+            cur_a.push_str(t)
+        }
+    }
+    if cur_q.len() > 0u64 {
+        let ans = try { cur_a.to_str()? } catch { _ => "" }
+        out.push(FaqItem { question: cur_q, answer: ans.trim() })
+    }
+    out
+}

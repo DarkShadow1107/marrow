@@ -1,0 +1,13 @@
+namespace my_tool
+
+pub fn main() fails { std.sys.IoError } {
+    provide { std.sys.Host } {
+        provide { sys.win32.Win32 } {
+            let root = marrow.ui_kit.Rect { x: 0.0f32, y: 0.0f32, w: 1280.0f32, h: 720.0f32 }
+            let (_left, right) = marrow.ui_kit.split_rect(root, marrow.ui_kit.SplitAxis.Horizontal, 0.7f32)
+            let theme = marrow.windows.theme_name(marrow.windows.detect_theme())
+            let dpi = marrow.windows.dpi_scale_percent()
+            std.sys.Stdio.write_out("tool ready: theme=${theme} scale=${dpi}% inspector_w=${right.w}\n")?
+        }
+    }
+}

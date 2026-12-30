@@ -1,13 +1,18 @@
 # `templates/` — Starter Projects
 
-**Status:** Planned — Phases 6 and 8
+**Status:** Phase 8 — `game`, `desktop-tool`, and `windows-app` ready for `v0.1.0`.
 
-## Planned templates
+## Available templates
 
-- `game` — fixed-step game loop, input, audio and `gfx`
-- `desktop-tool` — cross-platform editor/tool using `ui-kit`
-- `web` — `ui.web` / WebAssembly starter
-- `windows-app` — lean Blood-only Win32 desktop app with Mica window, tray and one-command MSIX packaging
-- `winui-shell` — WinUI 3 / C# front end hosting a Blood core library via C ABI
+- [`game/`](game/README.md) — fixed-step game loop, window, OpenGL clear (`marrow.platform`, `marrow.gfx`, `marrow.engine`)
+- [`desktop-tool/`](desktop-tool/README.md) — docked inspector layout + Windows theme/DPI probe (`marrow.ui_kit`, `marrow.windows`)
+- [`windows-app/`](windows-app/README.md) — single-instance Windows desktop app + `marrow-pack.json` for `app.manifest`, MSIX `AppxManifest.xml`, and `winget.yaml`
 
-See [PLAN.md §4](../../PLAN.md#4-track-a-architecture) and [PLAN.md §7](../../PLAN.md#7-phases--exit-criteria).
+## Quickstart (< 5 min)
+
+```powershell
+Copy-Item -Recurse templates/game my-game
+cd my-game
+blood pkg lock
+blood run
+```

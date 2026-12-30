@@ -8,7 +8,7 @@ slug: index
 
 Marrow is an open-source toolkit for building games, GUI apps and Windows desktop apps in the Blood programming language. Marrow is to Blood what React is to JavaScript — a community library/framework layer built on Blood's public toolchain, not part of the language.
 
-**Community project** — not affiliated with or endorsed by the Blood team (`anomalyco/blood`). **Status:** pre-alpha — Phases 0–7 v0.1 implemented (20 Blood workspace members).
+**Community project** — not affiliated with or endorsed by the Blood team (`anomalyco/blood`). **Status:** **v0.1.0** (pre-alpha) — Phases 0–8 implemented (21 Blood workspace members).
 
 Tags: `blood-lang` · `blood-language` · `gamedev` · `gui` · `windows` · `win32` · `opengl` · `vulkan` · `bindgen` · `ffi` · `cpp-to-blood` · `wasm`
 
@@ -20,7 +20,8 @@ Tags: `blood-lang` · `blood-language` · `gamedev` · `gui` · `windows` · `wi
 - `packages/interop` & `tools/cpp2blood`: generational handle table, ABI checks, C++ skeleton/report analyzer (v0.1, Phase 4).
 - `packages/engine`, `packages/ui-kit`: fixed-step loop, generational ECS, docking, inspector, node graph, themes (v0.1, Phase 5).
 - `sys/win32`, `packages/windows`, `tools/packager`, `examples/tray-app`: DPI, dark mode/Mica, single-instance guard, `app.manifest`, MSIX `AppxManifest.xml`, `winget.yaml` (v0.1, Phase 6).
-- `showcase/voxel-architect-lite`: flagship Blood app wiring `platform`, `gfx`, `audio`, `engine`, `ui-kit`, `windows` and `packager` (v0.1, Phase 7).
+- `showcase/voxel-architect-lite`: playable 3D Minecraft-style Blood voxel world wiring every Marrow layer (v0.1.0, Phase 7).
+- `tools/site`, `templates/`: pure-Blood static site generator (`marrow-site`) and starter templates (`game`, `desktop-tool`, `windows-app`) (v0.1.0, Phase 8).
 
 ## Why Windows
 

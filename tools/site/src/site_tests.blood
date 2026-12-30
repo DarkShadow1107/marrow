@@ -1,0 +1,40 @@
+namespace tools.site
+
+test "parse_front_matter extracts title description and slug" {
+    let md = "---\ntitle: Hello\ndescription: World\nslug: hello\n---\n\n# Heading\n"
+    let p = parse_front_matter(md)
+    assert p.meta.title == "Hello"
+    assert p.meta.description == "World"
+    assert p.meta.slug == "hello"
+    assert p.body.contains("# Heading")
+}
+
+test "render_markdown converts headings lists tables and inline styles" {
+    let md = "# Title\n\n- **Bold** and `code`\n\n| A | B |\n|---|---|\n| 1 | 2 |\n"
+    let html = render_markdown(md)
+    assert html.contains("<h1>Title</h1>")
+    assert html.contains("<ul>")
+    assert html.contains("<strong>Bold</strong>")
+    assert html.contains("<code>code</code>")
+    assert html.contains("<table>")
+    assert html.contains("<th>A</th>")
+    assert html.contains("<td>1</td>")
+}
+
+test "extract_faq_items and faq_jsonld match content" {
+    let md = "# FAQ\n\n### What is Marrow?\n\nA toolkit for Blood.\n"
+    let items = extract_faq_items(md)
+    assert items.len() == 1u64
+    let ld = faq_jsonld(items)
+    assert ld.contains("\"@type\": \"FAQPage\"")
+    assert ld.contains("What is Marrow?")
+    assert ld.contains("A toolkit for Blood.")
+}
+
+test "render_html_page includes canonical url and Built with Blood footer" {
+    let p = parse_front_matter("---\ntitle: Marrow\ndescription: Toolkit\nslug: index\n---\n\n# Hi\n")
+    let html = render_html_page(p, software_jsonld())
+    assert html.contains("https://DarkShadow1107.github.io/marrow/")
+    assert html.contains("Built with Blood + Marrow")
+    assert html.contains("SoftwareSourceCode")
+}
