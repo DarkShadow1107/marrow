@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.4.2] - 2026-12-31
+
+### Added (Phase 22 — Live Postgres (`pgvector`) & Redis Adapter)
+
+- **`packages/data` (`marrow.data`, `caps: [.Net]`, zero `std.Unsafe`)**:
+  - `pg.blood`: `PgPool` (`new_pg_pool`, `pg_pool_acquire`, `pg_pool_release`), PostgreSQL v3.0 wire protocol startup packet & Simple Query (`'Q'`) builders, deterministic `format_pgvector_literal`, and transaction SQL helpers (`BEGIN`/`COMMIT`/`ROLLBACK`).
+  - `redis.blood`: RESP2/RESP3 command encoder (`encode_resp_command`), reply parser (`parse_resp_reply` for `+`, `-`, `:`, `$`, `$-1`), session/rate-limit helpers (`SET EX`, `GET`, `DEL`, `INCR`, `EXPIRE`), and live TCP `redis_exec_tcp` on `std.sys.Net`.
+- **Site & installs**: Updated `MARROW_VERSION`, interactive picker (**13 packages**), `README.md`, starter templates, and synced `site/static/` to **`v0.4.2`**.
+- **Workspace & CI**: Expanded to **38 lean Blood workspace members**; wired `marrow.data` into `ci.yml`, `linux-ci.yml`, `security-audit.yml`, and `release.yml`.
+
 ## [0.4.1] - 2026-12-31
 
 ### Added (Phase 21 — High-Level Audited Auth & Crypto)
