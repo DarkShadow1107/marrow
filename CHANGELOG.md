@@ -4,6 +4,15 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.3.2] - 2026-12-31
+
+### Added (Phase 17 — `llama.cpp` Part 1: Dynamic FFI & Updated Site Install Picker)
+
+- **`sys/llama`**: Zero-SDK dynamic loader (`LoadLibraryA("llama.dll")` / `dlopen("libllama.so")`) resolving `llama_backend_init`, `llama_backend_free`, `llama_max_devices`, `llama_supports_gpu_offload`, and `llama_supports_mmap`. Fails closed with `-100` when the shared library is absent.
+- **`packages/llama` (`marrow.llama`, zero `std.Unsafe`)**: Safe `LlamaConfig`, `LlamaRuntimeInfo`, `SamplingParams`, `default_config()`, `is_sampling_valid()`, `probe_runtime()`, and `preflight_gguf()` (full/partial GPU offload planner using `marrow.safetensors.GgufInfo`).
+- **Docs site install picker (`tools/site/src/generator.blood`)**: Updated to `MARROW_VERSION = "v0.3.2"` with all **11 Marrow packages** (`platform`, `gfx`, `audio`, `windows`, `engine`, `ui-kit`, `interop`, `auth`, `web-kit`, `safetensors`, `llama`), accurate `--allow-ffi` flags, removed outdated GLFW/miniaudio labels, and marked `brew-lite` as `v0.3.0 implemented`.
+- **Workspace & CI**: Expanded to **35 lean Blood workspace members**; wired `sys.llama` and `marrow.llama` into `ci.yml`, `linux-ci.yml`, `security-audit.yml`, and `release.yml`.
+
 ## [0.3.1] - 2026-12-31
 
 ### Added (Phase 16 — `packages/safetensors` & GGUF Model Inspector)
