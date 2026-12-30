@@ -18,6 +18,7 @@ Workspace {
         "packages/web-kit",
         "packages/safetensors",
         "packages/llama",
+        "packages/ai",
         "tools/bindgen",
         "tools/cpp2blood",
         "tools/ts2blood",

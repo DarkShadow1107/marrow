@@ -1,0 +1,115 @@
+namespace marrow.ai
+
+@derive(Copy, Eq)
+pub enum GateDecision {
+    Acquired
+    DegradeSoft200
+    Reject429
+}
+
+@derive(Copy)
+pub struct SlotGate {
+    max_slots: u32
+    active_slots: u32
+    max_queue: u32
+    queued: u32
+    max_wait_ms: u64
+}
+
+pub fn new_slot_gate(max_slots: u32, max_queue: u32, max_wait_ms: u64) -> SlotGate {
+    SlotGate {
+        max_slots: max_slots,
+        active_slots: 0u32,
+        max_queue: max_queue,
+        queued: 0u32,
+        max_wait_ms: max_wait_ms,
+    }
+}
+
+pub fn try_acquire(mut gate: SlotGate, is_sse: bool, waited_ms: u64) -> GateDecision {
+    if gate.active_slots < gate.max_slots {
+        gate.active_slots = gate.active_slots + 1u32
+        return GateDecision.Acquired
+    }
+    if is_sse {
+        return GateDecision.Reject429
+    }
+    if gate.queued >= gate.max_queue {
+        return GateDecision.Reject429
+    }
+    if waited_ms >= gate.max_wait_ms {
+        return GateDecision.DegradeSoft200
+    }
+    gate.queued = gate.queued + 1u32
+    GateDecision.DegradeSoft200
+}
+
+pub fn release_slot(mut gate: SlotGate) {
+    if gate.active_slots > 0u32 {
+        gate.active_slots = gate.active_slots - 1u32
+    }
+    if gate.queued > 0u32 {
+        gate.queued = gate.queued - 1u32
+    }
+}
+
+@derive(Copy, Eq)
+pub enum ResidencyState {
+    Unloaded
+    Loading
+    Ready
+    Busy
+    Evicting
+}
+
+pub struct ModelResidency {
+    model_id: str
+    endpoint: str
+    state: ResidencyState
+    active_requests: u32
+    last_used_ms: u64
+}
+
+pub fn new_residency(model_id: str, endpoint: str, now_ms: u64) -> ModelResidency {
+    ModelResidency {
+        model_id: model_id.clone(),
+        endpoint: endpoint.clone(),
+        state: ResidencyState.Ready,
+        active_requests: 0u32,
+        last_used_ms: now_ms,
+    }
+}
+
+pub fn can_accept_request(r: ModelResidency) -> bool {
+    r.state == ResidencyState.Ready
+}
+
+pub fn mark_busy(mut r: ModelResidency, now_ms: u64) -> bool {
+    if r.state != ResidencyState.Ready {
+        return false
+    }
+    r.state = ResidencyState.Busy
+    r.active_requests = r.active_requests + 1u32
+    r.last_used_ms = now_ms
+    true
+}
+
+pub fn mark_idle(mut r: ModelResidency, now_ms: u64) {
+    if r.active_requests > 0u32 {
+        r.active_requests = r.active_requests - 1u32
+    }
+    if r.active_requests == 0u32 && r.state == ResidencyState.Busy {
+        r.state = ResidencyState.Ready
+    }
+    r.last_used_ms = now_ms
+}
+
+pub fn is_idle_expired(r: ModelResidency, now_ms: u64, ttl_ms: u64) -> bool {
+    if r.state != ResidencyState.Ready || r.active_requests > 0u32 {
+        return false
+    }
+    if now_ms < r.last_used_ms {
+        return false
+    }
+    now_ms - r.last_used_ms >= ttl_ms
+}

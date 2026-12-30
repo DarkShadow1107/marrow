@@ -19,7 +19,7 @@ jobs:
           set -euo pipefail
           if grep -rnE "(needs|provide)\s*\{[^}]*std\.Unsafe" \
             packages/platform packages/gfx packages/audio packages/engine \
-            packages/ui-kit packages/windows packages/auth packages/web-kit packages/safetensors packages/llama examples showcase tools; then
+            packages/ui-kit packages/windows packages/auth packages/web-kit packages/safetensors packages/llama packages/ai examples showcase tools; then
             echo "::error::std.Unsafe effect found in safe package, example, showcase, or tool!"
             exit 1
           fi

@@ -1,0 +1,192 @@
+namespace marrow.ai
+
+pub struct ChatMessage {
+    role: str
+    content: str
+    image_url: str
+}
+
+pub struct ChatRequest {
+    model: str
+    messages: Vec<ChatMessage>
+    max_tokens: u32
+    temperature_milli: u32
+    stream: bool
+}
+
+pub struct SseDelta {
+    ok: bool
+    done: bool
+    content: str
+}
+
+pub fn escape_json(s: str) -> str {
+    let out = std.bytes.Bytes.new()
+    let i = 0u64
+    let n = s.len()
+    while i < n {
+        let b = s.byte(i)
+        if b == 34u8 {
+            out.push_str("\\\"")
+        } else if b == 92u8 {
+            out.push_str("\\\\")
+        } else if b == 10u8 {
+            out.push_str("\\n")
+        } else if b == 13u8 {
+            out.push_str("\\r")
+        } else if b == 9u8 {
+            out.push_str("\\t")
+        } else {
+            out.push_byte(b)
+        }
+        i = i + 1u64
+    }
+    try { out.to_str()? } catch { _ => "" }
+}
+
+fn format_temp(milli: u32) -> str {
+    let whole = milli / 1000u32
+    let frac = milli % 1000u32
+    if frac < 10u32 {
+        return "${whole}.00${frac}"
+    }
+    if frac < 100u32 {
+        return "${whole}.0${frac}"
+    }
+    "${whole}.${frac}"
+}
+
+pub fn build_chat_payload(req: ChatRequest) -> str {
+    let out = std.bytes.Bytes.new()
+    let stream_str = if req.stream { "true" } else { "false" }
+    out.push_str("{\"model\":\"${escape_json(req.model.clone())}\",\"stream\":${stream_str},\"max_tokens\":${req.max_tokens},\"temperature\":${format_temp(req.temperature_milli)},\"messages\":[")
+    let i = 0u64
+    let n = req.messages.len()
+    while i < n {
+        let m = req.messages[i].clone()
+        let comma = if i + 1u64 < n { "," } else { "" }
+        if m.image_url.len() > 0u64 {
+            out.push_str("{\"role\":\"${escape_json(m.role)}\",\"content\":[{\"type\":\"text\",\"text\":\"${escape_json(m.content)}\"},{\"type\":\"image_url\",\"image_url\":{\"url\":\"${escape_json(m.image_url)}\"}}]}${comma}")
+        } else {
+            out.push_str("{\"role\":\"${escape_json(m.role)}\",\"content\":\"${escape_json(m.content)}\"}${comma}")
+        }
+        i = i + 1u64
+    }
+    out.push_str("]}")
+    try { out.to_str()? } catch { _ => "{}" }
+}
+
+pub fn build_http1_chat_request(host: str, path: str, api_key: str, body: str, stream: bool) -> str {
+    let out = std.bytes.Bytes.new()
+    out.push_str("POST ${path} HTTP/1.1\r\n")
+    out.push_str("Host: ${host}\r\n")
+    out.push_str("Content-Type: application/json\r\n")
+    if stream {
+        out.push_str("Accept: text/event-stream\r\n")
+    } else {
+        out.push_str("Accept: application/json\r\n")
+    }
+    if api_key.len() > 0u64 {
+        out.push_str("Authorization: Bearer ${api_key}\r\n")
+    }
+    out.push_str("Content-Length: ${body.len()}\r\n")
+    out.push_str("Connection: close\r\n\r\n")
+    out.push_str(body)
+    try { out.to_str()? } catch { _ => "" }
+}
+
+fn find_substr(haystack: str, needle: str, start: u64) -> i64 {
+    let hn = haystack.len()
+    let nn = needle.len()
+    if nn == 0u64 || start + nn > hn {
+        return -1i64
+    }
+    let i = start
+    while i + nn <= hn {
+        if haystack[i..i + nn] == needle {
+            return i.to_i64()
+        }
+        i = i + 1u64
+    }
+    -1i64
+}
+
+fn read_json_str_at(s: str, start_pos: u64) -> (bool, str) {
+    let n = s.len()
+    let pos = start_pos
+    while pos < n && (s.byte(pos) == 32u8 || s.byte(pos) == 9u8) {
+        pos = pos + 1u64
+    }
+    if pos >= n || s.byte(pos) != 34u8 {
+        return (false, "")
+    }
+    pos = pos + 1u64
+    let out = std.bytes.Bytes.new()
+    while pos < n {
+        let b = s.byte(pos)
+        if b == 92u8 && pos + 1u64 < n {
+            let nxt = s.byte(pos + 1u64)
+            if nxt == 110u8 {
+                out.push_byte(10u8)
+            } else if nxt == 114u8 {
+                out.push_byte(13u8)
+            } else if nxt == 116u8 {
+                out.push_byte(9u8)
+            } else {
+                out.push_byte(nxt)
+            }
+            pos = pos + 2u64
+        } else if b == 34u8 {
+            let txt = try { out.to_str()? } catch { _ => "" }
+            return (true, txt)
+        } else {
+            out.push_byte(b)
+            pos = pos + 1u64
+        }
+    }
+    (false, "")
+}
+
+pub fn parse_sse_line(line: str) -> SseDelta {
+    let t = line.trim()
+    if !t.starts_with("data:") {
+        return SseDelta { ok: false, done: false, content: "" }
+    }
+    let payload = t[5u64..t.len()].clone().trim()
+    if payload == "[DONE]" {
+        return SseDelta { ok: true, done: true, content: "" }
+    }
+    let d_idx = find_substr(payload.clone(), "\"delta\"", 0u64)
+    let search_from = if d_idx >= 0i64 { d_idx.to_u64() } else { 0u64 }
+    let c_idx = find_substr(payload.clone(), "\"content\":", search_from)
+    if c_idx < 0i64 {
+        return SseDelta { ok: false, done: false, content: "" }
+    }
+    let (ok, text) = read_json_str_at(payload, c_idx.to_u64() + 10u64)
+    if !ok {
+        return SseDelta { ok: false, done: false, content: "" }
+    }
+    SseDelta { ok: true, done: false, content: text }
+}
+
+pub fn collect_sse_stream(raw_sse: str) -> (str, u64, bool) {
+    let lines = raw_sse.lines()
+    let out = std.bytes.Bytes.new()
+    let chunks = 0u64
+    let saw_done = false
+    let i = 0u64
+    while i < lines.len() {
+        let d = parse_sse_line(lines[i].clone())
+        if d.ok {
+            if d.done {
+                saw_done = true
+            } else {
+                out.push_str(d.content)
+                chunks = chunks + 1u64
+            }
+        }
+        i = i + 1u64
+    }
+    let text = try { out.to_str()? } catch { _ => "" }
+    (text, chunks, saw_done)
+}
