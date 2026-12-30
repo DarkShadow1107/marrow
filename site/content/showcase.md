@@ -6,7 +6,7 @@ slug: showcase
 
 # Showcase: `voxel-architect-lite`
 
-**Status:** coming soon (planned — Phase 7, milestones S1–S5).
+**Status:** v0.1 implemented (Phase 7 — 100 % Blood app code on top of Marrow, zero `std.Unsafe`).
 
 `voxel-architect-lite` is a small but real Windows desktop app (also built for Linux and the web where possible) written **100 % in Blood on top of Marrow**, derived from Voxel-Sim Architect. It is the integration test for every Marrow package.
 

@@ -20,5 +20,6 @@ Workspace {
         "examples/voxel-chunk",
         "examples/node-editor",
         "examples/tray-app",
+        "showcase/voxel-architect-lite",
     ]
 }

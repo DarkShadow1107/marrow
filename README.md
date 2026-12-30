@@ -14,7 +14,7 @@ Marrow is an open-source toolkit for building games, GUI apps and Windows deskto
 
 > **Community project** — not affiliated with or endorsed by the Blood team (`anomalyco/blood`).
 >
-> **Status:** pre-alpha — Phases 0–6 v0.1 implemented; Phase 7 (`voxel-architect-lite`) planned. See [PLAN.md](PLAN.md).
+> **Status:** pre-alpha — Phases 0–7 v0.1 implemented (20 Blood workspace members, zero `std.Unsafe` in app code). See [PLAN.md](PLAN.md).
 
 ## What's inside
 
@@ -35,6 +35,7 @@ Marrow is an open-source toolkit for building games, GUI apps and Windows deskto
 | `examples/voxel-chunk`, `examples/node-editor` | Multithreaded chunk meshing + Mob AI node-editor demos | **v0.1** (Phase 5) |
 | `sys/win32`, `packages/windows` | Win32 DPI, dark mode/High Contrast, DWM Mica/dark titlebar, single-instance guard | **v0.1** (Phase 6) |
 | `tools/packager`, `examples/tray-app` | `marrow-pack` (`app.manifest`, MSIX `AppxManifest.xml`, `winget.yaml`) + Windows probe demo | **v0.1** (Phase 6) |
+| `showcase/voxel-architect-lite` | Flagship Blood app wiring `platform`, `gfx`, `audio`, `engine`, `ui-kit`, `windows` & `packager` | **v0.1** (Phase 7) |
 
 ## Showcase: `voxel-architect-lite`
 

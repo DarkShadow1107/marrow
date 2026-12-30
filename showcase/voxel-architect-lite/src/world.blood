@@ -1,0 +1,183 @@
+namespace showcase.voxel_architect_lite
+
+@derive(Copy, Eq)
+pub enum Biome {
+    Polar
+    Desert
+    Forest
+    Mountains
+    Volcano
+    Plains
+}
+
+@derive(Copy, Eq)
+pub struct RlePair {
+    block_type: u8
+    count: u32
+}
+
+@derive(Copy)
+pub struct ChunkJob {
+    seed: u64
+    cx: i32
+    cz: i32
+}
+
+@derive(Copy)
+pub struct ChunkSummary {
+    cx: i32
+    cz: i32
+    biome: Biome
+    solid_voxels: u64
+    visible_faces: u64
+    rle_pairs: u64
+}
+
+@overflow(wrap)
+pub fn hash2d(seed: u64, x: i32, z: i32) -> u64 {
+    let h = seed ^ (x.to_u64() * 0x9E3779B97F4A7C15u64) ^ (z.to_u64() * 0xBF58476D1CE4E5B9u64)
+    h = (h ^ (h >> 30u64)) * 0xBF58476D1CE4E5B9u64
+    h = (h ^ (h >> 27u64)) * 0x94D049BB133111EBu64
+    h ^ (h >> 31u64)
+}
+
+pub fn classify_biome(seed: u64, cx: i32, cz: i32) -> Biome {
+    let h = hash2d(seed, cx, cz) % 6u64
+    match h {
+        0u64 => Biome.Polar
+        1u64 => Biome.Desert
+        2u64 => Biome.Forest
+        3u64 => Biome.Mountains
+        4u64 => Biome.Volcano
+        _ => Biome.Plains
+    }
+}
+
+pub fn rle_compress(data: Vec<u8>) -> Vec<RlePair> {
+    let out: Vec<RlePair> = Vec.new()
+    let n = data.len()
+    if n == 0u64 {
+        return out
+    }
+    let cur = data[0u64]
+    let count = 1u32
+    let i = 1u64
+    while i < n {
+        let b = data[i]
+        if b == cur {
+            count = count + 1u32
+        } else {
+            out.push(RlePair { block_type: cur, count: count })
+            cur = b
+            count = 1u32
+        }
+        i = i + 1u64
+    }
+    out.push(RlePair { block_type: cur, count: count })
+    out
+}
+
+pub fn rle_decompress(pairs: Vec<RlePair>) -> Vec<u8> {
+    let out: Vec<u8> = Vec.new()
+    for p in pairs {
+        let i = 0u32
+        while i < p.count {
+            out.push(p.block_type)
+            i = i + 1u32
+        }
+    }
+    out
+}
+
+fn column_height(seed: u64, wx: i32, wz: i32, biome: Biome) -> i32 {
+    let noise = (hash2d(seed, wx, wz) & 7u64).to_i32()
+    let base = match biome {
+        .Polar => 5i32
+        .Desert => 4i32
+        .Forest => 6i32
+        .Mountains => 8i32
+        .Volcano => 7i32
+        .Plains => 5i32
+    }
+    std.num.clamp<i32>(base + noise, 1i32, 15i32)
+}
+
+fn block_at(blocks: Vec<u8>, x: i32, y: i32, z: i32) -> u8 {
+    if x < 0i32 || x >= 16i32 || y < 0i32 || y >= 16i32 || z < 0i32 || z >= 16i32 {
+        return 0u8
+    }
+    let idx = (x * 256i32 + z * 16i32 + y).to_u64()
+    blocks[idx]
+}
+
+pub fn generate_chunk(job: ChunkJob) -> ChunkSummary {
+    let biome = classify_biome(job.seed, job.cx, job.cz)
+    let surface_block = match biome {
+        .Polar => 4u8
+        .Desert => 3u8
+        .Forest => 2u8
+        .Mountains => 1u8
+        .Volcano => 5u8
+        .Plains => 2u8
+    }
+
+    let blocks: Vec<u8> = Vec.with_capacity(4096u64)
+    let solid = 0u64
+    let x = 0i32
+    while x < 16i32 {
+        let z = 0i32
+        while z < 16i32 {
+            let h = column_height(job.seed, job.cx * 16i32 + x, job.cz * 16i32 + z, biome)
+            let y = 0i32
+            while y < 16i32 {
+                if y < h {
+                    blocks.push(1u8)
+                    solid = solid + 1u64
+                } else if y == h {
+                    blocks.push(surface_block)
+                    solid = solid + 1u64
+                } else if y <= 5i32 {
+                    blocks.push(6u8)
+                    solid = solid + 1u64
+                } else {
+                    blocks.push(0u8)
+                }
+                y = y + 1i32
+            }
+            z = z + 1i32
+        }
+        x = x + 1i32
+    }
+
+    let faces = 0u64
+    let mx = 0i32
+    while mx < 16i32 {
+        let mz = 0i32
+        while mz < 16i32 {
+            let my = 0i32
+            while my < 16i32 {
+                if block_at(blocks, mx, my, mz) != 0u8 {
+                    if block_at(blocks, mx + 1i32, my, mz) == 0u8 { faces = faces + 1u64 }
+                    if block_at(blocks, mx - 1i32, my, mz) == 0u8 { faces = faces + 1u64 }
+                    if block_at(blocks, mx, my + 1i32, mz) == 0u8 { faces = faces + 1u64 }
+                    if block_at(blocks, mx, my - 1i32, mz) == 0u8 { faces = faces + 1u64 }
+                    if block_at(blocks, mx, my, mz + 1i32) == 0u8 { faces = faces + 1u64 }
+                    if block_at(blocks, mx, my, mz - 1i32) == 0u8 { faces = faces + 1u64 }
+                }
+                my = my + 1i32
+            }
+            mz = mz + 1i32
+        }
+        mx = mx + 1i32
+    }
+
+    let compressed = rle_compress(blocks)
+    ChunkSummary {
+        cx: job.cx,
+        cz: job.cz,
+        biome: biome,
+        solid_voxels: solid,
+        visible_faces: faces,
+        rle_pairs: compressed.len(),
+    }
+}

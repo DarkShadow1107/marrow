@@ -1,0 +1,103 @@
+namespace showcase.voxel_architect_lite
+
+fn render_scene(w: i32, h: i32, tick: u64) needs { sys.opengl.Gl } {
+    marrow.gfx.set_viewport(0i32, 0i32, w, h)
+    let pulse = (tick % 60u64).to_f32() / 60.0f32
+    marrow.gfx.clear(marrow.gfx.Color.rgb(0.08f32 + pulse * 0.05f32, 0.12f32 + pulse * 0.08f32, 0.20f32 + pulse * 0.12f32))
+
+    let a = marrow.gfx.Vertex2D { x: -0.75f32, y: -0.55f32, color: marrow.gfx.Color.rgb(0.24f32, 0.56f32, 0.30f32) }
+    let b = marrow.gfx.Vertex2D { x: 0.75f32, y: -0.55f32, color: marrow.gfx.Color.rgb(0.18f32, 0.42f32, 0.26f32) }
+    let c = marrow.gfx.Vertex2D { x: 0.0f32, y: 0.55f32, color: marrow.gfx.Color.rgb(0.88f32, 0.92f32, 0.96f32) }
+    marrow.gfx.draw_triangle_2d(a, b, c)
+}
+
+pub fn main() fails { std.sys.IoError, marrow.platform.PlatformError, marrow.gfx.GfxError, marrow.windows.Win32Error } {
+    provide { std.sys.Host } {
+        provide { std.tasks.PoolTasks } {
+            provide { sys.win32.Win32 } {
+                provide { sys.miniaudio.Miniaudio } {
+                    provide { sys.glfw.Glfw } {
+                        provide { sys.opengl.Gl } {
+                            let args = std.os.args()
+                            let headless = false
+                            for arg in args {
+                                if arg == "--headless" {
+                                    headless = true
+                                }
+                            }
+
+                            let dpi = marrow.windows.system_dpi()
+                            let theme = marrow.windows.theme_name(marrow.windows.detect_theme())
+                            let guard = marrow.windows.acquire_single_instance("marrow_voxel_architect_lite")?
+                            defer guard.release()
+
+                            let seed = 1337u64
+                            let jobs: Vec<ChunkJob> = Vec.new()
+                            let cx = 0i32
+                            while cx < 4i32 {
+                                let cz = 0i32
+                                while cz < 4i32 {
+                                    jobs.push(ChunkJob { seed: seed, cx: cx, cz: cz })
+                                    cz = cz + 1i32
+                                }
+                                cx = cx + 1i32
+                            }
+                            let summaries = std.tasks.par_map(jobs, generate_chunk)
+                            let total_solid = 0u64
+                            let total_faces = 0u64
+                            let total_rle = 0u64
+                            for s in summaries {
+                                total_solid = total_solid + s.solid_voxels
+                                total_faces = total_faces + s.visible_faces
+                                total_rle = total_rle + s.rle_pairs
+                            }
+
+                            let ecs = marrow.engine.World.new()
+                            let _m1 = ecs.spawn()
+                            let _m2 = ecs.spawn()
+                            let _m3 = ecs.spawn()
+                            let stepper = marrow.engine.FixedStepper.new(marrow.engine.LoopConfig {})
+                            let editor = build_editor(seed, 4i64, theme)
+                            let audio_ver = marrow.audio.backend_version()
+
+                            marrow.platform.init()?
+                            defer marrow.platform.shutdown()
+
+                            let win = marrow.platform.open_window(marrow.platform.WindowConfig {
+                                title: "Voxel-Sim Architect Lite (Blood + Marrow)",
+                                width: 1280i32,
+                                height: 720i32,
+                                visible: !headless,
+                            })?
+                            defer marrow.platform.close_window(win)
+
+                            if headless {
+                                let i = 0i32
+                                while i < 3i32 {
+                                    let _steps = stepper.step(0.0166667)
+                                    let sz = marrow.platform.framebuffer_size(win)
+                                    render_scene(sz.width, sz.height, stepper.tick)
+                                    marrow.platform.swap_buffers(win)
+                                    marrow.platform.poll_events()
+                                    i = i + 1i32
+                                }
+                                marrow.gfx.finish()
+                                marrow.gfx.check_error()?
+                                std.sys.Stdio.write_out("voxel-architect-lite: chunks=${summaries.len()} solid=${total_solid} faces=${total_faces} rle=${total_rle} mobs=${ecs.alive_count()} nodes=${editor.ai_graph.node_count()} audio=${audio_ver} dpi=${dpi} theme=${theme} gl=ok\n")?
+                                return
+                            }
+
+                            while !marrow.platform.should_close(win) {
+                                let _steps = stepper.step(0.0166667)
+                                let sz = marrow.platform.framebuffer_size(win)
+                                render_scene(sz.width, sz.height, stepper.tick)
+                                marrow.platform.swap_buffers(win)
+                                marrow.platform.poll_events()
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

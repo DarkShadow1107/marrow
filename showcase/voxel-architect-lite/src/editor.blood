@@ -1,0 +1,35 @@
+namespace showcase.voxel_architect_lite
+
+pub struct EditorState {
+    inspector: marrow.ui_kit.InspectorModel
+    ai_graph: marrow.ui_kit.NodeGraph
+    viewport: marrow.ui_kit.Rect
+    sidebar: marrow.ui_kit.Rect
+}
+
+pub fn build_editor(seed: u64, render_dist: i64, theme_label: str) -> EditorState {
+    let root = marrow.ui_kit.Rect { x: 0.0f32, y: 0.0f32, w: 1280.0f32, h: 720.0f32 }
+    let (viewport, sidebar) = marrow.ui_kit.split_rect(root, marrow.ui_kit.SplitAxis.Horizontal, 0.75f32)
+
+    let inspector = marrow.ui_kit.InspectorModel.new("Voxel World Settings")
+    inspector.add_field(marrow.ui_kit.PropField { name: "Seed", value: marrow.ui_kit.PropValue.Int(seed.to_i64()) })
+    inspector.add_field(marrow.ui_kit.PropField { name: "Render Distance", value: marrow.ui_kit.PropValue.Int(render_dist) })
+    inspector.add_field(marrow.ui_kit.PropField { name: "Theme", value: marrow.ui_kit.PropValue.Text(theme_label.clone()), read_only: true })
+    inspector.add_field(marrow.ui_kit.PropField { name: "Biomes", value: marrow.ui_kit.PropValue.Int(6i64), read_only: true })
+
+    let ai_graph = marrow.ui_kit.NodeGraph.new()
+    let sensor = ai_graph.add_node("Sensor", 40.0f32, 100.0f32)
+    let wander = ai_graph.add_node("Wander", 260.0f32, 20.0f32)
+    let avoid = ai_graph.add_node("AvoidLava", 260.0f32, 100.0f32)
+    let follow = ai_graph.add_node("FollowPlayer", 260.0f32, 180.0f32)
+    let _c1 = ai_graph.connect(sensor, 0u32, wander, 0u32)
+    let _c2 = ai_graph.connect(sensor, 1u32, avoid, 0u32)
+    let _c3 = ai_graph.connect(sensor, 2u32, follow, 0u32)
+
+    EditorState {
+        inspector: move inspector,
+        ai_graph: move ai_graph,
+        viewport: viewport,
+        sidebar: sidebar,
+    }
+}

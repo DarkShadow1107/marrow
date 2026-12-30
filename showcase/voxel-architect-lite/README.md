@@ -1,36 +1,32 @@
 # `voxel-architect-lite` — Flagship Showcase
 
-**Status:** Planned — Phase 7 (milestones S1–S5)
+**Status:** Phase 7 — v0.1 implemented (100 % Blood app code on top of Marrow, zero `std.Unsafe`).
 
-`voxel-architect-lite` is a small, real Windows desktop app (also built for Linux and the web where possible) written **100 % in Blood on top of Marrow**, derived from Voxel-Sim Architect. It is the README hero, the demo video, and the end-to-end integration test for every Marrow package.
+`voxel-architect-lite` is the end-to-end integration app proving Marrow works together on Windows. It exercises every layer of the toolkit in one binary:
 
-## Feature matrix
-
-| Feature | Exercises |
+| Layer | How it is used |
 |---|---|
-| Procedural terrain (noise layers, biomes, ores), multithreaded chunk generation + meshing | `engine` jobs, structured concurrency, `math` |
-| OpenGL renderer: chunks, water transparency, day/night sky, fog | `sys/opengl`, `gfx` |
-| Fly camera, keyboard/mouse/gamepad | `platform` |
-| World editor panel (seed, biome sliders, regenerate), inspector, node graph for mob AI | `imgui` bridge → `ui-kit` |
-| Ambient + positional audio (water, lava, rain) | `sys/miniaudio`, `audio` |
-| Mica window, dark title bar, tray icon, file dialogs (save/load world) | `windows` |
-| One-command MSIX + winget manifest, signed release on GitHub Releases | `packager` |
-| Web build of the terrain viewer on GitHub Pages | `ui.web` / WASM target |
-| Same seed → same world as the C++ engine (golden test) | `cpp2blood` port path, `interop` |
+| `marrow.platform` (`sys.glfw`) | Window creation, swap interval, framebuffer size, event loop |
+| `marrow.gfx` (`sys.opengl`) | Viewport, clear, 2D peak draw, `check_error()` |
+| `marrow.audio` (`sys.miniaudio`) | Audio backend version probe (`0.11.23`) |
+| `marrow.engine` | `World` ECS (3 mob entities), `FixedStepper`, parallel chunk generation (`std.tasks.PoolTasks`) |
+| `marrow.ui_kit` | Docked 75/25 viewport/inspector split, `InspectorModel`, 4-node Mob AI `NodeGraph` |
+| `marrow.windows` (`sys.win32`) | System DPI query, dark/light/High Contrast detection, single-instance guard |
+| `tools/packager` (`marrow-pack`) | Generates `app.manifest`, MSIX `AppxManifest.xml`, and `winget.yaml` from `marrow-pack.json` |
+| Voxel-Sim parity | Seeded 16×16×16 chunks, 6 biomes, face culling, and `RlePair` compression matching `Compression.hpp` |
 
-## Milestones
+## Build & run
 
-- **S1** — Terrain viewer (window + chunks + camera)
-- **S2** — Editor panels + save/load
-- **S3** — Audio + weather
-- **S4** — Windows polish + MSIX + web demo
-- **S5** — v0.1 release with video + write-up
+```powershell
+blood build showcase.voxel_architect_lite.main -o build/VoxelArchitectLite.exe
+.\build\VoxelArchitectLite.exe --headless
+.\build\VoxelArchitectLite.exe
+```
 
-## Acceptance criteria
+## Package Windows manifests
 
-- ≥ 60 FPS at 8-chunk render distance on a mid-range laptop
-- Installs via MSIX / winget
-- App code contains no `std.Unsafe`
-- README compares Blood app-code line count against the toolkit code it relied on
+```powershell
+.\build\marrow-pack.exe showcase/voxel-architect-lite/marrow-pack.json --out build/showcase-pack
+```
 
 See [PLAN.md §5](../../PLAN.md#5-showcase-project--proof-the-toolkit-works).

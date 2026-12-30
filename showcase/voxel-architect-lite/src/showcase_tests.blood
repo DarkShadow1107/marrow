@@ -1,0 +1,57 @@
+namespace showcase.voxel_architect_lite
+
+test "rle compress and decompress roundtrip" {
+    let data: Vec<u8> = Vec.new()
+    data.push(1u8)
+    data.push(1u8)
+    data.push(1u8)
+    data.push(2u8)
+    data.push(0u8)
+    data.push(0u8)
+    data.push(0u8)
+    data.push(0u8)
+
+    let pairs = rle_compress(data)
+    assert pairs.len() == 3u64
+    assert pairs[0u64].block_type == 1u8
+    assert pairs[0u64].count == 3u32
+    assert pairs[2u64].block_type == 0u8
+    assert pairs[2u64].count == 4u32
+
+    let back = rle_decompress(pairs)
+    assert back.len() == data.len()
+    assert back[0u64] == 1u8
+    assert back[3u64] == 2u8
+    assert back[7u64] == 0u8
+}
+
+test "seeded chunk generation is deterministic and parallel" {
+    provide { std.tasks.PoolTasks } {
+        let jobs: Vec<ChunkJob> = Vec.new()
+        jobs.push(ChunkJob { seed: 42u64, cx: 0i32, cz: 0i32 })
+        jobs.push(ChunkJob { seed: 42u64, cx: 1i32, cz: 0i32 })
+        jobs.push(ChunkJob { seed: 42u64, cx: 0i32, cz: 1i32 })
+        jobs.push(ChunkJob { seed: 42u64, cx: 1i32, cz: 1i32 })
+
+        let a = std.tasks.par_map(jobs, generate_chunk)
+        let b = std.tasks.par_map(jobs, generate_chunk)
+        assert a.len() == 4u64
+        let i = 0u64
+        while i < 4u64 {
+            assert a[i].solid_voxels == b[i].solid_voxels
+            assert a[i].visible_faces == b[i].visible_faces
+            assert a[i].rle_pairs == b[i].rle_pairs
+            assert a[i].rle_pairs < 4096u64
+            i = i + 1u64
+        }
+    }
+}
+
+test "editor state wires docking, inspector, and mob ai graph" {
+    let ed = build_editor(1337u64, 8i64, "Dark")
+    assert ed.viewport.w == 960.0f32
+    assert ed.sidebar.w == 320.0f32
+    assert ed.inspector.field_count() == 4u64
+    assert ed.ai_graph.node_count() == 4u64
+    assert ed.ai_graph.link_count() == 3u64
+}

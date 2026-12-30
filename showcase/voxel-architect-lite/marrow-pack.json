@@ -1,0 +1,13 @@
+{
+  "app_name": "VoxelArchitectLite",
+  "display_name": "Voxel-Sim Architect Lite",
+  "publisher": "CN=DarkShadow1107",
+  "publisher_display_name": "LayerlineStudio",
+  "version": "0.1.0.0",
+  "executable": "VoxelArchitectLite.exe",
+  "description": "Flagship Blood showcase app built on top of the Marrow toolkit.",
+  "homepage": "https://DarkShadow1107.github.io/marrow/showcase.html",
+  "license": "MIT",
+  "installer_url": "https://github.com/DarkShadow1107/marrow/releases/download/v0.1.0/VoxelArchitectLite.msix",
+  "installer_sha256": ""
+}
