@@ -26,8 +26,6 @@ jobs:
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
-        with:
-          enablement: true
 
       # When the Blood static site generator exists (see site/SITE-PLAN.md),
       # run it here and upload site/dist instead of site/static.
