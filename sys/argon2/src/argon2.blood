@@ -1,0 +1,46 @@
+namespace sys.argon2
+
+pub extern service Argon2 {
+    fn is_available_raw() -> i32 = "marrow_argon2_is_available"
+    fn recommended_t_cost() -> u32 = "marrow_argon2_recommended_t_cost"
+    fn recommended_m_cost() -> u32 = "marrow_argon2_recommended_m_cost"
+    fn recommended_parallelism() -> u32 = "marrow_argon2_recommended_parallelism"
+    fn hash_encoded_raw(
+        t_cost: u32,
+        m_cost: u32,
+        parallelism: u32,
+        pwd: std.ffi.Ptr<u8>,
+        pwdlen: u64,
+        salt: std.ffi.Ptr<u8>,
+        saltlen: u64,
+        hashlen: u64,
+        encoded: std.ffi.Ptr<u8>,
+        encodedlen: u64
+    ) -> i32 = "marrow_argon2_hash_encoded"
+    fn verify_raw(encoded: std.ffi.Ptr<u8>, pwd: std.ffi.Ptr<u8>, pwdlen: u64) -> i32 = "marrow_argon2_verify"
+}
+
+pub fn is_available() -> bool needs { Argon2 } {
+    Argon2.is_available_raw() != 0i32
+}
+
+pub fn recommended_t_cost() -> u32 needs { Argon2 } {
+    Argon2.recommended_t_cost()
+}
+
+pub fn recommended_m_cost() -> u32 needs { Argon2 } {
+    Argon2.recommended_m_cost()
+}
+
+pub fn recommended_parallelism() -> u32 needs { Argon2 } {
+    Argon2.recommended_parallelism()
+}
+
+test "argon2 OWASP defaults and safe probe" {
+    provide { Argon2 } {
+        assert recommended_t_cost() == 3u32
+        assert recommended_m_cost() == 65536u32
+        assert recommended_parallelism() == 1u32
+        let _avail = is_available()
+    }
+}

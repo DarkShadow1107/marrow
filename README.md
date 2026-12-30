@@ -1,6 +1,6 @@
 # <img src="site/static/assets/marrow-icon.svg" alt="Marrow icon" width="32" height="32" align="absmiddle"> Marrow
 
-[![Release v0.2.4](https://img.shields.io/badge/release-v0.2.4-blue.svg)](https://github.com/DarkShadow1107/marrow/releases/tag/v0.2.4)
+[![Release v0.2.5](https://img.shields.io/badge/release-v0.2.5-blue.svg)](https://github.com/DarkShadow1107/marrow/releases/tag/v0.2.5)
 [![Blood v0.0.28](https://img.shields.io/badge/Blood-v0.0.28-a61e2a.svg)](https://github.com/anomalyco/blood)
 [![CI](https://github.com/DarkShadow1107/marrow/actions/workflows/ci.yml/badge.svg)](https://github.com/DarkShadow1107/marrow/actions/workflows/ci.yml)
 [![Docs](https://img.shields.io/badge/docs-GitHub%20Pages-blue.svg)](https://DarkShadow1107.github.io/marrow/)
@@ -26,7 +26,7 @@ Marrow is an open-source toolkit for building games, GUI apps and Windows deskto
 
 > **Community project** — not affiliated with or endorsed by the Blood team (`anomalyco/blood`).
 >
-> **Status:** **v0.2.4** (pre-alpha) — **0 third-party C/C++ libraries**, direct Win32+WGL+WinMM+DPAPI shims, **GL 3.3+ loader + greedy meshing/AO**, **zero-SDK dynamic Vulkan loader (`sys/vulkan`)**, **live Blood WebAssembly island (`marrow-island.wasm`)**, **25 lean Blood workspace members**, 4 native Windows 11 showcases (`Voxel-Sim Architect Lite`, `Marrow Pulse`, `Marrow Files`, `Marrow Desk`), starter templates, and Blood-generated GitHub Pages site. See [PLAN.md](PLAN.md), [docs/ECOSYSTEM.md](docs/ECOSYSTEM.md), and [CHANGELOG.md](CHANGELOG.md).
+> **Status:** **v0.2.5** (pre-alpha) — **0 third-party C/C++ libraries**, direct Win32+WGL+WinMM+DPAPI shims, **GL 3.3+ loader + greedy meshing/AO**, **zero-SDK dynamic Vulkan loader (`sys/vulkan`)**, **audited crypto/auth bridge (`sys/argon2`, `sys/sodium`, `packages/auth`) + `tools/ts2blood` + `templates/caddy-blood`**, **live Blood WebAssembly island (`marrow-island.wasm`)**, **29 lean Blood workspace members**, 4 native Windows 11 showcases (`Voxel-Sim Architect Lite`, `Marrow Pulse`, `Marrow Files`, `Marrow Desk`), starter templates, and Blood-generated GitHub Pages site. See [PLAN.md](PLAN.md), [docs/ECOSYSTEM.md](docs/ECOSYSTEM.md), and [CHANGELOG.md](CHANGELOG.md).
 
 ## Install with `blood pkg`
 
@@ -113,7 +113,9 @@ Add this badge to any app built with Marrow templates or packages:
 | `sys/win32`, `packages/windows` | Win32 DPI, dark mode/High Contrast, DWM Mica/dark titlebar, single-instance guard | **v0.1** (Phase 6) |
 | `tools/packager`, `examples/tray-app` | `marrow-pack` (`app.manifest`, MSIX `AppxManifest.xml`, `winget.yaml`) + Windows probe demo | **v0.1** (Phase 6) |
 | `showcase/voxel-architect-lite` | Playable 3D Minecraft-style Blood voxel world wiring every Marrow layer | **v0.1.0** (Phase 7) |
-| `tools/site`, `templates/*` | Pure-Blood static site generator (`marrow-site`) + `game`, `desktop-tool`, `windows-app` templates | **v0.1.0** (Phase 8) |
+| `tools/site`, `templates/*` | Pure-Blood static site generator (`marrow-site`) + `game`, `desktop-tool`, `windows-app`, `caddy-blood` templates | **v0.1.0 / v0.2.5** (Phases 8, 13) |
+| `sys/argon2`, `sys/sodium`, `packages/auth` | Zero-SDK dynamic Argon2id/libsodium shims + zero-`std.Unsafe` OWASP policy & readiness probes | **v0.2.5** (Phase 13) |
+| `tools/ts2blood` | `marrow-ts2blood`: NestJS controller/DTO/validator scanner emitting Blood route skeletons + hazard report | **v0.2.5** (Phase 13) |
 
 ## Showcase: `voxel-architect-lite`
 

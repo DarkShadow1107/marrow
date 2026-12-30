@@ -1,0 +1,15 @@
+Package {
+    name: "sys.sodium"
+    ffi: .Some { value: Ffi {
+        symbols: ["marrow_sodium_*"]
+        common: Link {
+            c_sources: ["csrc/sodium_shim.c"]
+        }
+        windows: Link {
+            libs: ["kernel32"]
+        }
+        linux: Link {
+            libs: ["dl"]
+        }
+    } }
+}

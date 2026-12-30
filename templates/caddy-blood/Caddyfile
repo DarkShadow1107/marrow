@@ -1,0 +1,46 @@
+# Strangler-pattern Caddyfile for Blood + Marrow backends
+# Terminates TLS 1.3 outside Blood (Blood's std.crypto/tls are pre-alpha and unaudited).
+
+{
+    admin off
+    servers {
+        protocols h1 h2 h3
+    }
+}
+
+api.example.com {
+    # Security headers
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        -Server
+    }
+
+    # New Blood + Marrow API routes
+    handle_path /api/v2/* {
+        reverse_proxy blood-api:8080
+    }
+
+    # Existing NestJS / Node.js routes (migrate one prefix at a time)
+    handle /api/legacy/* {
+        reverse_proxy legacy-nest:3000
+    }
+
+    # Example mTLS internal endpoint (uncomment with real CA cert):
+    # @internal path /internal/*
+    # handle @internal {
+    #     tls {
+    #         client_auth {
+    #             mode require_and_verify
+    #             trusted_ca_cert_file /certs/internal-ca.pem
+    #         }
+    #     }
+    #     reverse_proxy blood-api:8081
+    # }
+
+    handle {
+        respond "Marrow + Caddy strangler proxy ready" 200
+    }
+}
