@@ -1,6 +1,6 @@
 # Migrating TypeScript (Next.js + NestJS) → Blood
 
-> **Status:** **Phases 13–14 shipped (`v0.2.5`–`v0.2.6`)** — `tools/ts2blood` (`marrow-ts2blood`), `sys/argon2`, `sys/sodium`, `packages/auth`, `templates/caddy-blood`, `packages/web-kit` (`marrow.web_kit`), and `examples/ssr-app` are live on **Blood `v0.0.28`**. Phase 15 (`showcase/brew-lite`) remains planned in [PLAN.md](../PLAN.md).
+> **Status:** **Phases 13–15 shipped (`v0.2.5`–`v0.3.0`)** — `tools/ts2blood` (`marrow-ts2blood`), `sys/argon2`, `sys/sodium`, `packages/auth`, `templates/caddy-blood`, `packages/web-kit` (`marrow.web_kit`), `examples/ssr-app`, and `showcase/brew-lite` are live on **Blood `v0.0.28`**. See [PLAN.md](../PLAN.md) for the upcoming `v0.3.x` AI & Python-gateway track (Phases 16–19).
 
 Can Blood replace a full-stack **TypeScript + Next.js + NestJS** project (such as a simpler version of **Filspresso**: catalog, pricing, cart, orders, auth, PostgreSQL/SQLite, Redis caching, rate limits, PDF/CSV exports, and SSR pages)?
 

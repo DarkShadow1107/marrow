@@ -1,0 +1,194 @@
+namespace showcase.brew_lite
+
+pub struct CoffeeProduct {
+    sku: str
+    slug: str
+    name: str
+    origin: str
+    roast: str
+    price_cents: i64
+    stock: i64
+}
+
+pub struct CartItem {
+    sku: str
+    qty: i64
+}
+
+pub struct Order {
+    id: u64
+    email: str
+    subtotal_cents: i64
+    vat_cents: i64
+    total_cents: i64
+    item_count: i64
+}
+
+pub struct Store {
+    products: Vec<CoffeeProduct>
+    cart: Vec<CartItem>
+    orders: Vec<Order>
+    next_order_id: u64
+}
+
+pub fn seed_store() -> Store {
+    let products: Vec<CoffeeProduct> = [
+        CoffeeProduct {
+            sku: "BRW-ESP-01",
+            slug: "house-espresso",
+            name: "House Espresso Blend",
+            origin: "Brazil / Colombia",
+            roast: "Medium-Dark",
+            price_cents: 1450i64,
+            stock: 42i64,
+        },
+        CoffeeProduct {
+            sku: "BRW-ETH-02",
+            slug: "ethiopia-yirgacheffe",
+            name: "Ethiopia Yirgacheffe",
+            origin: "Ethiopia",
+            roast: "Light",
+            price_cents: 1890i64,
+            stock: 24i64,
+        },
+        CoffeeProduct {
+            sku: "BRW-COL-03",
+            slug: "colombia-huila",
+            name: "Colombia Huila Reserve",
+            origin: "Colombia",
+            roast: "Medium",
+            price_cents: 1650i64,
+            stock: 31i64,
+        },
+        CoffeeProduct {
+            sku: "BRW-DEC-04",
+            slug: "decaf-swiss-water",
+            name: "Decaf Swiss Water",
+            origin: "Peru",
+            roast: "Medium",
+            price_cents: 1520i64,
+            stock: 19i64,
+        },
+        CoffeeProduct {
+            sku: "BRW-FLT-05",
+            slug: "v60-filter-pack",
+            name: "V60 Unbleached Filter Pack",
+            origin: "Japan",
+            roast: "Accessory",
+            price_cents: 790i64,
+            stock: 80i64,
+        },
+    ]
+    Store {
+        products: products,
+        cart: [],
+        orders: [],
+        next_order_id: 1001u64,
+    }
+}
+
+pub fn find_by_slug(store: Store, slug: str) -> i64 {
+    let i = 0u64
+    let n = store.products.len()
+    while i < n {
+        if store.products[i].slug == slug {
+            return i.to_i64()
+        }
+        i = i + 1u64
+    }
+    -1i64
+}
+
+pub fn find_by_sku(store: Store, sku: str) -> i64 {
+    let i = 0u64
+    let n = store.products.len()
+    while i < n {
+        if store.products[i].sku == sku {
+            return i.to_i64()
+        }
+        i = i + 1u64
+    }
+    -1i64
+}
+
+pub fn add_to_cart(mut store: Store, sku: str, qty: i64) -> bool {
+    if qty <= 0i64 {
+        return false
+    }
+    let pidx = find_by_sku(store.clone(), sku.clone())
+    if pidx < 0i64 {
+        return false
+    }
+    let i = 0u64
+    while i < store.cart.len() {
+        if store.cart[i].sku == sku {
+            store.cart[i].qty = store.cart[i].qty + qty
+            return true
+        }
+        i = i + 1u64
+    }
+    store.cart.push(CartItem { sku: sku.clone(), qty: qty })
+    true
+}
+
+pub fn cart_subtotal_cents(store: Store) -> i64 {
+    let total = 0i64
+    let i = 0u64
+    while i < store.cart.len() {
+        let item = store.cart[i].clone()
+        let pidx = find_by_sku(store.clone(), item.sku.clone())
+        if pidx >= 0i64 {
+            let p = store.products[pidx.to_u64()].clone()
+            total = total + (p.price_cents * item.qty)
+        }
+        i = i + 1u64
+    }
+    total
+}
+
+pub fn cart_item_count(store: Store) -> i64 {
+    let cnt = 0i64
+    let i = 0u64
+    while i < store.cart.len() {
+        cnt = cnt + store.cart[i].qty
+        i = i + 1u64
+    }
+    cnt
+}
+
+pub fn place_order(mut store: Store, email: str) -> u64 {
+    if store.cart.len() == 0u64 {
+        return 0u64
+    }
+    let sub = Money { cents: cart_subtotal_cents(store.clone()) }
+    let vat = money_vat_9pct(sub)
+    let tot = money_add(sub, vat)
+    let count = cart_item_count(store.clone())
+    let id = store.next_order_id
+    store.next_order_id = id + 1u64
+    store.orders.push(Order {
+        id: id,
+        email: email.clone(),
+        subtotal_cents: sub.cents,
+        vat_cents: vat.cents,
+        total_cents: tot.cents,
+        item_count: count,
+    })
+    store.cart = []
+    id
+}
+
+pub fn find_order(store: Store, id: u64) -> i64 {
+    let i = 0u64
+    while i < store.orders.len() {
+        if store.orders[i].id == id {
+            return i.to_i64()
+        }
+        i = i + 1u64
+    }
+    -1i64
+}
+
+pub fn sql_schema() -> str {
+    "CREATE TABLE IF NOT EXISTS products (\n  sku TEXT PRIMARY KEY,\n  slug TEXT UNIQUE NOT NULL,\n  name TEXT NOT NULL,\n  origin TEXT NOT NULL,\n  roast TEXT NOT NULL,\n  price_cents BIGINT NOT NULL,\n  stock BIGINT NOT NULL\n);\n\nCREATE TABLE IF NOT EXISTS orders (\n  id BIGINT PRIMARY KEY,\n  email TEXT NOT NULL,\n  subtotal_cents BIGINT NOT NULL,\n  vat_cents BIGINT NOT NULL,\n  total_cents BIGINT NOT NULL,\n  item_count BIGINT NOT NULL,\n  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()\n);\n\nCREATE TABLE IF NOT EXISTS order_items (\n  order_id BIGINT NOT NULL REFERENCES orders(id),\n  sku TEXT NOT NULL REFERENCES products(sku),\n  qty BIGINT NOT NULL,\n  PRIMARY KEY (order_id, sku)\n);\n"
+}

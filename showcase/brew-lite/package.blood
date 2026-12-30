@@ -1,0 +1,8 @@
+Package {
+    name: "showcase.brew_lite"
+    entry: "showcase.brew_lite.main"
+    deps: [
+        Dep { name: "marrow.web_kit" }
+        Dep { name: "marrow.auth", allow_ffi: true }
+    ]
+}

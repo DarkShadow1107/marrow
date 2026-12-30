@@ -1,0 +1,100 @@
+namespace showcase.brew_lite
+
+pub fn main() {
+    provide { std.sys.Host } {
+        let store = seed_store()
+        let tok = "brew-csrf-demo"
+
+        let r_health = handle_request(mut store, marrow.web_kit.Request {
+            method: marrow.web_kit.HttpMethod.Get,
+            path: "/health",
+            query: "",
+            body: "",
+            headers: [],
+        }, tok)
+        let r_cat = handle_request(mut store, marrow.web_kit.Request {
+            method: marrow.web_kit.HttpMethod.Get,
+            path: "/api/catalog",
+            query: "",
+            body: "",
+            headers: [],
+        }, tok)
+        let _r_home = handle_request(mut store, marrow.web_kit.Request {
+            method: marrow.web_kit.HttpMethod.Get,
+            path: "/",
+            query: "",
+            body: "",
+            headers: [],
+        }, tok)
+        let _r_item = handle_request(mut store, marrow.web_kit.Request {
+            method: marrow.web_kit.HttpMethod.Get,
+            path: "/catalog/house-espresso",
+            query: "",
+            body: "",
+            headers: [],
+        }, tok)
+        let r_bad = handle_request(mut store, marrow.web_kit.Request {
+            method: marrow.web_kit.HttpMethod.Post,
+            path: "/actions/cart-add",
+            query: "",
+            body: "sku=BRW-ESP-01&qty=2",
+            headers: [],
+        }, tok)
+        let r_add = handle_request(mut store, marrow.web_kit.Request {
+            method: marrow.web_kit.HttpMethod.Post,
+            path: "/actions/cart-add",
+            query: "",
+            body: "_csrf=brew-csrf-demo&sku=BRW-ESP-01&qty=2",
+            headers: [],
+        }, tok)
+        let _r_cart = handle_request(mut store, marrow.web_kit.Request {
+            method: marrow.web_kit.HttpMethod.Get,
+            path: "/cart",
+            query: "",
+            body: "",
+            headers: [],
+        }, tok)
+        let r_chk = handle_request(mut store, marrow.web_kit.Request {
+            method: marrow.web_kit.HttpMethod.Post,
+            path: "/actions/checkout",
+            query: "",
+            body: "_csrf=brew-csrf-demo&email=alex@example.com",
+            headers: [],
+        }, tok)
+
+        let total_str = if store.orders.len() > 0u64 {
+            format_eur(Money { cents: store.orders[0u64].total_cents })
+        } else {
+            "EUR 0.00"
+        }
+
+        // 1,000-request SSR + JSON in-process micro-benchmark
+        let t0 = std.perf.now_ns()
+        let iters = 1000u64
+        let i = 0u64
+        while i < iters {
+            let _a = handle_request(mut store, marrow.web_kit.Request {
+                method: marrow.web_kit.HttpMethod.Get,
+                path: "/",
+                query: "",
+                body: "",
+                headers: [],
+            }, tok)
+            let _b = handle_request(mut store, marrow.web_kit.Request {
+                method: marrow.web_kit.HttpMethod.Get,
+                path: "/api/catalog",
+                query: "",
+                body: "",
+                headers: [],
+            }, tok)
+            i = i + 1u64
+        }
+        let elapsed_ns = std.perf.now_ns() - t0
+        let total_reqs = iters * 2u64
+        let avg_us = elapsed_ns / (total_reqs * 1000u64)
+
+        try {
+            std.sys.Stdio.write_out("brew-lite: health=${r_health.status} catalog=${r_cat.status} csrf_reject=${r_bad.status} cart_add=${r_add.status} checkout=${r_chk.status} total=${total_str} avg_us=${avg_us} zero_node=true\n")?
+        } catch { _ => () }
+    }
+}

@@ -1,0 +1,81 @@
+namespace showcase.brew_lite
+
+test "exact integer money math and 9% VAT half-up rounding" {
+    let sub = money_mul(Money { cents: 1450i64 }, 2i64)
+    assert sub.cents == 2900i64
+    let vat = money_vat_9pct(sub)
+    assert vat.cents == 261i64
+    let tot = money_add(sub, vat)
+    assert tot.cents == 3161i64
+    assert format_eur(tot) == "EUR 31.61"
+    assert format_eur(Money { cents: 705i64 }) == "EUR 7.05"
+}
+
+test "full SSR catalog, CSRF guard, cart and checkout flow" {
+    let store = seed_store()
+    let tok = "sec-tok"
+
+    let h = handle_request(mut store, marrow.web_kit.Request {
+        method: marrow.web_kit.HttpMethod.Get,
+        path: "/health",
+        query: "",
+        body: "",
+        headers: [],
+    }, tok)
+    assert h.status == 200u16
+    assert h.body.contains("\"zero_node\":true")
+
+    let bad = handle_request(mut store, marrow.web_kit.Request {
+        method: marrow.web_kit.HttpMethod.Post,
+        path: "/actions/cart-add",
+        query: "",
+        body: "sku=BRW-ESP-01&qty=2",
+        headers: [],
+    }, tok)
+    assert bad.status == 403u16
+
+    let add = handle_request(mut store, marrow.web_kit.Request {
+        method: marrow.web_kit.HttpMethod.Post,
+        path: "/actions/cart-add",
+        query: "",
+        body: "_csrf=sec-tok&sku=BRW-ESP-01&qty=2",
+        headers: [],
+    }, tok)
+    assert add.status == 303u16
+    assert marrow.web_kit.header_get(add.headers, "Location") == "/cart"
+
+    let chk = handle_request(mut store, marrow.web_kit.Request {
+        method: marrow.web_kit.HttpMethod.Post,
+        path: "/actions/checkout",
+        query: "",
+        body: "_csrf=sec-tok&email=buyer@example.com",
+        headers: [],
+    }, tok)
+    assert chk.status == 303u16
+    assert marrow.web_kit.header_get(chk.headers, "Location") == "/orders/1001"
+
+    let ord = handle_request(mut store, marrow.web_kit.Request {
+        method: marrow.web_kit.HttpMethod.Get,
+        path: "/orders/1001",
+        query: "",
+        body: "",
+        headers: [],
+    }, tok)
+    assert ord.status == 200u16
+    assert ord.body.contains("EUR 31.61")
+}
+
+test "unknown catalog slug and XSS attempt return safe 404" {
+    let store = seed_store()
+    let res = handle_request(mut store, marrow.web_kit.Request {
+        method: marrow.web_kit.HttpMethod.Get,
+        path: "/catalog/<script>",
+        query: "",
+        body: "",
+        headers: [],
+    }, "tok")
+    assert res.status == 404u16
+    assert !res.body.contains("<script>")
+    assert res.body.contains("&lt;script&gt;")
+    assert sql_schema().contains("CREATE TABLE IF NOT EXISTS orders")
+}
