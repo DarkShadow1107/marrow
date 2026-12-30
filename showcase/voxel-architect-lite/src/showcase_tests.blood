@@ -88,3 +88,15 @@ test "editor state wires docking, inspector, and mob ai graph" {
     assert ed.ai_graph.node_count() == 4u64
     assert ed.ai_graph.link_count() == 3u64
 }
+
+test "greedy meshing reduces quad count vs naive face culling" {
+    let m = build_chunk_mesh(ChunkJob { seed: 1337u64, cx: 0i32, cz: 0i32 })
+    let naive = naive_face_count(m.blocks)
+    assert m.quads.len() < naive
+}
+
+test "frustum culling keeps chunks ahead and rejects chunks behind" {
+    let cam = FlyCamera { x: 8.0f32, y: 20.0f32, z: 8.0f32, yaw: 0.0f32, pitch: 0.0f32 }
+    assert is_chunk_in_frustum(0i32, -4i32, cam)
+    assert !is_chunk_in_frustum(0i32, 4i32, cam)
+}

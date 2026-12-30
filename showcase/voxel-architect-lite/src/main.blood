@@ -1,22 +1,30 @@
 namespace showcase.voxel_architect_lite
 
+fn shade_color(base: marrow.gfx.Color, factor: f32) -> marrow.gfx.Color {
+    marrow.gfx.Color.rgb(base.r * factor, base.g * factor, base.b * factor)
+}
+
 fn draw_chunk_mesh(mesh: ChunkMesh) needs { sys.opengl.Gl } {
     marrow.gfx.begin_quads()
     for q in mesh.quads {
         let x0 = q.x
         let y0 = q.y
         let z0 = q.z
-        let x1 = x0 + 1.0f32
+        let x1 = x0 + q.w
         let y1 = y0 + 1.0f32
-        let z1 = z0 + 1.0f32
+        let z1 = z0 + q.h
         let col = block_color(q.block_type, q.dir)
+        let c0 = shade_color(col, q.ao0)
+        let c1 = shade_color(col, q.ao1)
+        let c2 = shade_color(col, q.ao2)
+        let c3 = shade_color(col, q.ao3)
         match q.dir {
-            0u8 => marrow.gfx.emit_quad_3d(x1, y0, z1, x1, y0, z0, x1, y1, z0, x1, y1, z1, col)
-            1u8 => marrow.gfx.emit_quad_3d(x0, y0, z0, x0, y0, z1, x0, y1, z1, x0, y1, z0, col)
-            2u8 => marrow.gfx.emit_quad_3d(x0, y1, z1, x1, y1, z1, x1, y1, z0, x0, y1, z0, col)
-            3u8 => marrow.gfx.emit_quad_3d(x0, y0, z0, x1, y0, z0, x1, y0, z1, x0, y0, z1, col)
-            4u8 => marrow.gfx.emit_quad_3d(x0, y0, z1, x1, y0, z1, x1, y1, z1, x0, y1, z1, col)
-            _ => marrow.gfx.emit_quad_3d(x1, y0, z0, x0, y0, z0, x0, y1, z0, x1, y1, z0, col)
+            0u8 => marrow.gfx.emit_quad_3d_ao(x0 + 1.0f32, y0, z1, c0, x0 + 1.0f32, y0, z0, c1, x0 + 1.0f32, y1, z0, c2, x0 + 1.0f32, y1, z1, c3)
+            1u8 => marrow.gfx.emit_quad_3d_ao(x0, y0, z0, c0, x0, y0, z1, c1, x0, y1, z1, c2, x0, y1, z0, c3)
+            2u8 => marrow.gfx.emit_quad_3d_ao(x0, y1, z1, c0, x1, y1, z1, c1, x1, y1, z0, c2, x0, y1, z0, c3)
+            3u8 => marrow.gfx.emit_quad_3d_ao(x0, y0, z0, c3, x1, y0, z0, c2, x1, y0, z1, c1, x0, y0, z1, c0)
+            4u8 => marrow.gfx.emit_quad_3d_ao(x0, y0, z1, c0, x1, y0, z1, c1, x1, y1, z1, c2, x0, y1, z1, c3)
+            _ => marrow.gfx.emit_quad_3d_ao(x1, y0, z0, c0, x0, y0, z0, c1, x0, y1, z0, c2, x1, y1, z0, c3)
         }
     }
     marrow.gfx.end_quads()
@@ -36,7 +44,9 @@ fn render_world(w: i32, h: i32, cam: FlyCamera, world: ChunkWorld, tick: u64, sh
     marrow.gfx.set_perspective(70.0, aspect, 0.1, 220.0)
     marrow.gfx.set_camera(cam.x, cam.y, cam.z, cam.yaw, cam.pitch)
     for m in world.chunks {
-        draw_chunk_mesh(m)
+        if is_chunk_in_frustum(m.summary.cx, m.summary.cz, cam) {
+            draw_chunk_mesh(m)
+        }
     }
     if show_crosshair {
         marrow.gfx.draw_crosshair(w, h)
@@ -136,6 +146,7 @@ pub fn main() fails { std.sys.IoError, marrow.platform.PlatformError, marrow.gfx
                             defer marrow.platform.close_window(win)
 
                             marrow.gfx.enable_3d()
+                            let gl3_ok = marrow.gfx.init_gl3()
 
                             if video_dir.len() > 0u64 {
                                 std.sys.Fs.make_dir_all(video_dir)?
@@ -225,7 +236,7 @@ pub fn main() fails { std.sys.IoError, marrow.platform.PlatformError, marrow.gfx
                                 }
                                 marrow.gfx.finish()
                                 marrow.gfx.check_error()?
-                                std.sys.Stdio.write_out("voxel-architect-lite: infinite-3d chunks=${world.chunk_count()} solid=${total_solid} quads=${total_faces} rle=${total_rle} mobs=${ecs.alive_count()} nodes=${editor.ai_graph.node_count()} audio=${audio_ver} dpi=${dpi} theme=${theme} gl=ok\n")?
+                                std.sys.Stdio.write_out("voxel-architect-lite: infinite-3d chunks=${world.chunk_count()} solid=${total_solid} greedy_quads=${total_faces} rle=${total_rle} mobs=${ecs.alive_count()} nodes=${editor.ai_graph.node_count()} audio=${audio_ver} dpi=${dpi} theme=${theme} gl3=${gl3_ok} gl=ok\n")?
                                 return
                             }
 

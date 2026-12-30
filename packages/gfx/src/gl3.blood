@@ -1,0 +1,45 @@
+namespace marrow.gfx
+
+@derive(Copy, Eq)
+pub struct ShaderProgram {
+    priv id: u32
+}
+
+pub fn ShaderProgram.is_valid(p: ShaderProgram) -> bool {
+    p.id != 0u32
+}
+
+pub fn init_gl3() -> bool needs { sys.opengl.Gl } {
+    sys.opengl.Gl.gl3_init() != 0i32
+}
+
+pub fn compile_program(vs: str, fs: str) -> ShaderProgram needs { sys.opengl.Gl } fails { GfxError } {
+    let vb = std.bytes.of_str(vs)
+    let fb = std.bytes.of_str(fs)
+    let id = sys.opengl.Gl.gl3_compile_program_raw(vb, fb)
+    if id == 0u32 {
+        fail GfxError { code: 1u32 }
+    }
+    ShaderProgram { id: id }
+}
+
+pub fn use_program(p: ShaderProgram) needs { sys.opengl.Gl } {
+    sys.opengl.Gl.gl3_use_program(p.id)
+}
+
+pub fn delete_program(p: ShaderProgram) needs { sys.opengl.Gl } {
+    sys.opengl.Gl.gl3_delete_program(p.id)
+}
+
+pub fn set_uniform_1f(p: ShaderProgram, name: str, val: f32) needs { sys.opengl.Gl } {
+    let nb = std.bytes.of_str(name)
+    sys.opengl.Gl.gl3_set_uniform_1f_raw(p.id, nb, val)
+}
+
+pub fn default_voxel_vertex_shader() -> str {
+    "#version 330 core\nlayout(location = 0) in vec3 aPos;\nlayout(location = 1) in vec3 aColor;\nlayout(location = 2) in float aAo;\nuniform mat4 uMvp;\nout vec3 vColor;\nout float vAo;\nvoid main() {\n  vColor = aColor;\n  vAo = aAo;\n  gl_Position = uMvp * vec4(aPos, 1.0);\n}\n"
+}
+
+pub fn default_voxel_fragment_shader() -> str {
+    "#version 330 core\nin vec3 vColor;\nin float vAo;\nout vec4 FragColor;\nvoid main() {\n  FragColor = vec4(vColor * vAo, 1.0);\n}\n"
+}

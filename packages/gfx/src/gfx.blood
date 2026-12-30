@@ -124,6 +124,22 @@ pub fn emit_quad_3d(
     sys.opengl.Gl.vertex3f(x3, y3, z3)
 }
 
+pub fn emit_quad_3d_ao(
+    x0: f32, y0: f32, z0: f32, c0: Color,
+    x1: f32, y1: f32, z1: f32, c1: Color,
+    x2: f32, y2: f32, z2: f32, c2: Color,
+    x3: f32, y3: f32, z3: f32, c3: Color,
+) needs { sys.opengl.Gl } {
+    sys.opengl.Gl.color3f(c0.r, c0.g, c0.b)
+    sys.opengl.Gl.vertex3f(x0, y0, z0)
+    sys.opengl.Gl.color3f(c1.r, c1.g, c1.b)
+    sys.opengl.Gl.vertex3f(x1, y1, z1)
+    sys.opengl.Gl.color3f(c2.r, c2.g, c2.b)
+    sys.opengl.Gl.vertex3f(x2, y2, z2)
+    sys.opengl.Gl.color3f(c3.r, c3.g, c3.b)
+    sys.opengl.Gl.vertex3f(x3, y3, z3)
+}
+
 pub fn set_fog(color: Color, density: f32) needs { sys.opengl.Gl } {
     sys.opengl.Gl.set_fog(color.r, color.g, color.b, density)
 }

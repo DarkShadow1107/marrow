@@ -41,6 +41,12 @@ pub extern service Gl {
     fn draw_crosshair(w: i32, h: i32) = "marrow_gl_draw_crosshair"
     fn draw_text_2d_raw(w: i32, h: i32, x: f32, y: f32, scale: f32, r: f32, g: f32, b: f32, text: [u8]) = "marrow_gl_draw_text_2d"
     fn save_bmp_raw(w: i32, h: i32, path: [u8]) -> i32 = "marrow_gl_save_bmp"
+    fn gl3_init() -> i32 = "marrow_gl3_init"
+    fn gl3_compile_program_raw(vs: [u8], fs: [u8]) -> u32 = "marrow_gl3_compile_program"
+    fn gl3_use_program(prog: u32) = "marrow_gl3_use_program"
+    fn gl3_delete_program(prog: u32) = "marrow_gl3_delete_program"
+    fn gl3_delete_vbo(vbo: u32) = "marrow_gl3_delete_vbo"
+    fn gl3_set_uniform_1f_raw(prog: u32, name: [u8], val: f32) = "marrow_gl3_set_uniform_1f"
 }
 
 test "opengl core constants" {

@@ -4,7 +4,7 @@ pub const SITE_BASE: str = "https://DarkShadow1107.github.io/marrow/"
 pub const REPO_URL: str = "https://github.com/DarkShadow1107/marrow"
 
 pub fn software_jsonld() -> str {
-    "  <script type=\"application/ld+json\">\n  {\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"SoftwareSourceCode\",\n    \"name\": \"Marrow (Blood Programming Language Toolkit)\",\n    \"applicationCategory\": \"DeveloperApplication\",\n    \"operatingSystem\": \"Windows, Linux, macOS, WebAssembly\",\n    \"description\": \"Marrow is an open-source software toolkit for building games, GUI apps and Windows 11 desktop apps in the Blood programming language (not medical bone marrow).\",\n    \"codeRepository\": \"${REPO_URL}\",\n    \"programmingLanguage\": \"Blood\",\n    \"license\": \"https://opensource.org/licenses/MIT\",\n    \"image\": \"${SITE_BASE}assets/media/og-marrow.png\",\n    \"author\": { \"@type\": \"Person\", \"name\": \"Alexandru Gabriel\" }\n  }\n  </script>\n"
+    "  <script type=\"application/ld+json\">\n  {\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"WebSite\",\n    \"name\": \"Marrow\",\n    \"alternateName\": \"Marrow Blood Toolkit\",\n    \"url\": \"${SITE_BASE}\"\n  }\n  </script>\n  <script type=\"application/ld+json\">\n  {\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"SoftwareSourceCode\",\n    \"name\": \"Marrow (Blood Programming Language Toolkit)\",\n    \"applicationCategory\": \"DeveloperApplication\",\n    \"operatingSystem\": \"Windows, Linux, macOS, WebAssembly\",\n    \"description\": \"Marrow is an open-source software toolkit for building games, GUI apps and Windows 11 desktop apps in the Blood programming language (not medical bone marrow).\",\n    \"codeRepository\": \"${REPO_URL}\",\n    \"programmingLanguage\": \"Blood\",\n    \"license\": \"https://opensource.org/licenses/MIT\",\n    \"image\": \"${SITE_BASE}assets/media/og-marrow.png\",\n    \"author\": { \"@type\": \"Person\", \"name\": \"Alexandru Gabriel\" }\n  }\n  </script>\n"
 }
 
 pub fn faq_jsonld(items: Vec<FaqItem>) -> str {
@@ -42,7 +42,11 @@ fn page_head(title: str, desc: str, canonical: str, extra_jsonld: str) -> str {
     out.push_str("  <title>${t_esc}</title>\n")
     out.push_str("  <meta name=\"description\" content=\"${d_esc}\">\n")
     out.push_str("  <meta name=\"keywords\" content=\"blood-lang, blood programming language, marrow toolkit, gamedev, gui, windows desktop apps, win32, opengl, vulkan, ffi, bindgen, cpp2blood\">\n")
+    out.push_str("  <link rel=\"icon\" href=\"favicon.ico\" sizes=\"48x48\">\n")
+    out.push_str("  <link rel=\"icon\" type=\"image/png\" sizes=\"48x48\" href=\"favicon-48x48.png\">\n")
+    out.push_str("  <link rel=\"icon\" type=\"image/png\" sizes=\"192x192\" href=\"favicon-192x192.png\">\n")
     out.push_str("  <link rel=\"icon\" type=\"image/svg+xml\" href=\"assets/marrow-icon.svg\">\n")
+    out.push_str("  <link rel=\"apple-touch-icon\" sizes=\"180x180\" href=\"apple-touch-icon.png\">\n")
     out.push_str("  <link rel=\"canonical\" href=\"${canonical}\">\n")
     out.push_str("  <meta property=\"og:type\" content=\"website\">\n")
     out.push_str("  <meta property=\"og:title\" content=\"${t_esc}\">\n")

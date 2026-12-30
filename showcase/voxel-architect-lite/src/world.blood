@@ -65,8 +65,14 @@ pub struct QuadFace {
     x: f32
     y: f32
     z: f32
+    w: f32 = 1.0f32
+    h: f32 = 1.0f32
     dir: u8
     block_type: u8
+    ao0: f32 = 1.0f32
+    ao1: f32 = 1.0f32
+    ao2: f32 = 1.0f32
+    ao3: f32 = 1.0f32
 }
 
 pub struct ChunkMesh {
@@ -235,47 +241,15 @@ fn choose_ore(seed: u64, wx: i32, wy: i32, wz: i32) -> u8 {
 
 pub fn remesh_chunk(cx: i32, cz: i32, biome: Biome, move blocks: Vec<u8>) -> ChunkMesh {
     let solid = 0u64
-    let quads: Vec<QuadFace> = Vec.new()
-    let base_wx = cx * CHUNK_W
-    let base_wz = cz * CHUNK_W
-    let mx = 0i32
-    while mx < CHUNK_W {
-        let mz = 0i32
-        while mz < CHUNK_W {
-            let my = 0i32
-            while my < CHUNK_H {
-                let b = get_block(blocks, mx, my, mz)
-                if b != BLK_AIR {
-                    solid = solid + 1u64
-                    let fx = (base_wx + mx).to_f32()
-                    let fy = my.to_f32()
-                    let fz = (base_wz + mz).to_f32()
-                    if get_block(blocks, mx + 1i32, my, mz) == BLK_AIR {
-                        quads.push(QuadFace { x: fx, y: fy, z: fz, dir: 0u8, block_type: b })
-                    }
-                    if get_block(blocks, mx - 1i32, my, mz) == BLK_AIR {
-                        quads.push(QuadFace { x: fx, y: fy, z: fz, dir: 1u8, block_type: b })
-                    }
-                    if get_block(blocks, mx, my + 1i32, mz) == BLK_AIR {
-                        quads.push(QuadFace { x: fx, y: fy, z: fz, dir: 2u8, block_type: b })
-                    }
-                    if get_block(blocks, mx, my - 1i32, mz) == BLK_AIR {
-                        quads.push(QuadFace { x: fx, y: fy, z: fz, dir: 3u8, block_type: b })
-                    }
-                    if get_block(blocks, mx, my, mz + 1i32) == BLK_AIR {
-                        quads.push(QuadFace { x: fx, y: fy, z: fz, dir: 4u8, block_type: b })
-                    }
-                    if get_block(blocks, mx, my, mz - 1i32) == BLK_AIR {
-                        quads.push(QuadFace { x: fx, y: fy, z: fz, dir: 5u8, block_type: b })
-                    }
-                }
-                my = my + 1i32
-            }
-            mz = mz + 1i32
+    let i = 0u64
+    let n = blocks.len()
+    while i < n {
+        if blocks[i] != BLK_AIR {
+            solid = solid + 1u64
         }
-        mx = mx + 1i32
+        i = i + 1u64
     }
-
+    let quads = build_greedy_quads(cx, cz, blocks)
     let face_count = quads.len()
     let compressed = rle_compress(blocks)
     let summary = ChunkSummary {

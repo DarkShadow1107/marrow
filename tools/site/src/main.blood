@@ -28,6 +28,11 @@ pub fn main() fails { std.sys.IoError, std.Malformed } {
         let style_css = std.sys.Fs.read_text("site/static/assets/style.css")?
         let icon_svg = std.sys.Fs.read_text("site/static/assets/marrow-icon.svg")?
 
+        let fav_ico = std.sys.Fs.read("site/static/favicon.ico")?
+        let fav_48 = std.sys.Fs.read("site/static/favicon-48x48.png")?
+        let fav_192 = std.sys.Fs.read("site/static/favicon-192x192.png")?
+        let apple_ico = std.sys.Fs.read("site/static/apple-touch-icon.png")?
+
         let p_faq = parse_front_matter(faq_md)
         let p_roadmap = parse_front_matter(roadmap_md)
 
@@ -40,12 +45,16 @@ pub fn main() fails { std.sys.IoError, std.Malformed } {
         std.sys.write_text("site/dist/404.html", render_404_html())?
         std.sys.write_text("site/dist/assets/style.css", style_css)?
         std.sys.write_text("site/dist/assets/marrow-icon.svg", icon_svg)?
+        std.sys.Fs.write("site/dist/favicon.ico", fav_ico)?
+        std.sys.Fs.write("site/dist/favicon-48x48.png", fav_48)?
+        std.sys.Fs.write("site/dist/favicon-192x192.png", fav_192)?
+        std.sys.Fs.write("site/dist/apple-touch-icon.png", apple_ico)?
         std.sys.write_text("site/dist/.nojekyll", "\n")?
         std.sys.write_text("site/dist/robots.txt", render_robots_txt())?
         std.sys.write_text("site/dist/sitemap.xml", render_sitemap_xml())?
         std.sys.write_text("site/dist/llms.txt", render_llms_txt())?
         std.sys.write_text("site/dist/llms-full.txt", "${index_md}\n\n---\n\n${faq_md}\n\n---\n\n${roadmap_md}\n\n---\n\n${showcase_md}\n")?
 
-        std.sys.Stdio.write_out("built site in site/dist (12 files + media assets)\n")?
+        std.sys.Stdio.write_out("built site in site/dist (16 files + media assets)\n")?
     }
 }
