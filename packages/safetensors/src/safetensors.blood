@@ -1,0 +1,410 @@
+namespace marrow.safetensors
+
+pub fn read_u32_le(data: Vec<u8>, off: u64) -> u32 {
+    if off + 4u64 > data.len() {
+        return 0u32
+    }
+    data[off].to_u32()
+        | (data[off + 1u64].to_u32() << 8u32)
+        | (data[off + 2u64].to_u32() << 16u32)
+        | (data[off + 3u64].to_u32() << 24u32)
+}
+
+pub fn read_u64_le(data: Vec<u8>, off: u64) -> u64 {
+    if off + 8u64 > data.len() {
+        return 0u64
+    }
+    data[off].to_u64()
+        | (data[off + 1u64].to_u64() << 8u64)
+        | (data[off + 2u64].to_u64() << 16u64)
+        | (data[off + 3u64].to_u64() << 24u64)
+        | (data[off + 4u64].to_u64() << 32u64)
+        | (data[off + 5u64].to_u64() << 40u64)
+        | (data[off + 6u64].to_u64() << 48u64)
+        | (data[off + 7u64].to_u64() << 56u64)
+}
+
+pub fn dtype_byte_size(dtype: str) -> u64 {
+    match dtype {
+        "BOOL" => 1u64
+        "U8" => 1u64
+        "I8" => 1u64
+        "F8_E4M3" => 1u64
+        "F8_E5M2" => 1u64
+        "F16" => 2u64
+        "BF16" => 2u64
+        "I16" => 2u64
+        "U16" => 2u64
+        "F32" => 4u64
+        "I32" => 4u64
+        "U32" => 4u64
+        "F64" => 8u64
+        "I64" => 8u64
+        "U64" => 8u64
+        _ => 0u64
+    }
+}
+
+pub struct TensorInfo {
+    name: str
+    dtype: str
+    shape: Vec<u64>
+    data_start: u64
+    data_end: u64
+    byte_len: u64
+}
+
+pub struct SafetensorsHeader {
+    ok: bool
+    error: str
+    header_len: u64
+    data_base: u64
+    total_tensor_bytes: u64
+    tensors: Vec<TensorInfo>
+}
+
+fn err_header(msg: str) -> SafetensorsHeader {
+    SafetensorsHeader {
+        ok: false,
+        error: msg.clone(),
+        header_len: 0u64,
+        data_base: 0u64,
+        total_tensor_bytes: 0u64,
+        tensors: [],
+    }
+}
+
+fn skip_ws(s: str, start_pos: u64) -> u64 {
+    let pos = start_pos
+    let n = s.len()
+    while pos < n {
+        let b = s.byte(pos)
+        if b == 32u8 || b == 9u8 || b == 10u8 || b == 13u8 {
+            pos = pos + 1u64
+        } else {
+            break
+        }
+    }
+    pos
+}
+
+fn parse_json_str(s: str, start_pos: u64) -> (bool, str, u64) {
+    let pos = start_pos
+    let n = s.len()
+    if pos >= n || s.byte(pos) != 34u8 {
+        return (false, "", pos)
+    }
+    pos = pos + 1u64
+    let out = std.bytes.Bytes.new()
+    while pos < n {
+        let b = s.byte(pos)
+        if b == 92u8 && pos + 1u64 < n {
+            let nxt = s.byte(pos + 1u64)
+            out.push_byte(nxt)
+            pos = pos + 2u64
+        } else if b == 34u8 {
+            let txt = try { out.to_str()? } catch { _ => "" }
+            return (true, txt, pos + 1u64)
+        } else {
+            out.push_byte(b)
+            pos = pos + 1u64
+        }
+    }
+    (false, "", pos)
+}
+
+fn parse_json_u64(s: str, start_pos: u64) -> (bool, u64, u64) {
+    let pos = start_pos
+    let n = s.len()
+    pos = skip_ws(s, pos)
+    let start = pos
+    let val = 0u64
+    while pos < n {
+        let b = s.byte(pos)
+        if b >= 48u8 && b <= 57u8 {
+            val = val * 10u64 + (b - 48u8).to_u64()
+            pos = pos + 1u64
+        } else {
+            break
+        }
+    }
+    if pos == start {
+        return (false, 0u64, pos)
+    }
+    (true, val, pos)
+}
+
+fn parse_u64_array(s: str, start_pos: u64) -> (bool, Vec<u64>, u64) {
+    let pos = start_pos
+    let arr: Vec<u64> = []
+    pos = skip_ws(s, pos)
+    if pos >= s.len() || s.byte(pos) != 91u8 {
+        return (false, arr, pos)
+    }
+    pos = skip_ws(s, pos + 1u64)
+    if pos < s.len() && s.byte(pos) == 93u8 {
+        return (true, arr, pos + 1u64)
+    }
+    while pos < s.len() {
+        let (ok, num, np) = parse_json_u64(s, pos)
+        if !ok {
+            return (false, arr, np)
+        }
+        arr.push(num)
+        pos = skip_ws(s, np)
+        if pos < s.len() && s.byte(pos) == 44u8 {
+            pos = skip_ws(s, pos + 1u64)
+        } else if pos < s.len() && s.byte(pos) == 93u8 {
+            return (true, arr, pos + 1u64)
+        } else {
+            return (false, arr, pos)
+        }
+    }
+    (false, arr, pos)
+}
+
+fn skip_json_value(s: str, start_pos: u64) -> (bool, u64) {
+    let pos = skip_ws(s, start_pos)
+    let n = s.len()
+    if pos >= n {
+        return (false, pos)
+    }
+    let b = s.byte(pos)
+    if b == 34u8 {
+        let (ok, _t, np) = parse_json_str(s, pos)
+        return (ok, np)
+    }
+    if b == 123u8 || b == 91u8 {
+        let depth = 1i64
+        pos = pos + 1u64
+        while pos < n && depth > 0i64 {
+            let c = s.byte(pos)
+            if c == 34u8 {
+                let (ok, _t, np) = parse_json_str(s, pos)
+                if !ok {
+                    return (false, np)
+                }
+                pos = np
+            } else if c == 123u8 || c == 91u8 {
+                depth = depth + 1i64
+                pos = pos + 1u64
+            } else if c == 125u8 || c == 93u8 {
+                depth = depth - 1i64
+                pos = pos + 1u64
+            } else {
+                pos = pos + 1u64
+            }
+        }
+        return (depth == 0i64, pos)
+    }
+    while pos < n {
+        let c = s.byte(pos)
+        if c == 44u8 || c == 125u8 || c == 93u8 {
+            break
+        }
+        pos = pos + 1u64
+    }
+    (true, pos)
+}
+
+pub fn parse_safetensors(data: Vec<u8>) -> SafetensorsHeader {
+    if data.len() < 8u64 {
+        return err_header("truncated safetensors: fewer than 8 bytes")
+    }
+    let header_len = read_u64_le(data.clone(), 0u64)
+    if header_len == 0u64 {
+        return err_header("invalid safetensors: zero header length")
+    }
+    if header_len > 104857600u64 {
+        return err_header("invalid safetensors: header exceeds 100 MiB cap")
+    }
+    if 8u64 + header_len > data.len() {
+        return err_header("truncated safetensors: header extends past file end")
+    }
+
+    let hdr_bytes = std.bytes.Bytes.new()
+    let hi = 0u64
+    while hi < header_len {
+        hdr_bytes.push_byte(data[8u64 + hi])
+        hi = hi + 1u64
+    }
+    let json = try { hdr_bytes.to_str()? } catch { _ => return err_header("invalid UTF-8 in safetensors header") }
+    let data_base = 8u64 + header_len
+    let avail_data = data.len() - data_base
+
+    let pos = skip_ws(json, 0u64)
+    if pos >= json.len() || json.byte(pos) != 123u8 {
+        return err_header("invalid safetensors JSON: expected '{'")
+    }
+    pos = skip_ws(json, pos + 1u64)
+
+    let tensors: Vec<TensorInfo> = []
+    let total_tensor_bytes = 0u64
+
+    while pos < json.len() {
+        if json.byte(pos) == 125u8 {
+            break
+        }
+        let (k_ok, key, kp) = parse_json_str(json, pos)
+        if !k_ok {
+            return err_header("invalid safetensors JSON: expected key string")
+        }
+        pos = skip_ws(json, kp)
+        if pos >= json.len() || json.byte(pos) != 58u8 {
+            return err_header("invalid safetensors JSON: expected ':'")
+        }
+        pos = skip_ws(json, pos + 1u64)
+
+        if key == "__metadata__" {
+            let (s_ok, sp) = skip_json_value(json, pos)
+            if !s_ok {
+                return err_header("invalid safetensors JSON: malformed __metadata__")
+            }
+            pos = skip_ws(json, sp)
+        } else {
+            if pos >= json.len() || json.byte(pos) != 123u8 {
+                return err_header("invalid safetensors JSON: expected tensor object")
+            }
+            pos = skip_ws(json, pos + 1u64)
+            let dtype = ""
+            let shape: Vec<u64> = []
+            let off_start = 0u64
+            let off_end = 0u64
+            let has_offsets = false
+
+            while pos < json.len() {
+                if json.byte(pos) == 125u8 {
+                    pos = skip_ws(json, pos + 1u64)
+                    break
+                }
+                let (fk_ok, fkey, fkp) = parse_json_str(json, pos)
+                if !fk_ok {
+                    return err_header("invalid safetensors JSON: expected tensor field key")
+                }
+                pos = skip_ws(json, fkp)
+                if pos >= json.len() || json.byte(pos) != 58u8 {
+                    return err_header("invalid safetensors JSON: expected ':' in tensor object")
+                }
+                pos = skip_ws(json, pos + 1u64)
+
+                if fkey == "dtype" {
+                    let (d_ok, dval, dp) = parse_json_str(json, pos)
+                    if !d_ok {
+                        return err_header("invalid safetensors JSON: malformed dtype")
+                    }
+                    dtype = dval
+                    pos = skip_ws(json, dp)
+                } else if fkey == "shape" {
+                    let (sh_ok, shval, shp) = parse_u64_array(json, pos)
+                    if !sh_ok {
+                        return err_header("invalid safetensors JSON: malformed shape")
+                    }
+                    shape = shval
+                    pos = skip_ws(json, shp)
+                } else if fkey == "data_offsets" {
+                    let (o_ok, oval, op) = parse_u64_array(json, pos)
+                    if !o_ok || oval.len() != 2u64 {
+                        return err_header("invalid safetensors JSON: malformed data_offsets")
+                    }
+                    off_start = oval[0u64]
+                    off_end = oval[1u64]
+                    has_offsets = true
+                    pos = skip_ws(json, op)
+                } else {
+                    let (sk_ok, skp) = skip_json_value(json, pos)
+                    if !sk_ok {
+                        return err_header("invalid safetensors JSON: unknown tensor field")
+                    }
+                    pos = skip_ws(json, skp)
+                }
+
+                if pos < json.len() && json.byte(pos) == 44u8 {
+                    pos = skip_ws(json, pos + 1u64)
+                }
+            }
+
+            let elem_bytes = dtype_byte_size(dtype.clone())
+            if elem_bytes == 0u64 {
+                return err_header("unsupported safetensors dtype")
+            }
+            if !has_offsets || off_start > off_end || off_end > avail_data {
+                return err_header("invalid safetensors data_offsets out of bounds")
+            }
+            let elems = 1u64
+            let si = 0u64
+            while si < shape.len() {
+                elems = elems * shape[si]
+                si = si + 1u64
+            }
+            let expected_len = elems * elem_bytes
+            let actual_len = off_end - off_start
+            if actual_len != expected_len {
+                return err_header("safetensors shape/dtype byte length mismatch")
+            }
+            total_tensor_bytes = total_tensor_bytes + actual_len
+            tensors.push(TensorInfo {
+                name: key,
+                dtype: dtype,
+                shape: shape,
+                data_start: off_start,
+                data_end: off_end,
+                byte_len: actual_len,
+            })
+        }
+
+        if pos < json.len() && json.byte(pos) == 44u8 {
+            pos = skip_ws(json, pos + 1u64)
+        }
+    }
+
+    SafetensorsHeader {
+        ok: true,
+        error: "",
+        header_len: header_len,
+        data_base: data_base,
+        total_tensor_bytes: total_tensor_bytes,
+        tensors: tensors,
+    }
+}
+
+pub fn find_tensor(h: SafetensorsHeader, name: str) -> i64 {
+    let i = 0u64
+    while i < h.tensors.len() {
+        if h.tensors[i].name == name {
+            return i.to_i64()
+        }
+        i = i + 1u64
+    }
+    -1i64
+}
+
+pub fn slice_tensor_bytes(data: Vec<u8>, h: SafetensorsHeader, name: str) -> Vec<u8> {
+    let out: Vec<u8> = []
+    if !h.ok {
+        return out
+    }
+    let idx = find_tensor(h.clone(), name)
+    if idx < 0i64 {
+        return out
+    }
+    let t = h.tensors[idx.to_u64()].clone()
+    let abs_start = h.data_base + t.data_start
+    let abs_end = h.data_base + t.data_end
+    if abs_end > data.len() || abs_start > abs_end {
+        return out
+    }
+    let i = abs_start
+    while i < abs_end {
+        out.push(data[i])
+        i = i + 1u64
+    }
+    out
+}
+
+pub fn estimate_vram_mib(weight_bytes: u64, overhead_pct: u64) -> u64 {
+    let total = (weight_bytes * (100u64 + overhead_pct)) / 100u64
+    if total == 0u64 {
+        return 0u64
+    }
+    (total + 1048575u64) / 1048576u64
+}

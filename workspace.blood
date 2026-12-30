@@ -15,6 +15,7 @@ Workspace {
         "packages/windows",
         "packages/auth",
         "packages/web-kit",
+        "packages/safetensors",
         "tools/bindgen",
         "tools/cpp2blood",
         "tools/ts2blood",
