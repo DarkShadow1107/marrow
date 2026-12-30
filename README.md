@@ -1,6 +1,6 @@
 # <img src="site/static/assets/marrow-icon.svg" alt="Marrow icon" width="32" height="32" align="absmiddle"> Marrow
 
-[![Release v0.2.3](https://img.shields.io/badge/release-v0.2.3-blue.svg)](https://github.com/DarkShadow1107/marrow/releases/tag/v0.2.3)
+[![Release v0.2.4](https://img.shields.io/badge/release-v0.2.4-blue.svg)](https://github.com/DarkShadow1107/marrow/releases/tag/v0.2.4)
 [![Blood v0.0.28](https://img.shields.io/badge/Blood-v0.0.28-a61e2a.svg)](https://github.com/anomalyco/blood)
 [![CI](https://github.com/DarkShadow1107/marrow/actions/workflows/ci.yml/badge.svg)](https://github.com/DarkShadow1107/marrow/actions/workflows/ci.yml)
 [![Docs](https://img.shields.io/badge/docs-GitHub%20Pages-blue.svg)](https://DarkShadow1107.github.io/marrow/)
@@ -26,7 +26,7 @@ Marrow is an open-source toolkit for building games, GUI apps and Windows deskto
 
 > **Community project** — not affiliated with or endorsed by the Blood team (`anomalyco/blood`).
 >
-> **Status:** **v0.2.3** (pre-alpha) — **0 third-party C/C++ libraries**, direct Win32+WGL+WinMM+DPAPI shims, **GL 3.3+ loader + greedy meshing/AO**, **zero-SDK dynamic Vulkan loader (`sys/vulkan`)**, **24 lean Blood workspace members**, 4 native Windows 11 showcases (`Voxel-Sim Architect Lite`, `Marrow Pulse`, `Marrow Files`, `Marrow Desk`), starter templates, and Blood-generated GitHub Pages site. See [PLAN.md](PLAN.md) and [CHANGELOG.md](CHANGELOG.md).
+> **Status:** **v0.2.4** (pre-alpha) — **0 third-party C/C++ libraries**, direct Win32+WGL+WinMM+DPAPI shims, **GL 3.3+ loader + greedy meshing/AO**, **zero-SDK dynamic Vulkan loader (`sys/vulkan`)**, **live Blood WebAssembly island (`marrow-island.wasm`)**, **25 lean Blood workspace members**, 4 native Windows 11 showcases (`Voxel-Sim Architect Lite`, `Marrow Pulse`, `Marrow Files`, `Marrow Desk`), starter templates, and Blood-generated GitHub Pages site. See [PLAN.md](PLAN.md), [docs/ECOSYSTEM.md](docs/ECOSYSTEM.md), and [CHANGELOG.md](CHANGELOG.md).
 
 ## Install with `blood pkg`
 
@@ -34,13 +34,13 @@ Blood uses Git-based package dependencies (`package.blood` + `package.lock`) rat
 
 ```bash
 # Individual packages
-blood pkg add github:DarkShadow1107/marrow@v0.2.3 --path packages/platform --allow-ffi
-blood pkg add github:DarkShadow1107/marrow@v0.2.3 --path packages/gfx --allow-ffi
-blood pkg add github:DarkShadow1107/marrow@v0.2.3 --path packages/audio --allow-ffi
-blood pkg add github:DarkShadow1107/marrow@v0.2.3 --path packages/windows --allow-ffi
-blood pkg add github:DarkShadow1107/marrow@v0.2.3 --path packages/engine
-blood pkg add github:DarkShadow1107/marrow@v0.2.3 --path packages/ui-kit
-blood pkg add github:DarkShadow1107/marrow@v0.2.3 --path packages/interop
+blood pkg add github:DarkShadow1107/marrow@v0.2.4 --path packages/platform --allow-ffi
+blood pkg add github:DarkShadow1107/marrow@v0.2.4 --path packages/gfx --allow-ffi
+blood pkg add github:DarkShadow1107/marrow@v0.2.4 --path packages/audio --allow-ffi
+blood pkg add github:DarkShadow1107/marrow@v0.2.4 --path packages/windows --allow-ffi
+blood pkg add github:DarkShadow1107/marrow@v0.2.4 --path packages/engine
+blood pkg add github:DarkShadow1107/marrow@v0.2.4 --path packages/ui-kit
+blood pkg add github:DarkShadow1107/marrow@v0.2.4 --path packages/interop
 
 # Lock dependencies
 blood pkg lock

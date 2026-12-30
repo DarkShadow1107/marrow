@@ -1,0 +1,8 @@
+Package {
+    name: "examples.wasm_island"
+    entry: "examples.wasm_island.main"
+    caps: []
+    ffi: .Some { value: Ffi {
+        symbols: ["marrow_beat_*", "marrow_voxel_*"]
+    } }
+}

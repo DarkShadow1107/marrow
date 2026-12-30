@@ -21,6 +21,7 @@ Workspace {
         "examples/node-editor",
         "examples/tray-app",
         "examples/vulkan-probe",
+        "examples/wasm-island",
         "showcase/voxel-architect-lite",
         "showcase/pulse-monitor",
         "showcase/marrow-files",

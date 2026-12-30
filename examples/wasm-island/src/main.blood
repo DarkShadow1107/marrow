@@ -1,0 +1,41 @@
+namespace examples.wasm_island
+
+@export("marrow_beat_preset")
+pub fn marrow_beat_preset(id: u32) -> u32 {
+    match id {
+        // 4 rows x 8 steps packed into 32 bits (row 0=kick, 1=snare, 2=hat, 3=bass)
+        0u32 => 0x48FF4411u32 // pulse
+        1u32 => 0x11448033u32 // heartbeat
+        2u32 => 0x2AD51049u32 // drip
+        _ => 0xB9FFAA55u32    // rush
+    }
+}
+
+@export("marrow_beat_toggle")
+pub fn marrow_beat_toggle(mask: u32, row: u32, col: u32) -> u32 {
+    let r = row & 3u32
+    let c = col & 7u32
+    mask ^ (1u32 << (r * 8u32 + c))
+}
+
+@export("marrow_beat_clamp_bpm")
+pub fn marrow_beat_clamp_bpm(bpm: u32) -> u32 {
+    std.num.clamp<u32>(bpm, 60u32, 180u32)
+}
+
+@export("marrow_voxel_height")
+@overflow(wrap)
+pub fn marrow_voxel_height(seed: u32, x: i32, z: i32) -> i32 {
+    let h = seed ^ (x.to_u32() * 374761393u32) ^ (z.to_u32() * 668265263u32)
+    h = (h ^ (h >> 13u32)) * 1274126177u32
+    h = h ^ (h >> 16u32)
+    4i32 + (h % 21u32).to_i32()
+}
+
+pub fn main() {
+    // Reference exported functions so they are retained in the compiled WASM module.
+    let p = marrow_beat_preset(0u32)
+    let t = marrow_beat_toggle(p, 0u32, 0u32)
+    let _c = marrow_beat_clamp_bpm(96u32)
+    let _h = marrow_voxel_height(t, 0i32, 0i32)
+}
