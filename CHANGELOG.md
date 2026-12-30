@@ -4,6 +4,15 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.3.1] - 2026-12-31
+
+### Added (Phase 16 — `packages/safetensors` & GGUF Model Inspector)
+
+- **`packages/safetensors` (`marrow.safetensors`, `caps: []`, zero `std.Unsafe`)**:
+  - Pure-Blood `.safetensors` parser (`safetensors.blood`): validates 8-byte LE header length (100 MiB cap), parses JSON metadata skipping `__metadata__`, verifies dtype sizes and `shape * dtype == offset_span`, supports `find_tensor`, safe `slice_tensor_bytes`, and `estimate_vram_mib`.
+  - Pure-Blood GGUF v2/v3 metadata inspector (`gguf.blood`): validates `"GGUF"` magic and version, walks typed KV pairs safely, decodes standard `file_type` quantization names (`Q4_K_M`, `Q5_K_M`, `Q6_K`, `Q8_0`, `F16`, `F32`, etc.), and estimates VRAM from file size and context overhead.
+- **Workspace & CI**: Expanded to **33 lean Blood workspace members**; wired `marrow.safetensors` into `ci.yml`, `linux-ci.yml`, `security-audit.yml` (zero-`std.Unsafe` check), and `release.yml`.
+
 ## [0.3.0] - 2026-12-31
 
 ### Added (Phase 15 — Full-Stack Showcase `showcase/brew-lite`)

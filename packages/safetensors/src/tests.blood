@@ -1,0 +1,118 @@
+namespace marrow.safetensors
+
+fn push_u32_le(mut buf: Vec<u8>, v: u32) {
+    buf.push((v & 0xFFu32).to_u8())
+    buf.push(((v >> 8u32) & 0xFFu32).to_u8())
+    buf.push(((v >> 16u32) & 0xFFu32).to_u8())
+    buf.push(((v >> 24u32) & 0xFFu32).to_u8())
+}
+
+fn push_u64_le(mut buf: Vec<u8>, v: u64) {
+    let i = 0u64
+    while i < 8u64 {
+        buf.push(((v >> (i * 8u64)) & 0xFFu64).to_u8())
+        i = i + 1u64
+    }
+}
+
+fn push_str_bytes(mut buf: Vec<u8>, s: str) {
+    let i = 0u64
+    while i < s.len() {
+        buf.push(s.byte(i))
+        i = i + 1u64
+    }
+}
+
+fn push_gguf_str(mut buf: Vec<u8>, s: str) {
+    push_u64_le(mut buf, s.len())
+    push_str_bytes(mut buf, s)
+}
+
+fn build_safetensors_fixture(json: str, payload_len: u64) -> Vec<u8> {
+    let buf: Vec<u8> = []
+    push_u64_le(mut buf, json.len())
+    push_str_bytes(mut buf, json)
+    let i = 0u64
+    while i < payload_len {
+        buf.push((i & 0xFFu64).to_u8())
+        i = i + 1u64
+    }
+    buf
+}
+
+test "parse_safetensors validates header, skips metadata, and slices tensor bytes" {
+    let hdr = "{\"__metadata__\":{\"format\":\"pt\"},\"w\":{\"dtype\":\"F32\",\"shape\":[2,2],\"data_offsets\":[0,16]},\"b\":{\"dtype\":\"F16\",\"shape\":[4],\"data_offsets\":[16,24]}}"
+    let data = build_safetensors_fixture(hdr, 24u64)
+    let parsed = parse_safetensors(data.clone())
+    assert parsed.ok
+    assert parsed.tensors.len() == 2u64
+    assert parsed.total_tensor_bytes == 24u64
+    assert find_tensor(parsed.clone(), "w") == 0i64
+    assert find_tensor(parsed.clone(), "b") == 1i64
+    assert find_tensor(parsed.clone(), "missing") == -1i64
+
+    let b_slice = slice_tensor_bytes(data, parsed, "b")
+    assert b_slice.len() == 8u64
+    assert b_slice[0u64] == 16u8
+    assert b_slice[7u64] == 23u8
+    assert estimate_vram_mib(1048576u64, 15u64) == 2u64
+}
+
+test "parse_safetensors rejects truncated, out-of-bounds, and mismatched shapes" {
+    let tiny: Vec<u8> = [1u8, 2u8, 3u8]
+    assert !parse_safetensors(tiny).ok
+
+    let oob_hdr = "{\"w\":{\"dtype\":\"F32\",\"shape\":[2,2],\"data_offsets\":[0,16]}}"
+    let oob_data = build_safetensors_fixture(oob_hdr, 8u64)
+    assert !parse_safetensors(oob_data).ok
+
+    let bad_shape_hdr = "{\"w\":{\"dtype\":\"F32\",\"shape\":[2,3],\"data_offsets\":[0,16]}}"
+    let bad_shape_data = build_safetensors_fixture(bad_shape_hdr, 16u64)
+    assert !parse_safetensors(bad_shape_data).ok
+}
+
+test "inspect_gguf parses v3 metadata and estimates VRAM" {
+    let buf: Vec<u8> = []
+    push_str_bytes(mut buf, "GGUF")
+    push_u32_le(mut buf, 3u32)
+    push_u64_le(mut buf, 291u64)
+    push_u64_le(mut buf, 4u64)
+
+    push_gguf_str(mut buf, "general.architecture")
+    push_u32_le(mut buf, 8u32)
+    push_gguf_str(mut buf, "llama")
+
+    push_gguf_str(mut buf, "general.name")
+    push_u32_le(mut buf, 8u32)
+    push_gguf_str(mut buf, "Llama-3-8B")
+
+    push_gguf_str(mut buf, "general.file_type")
+    push_u32_le(mut buf, 4u32)
+    push_u32_le(mut buf, 15u32)
+
+    push_gguf_str(mut buf, "llama.context_length")
+    push_u32_le(mut buf, 4u32)
+    push_u32_le(mut buf, 8192u32)
+
+    let info = inspect_gguf(buf, 4800000000u64)
+    assert info.ok
+    assert info.version == 3u32
+    assert info.tensor_count == 291u64
+    assert info.architecture == "llama"
+    assert info.model_name == "Llama-3-8B"
+    assert info.quant_name == "Q4_K_M"
+    assert info.context_length == 8192u64
+    assert info.estimated_vram_mib > 4500u64
+}
+
+test "inspect_gguf rejects invalid magic and unsupported version" {
+    let bad: Vec<u8> = [0u8, 0u8, 0u8, 0u8, 3u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8]
+    assert !inspect_gguf(bad, 1024u64).ok
+
+    let old: Vec<u8> = []
+    push_str_bytes(mut old, "GGUF")
+    push_u32_le(mut old, 1u32)
+    push_u64_le(mut old, 0u64)
+    push_u64_le(mut old, 0u64)
+    assert !inspect_gguf(old, 1024u64).ok
+}
