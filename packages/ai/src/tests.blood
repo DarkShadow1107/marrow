@@ -107,3 +107,15 @@ test "structured JSON schema and MCP tool-call JSON-RPC builders" {
     assert rpc.contains("\"method\":\"tools/call\"")
     assert rpc.contains("\"id\":7")
 }
+
+test "SSE passthrough headers and chunk formatting" {
+    let hdr = build_sse_response_headers()
+    assert hdr.starts_with("HTTP/1.1 200 OK\r\n")
+    assert hdr.contains("Content-Type: text/event-stream")
+    assert hdr.contains("X-Accel-Buffering: no")
+    let ch = format_sse_passthrough_chunk("Hi\n")
+    assert ch.contains("Hi\\n")
+    let d = parse_sse_line(ch)
+    assert d.ok
+    assert d.content == "Hi\n"
+}

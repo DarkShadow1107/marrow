@@ -1,0 +1,214 @@
+namespace marrow.web_kit
+
+fn find_seq(haystack: str, needle: str, start: u64) -> i64 {
+    let hn = haystack.len()
+    let nn = needle.len()
+    if nn == 0u64 || start + nn > hn {
+        return -1i64
+    }
+    let i = start
+    while i + nn <= hn {
+        if haystack[i..i + nn] == needle {
+            return i.to_i64()
+        }
+        i = i + 1u64
+    }
+    -1i64
+}
+
+fn parse_method(s: str) -> HttpMethod {
+    match s {
+        "POST" => HttpMethod.Post
+        "PUT" => HttpMethod.Put
+        "PATCH" => HttpMethod.Patch
+        "DELETE" => HttpMethod.Delete
+        _ => HttpMethod.Get
+    }
+}
+
+fn parse_status_code(s: str) -> u16 {
+    let t = s.trim()
+    let val = 0u16
+    let i = 0u64
+    while i < t.len() && i < 3u64 {
+        let b = t.byte(i)
+        if b < 48u8 || b > 57u8 {
+            return 200u16
+        }
+        val = val * 10u16 + (b - 48u8).to_u16()
+        i = i + 1u64
+    }
+    if val == 0u16 { 200u16 } else { val }
+}
+
+fn parse_hex_u64(s: str) -> (bool, u64) {
+    let t = s.trim()
+    if t.len() == 0u64 {
+        return (false, 0u64)
+    }
+    let val = 0u64
+    let i = 0u64
+    while i < t.len() {
+        let b = t.byte(i)
+        if b == 59u8 {
+            break
+        }
+        let d = if b >= 48u8 && b <= 57u8 {
+            (b - 48u8).to_u64()
+        } else if b >= 97u8 && b <= 102u8 {
+            (b - 87u8).to_u64()
+        } else if b >= 65u8 && b <= 70u8 {
+            (b - 55u8).to_u64()
+        } else {
+            return (false, 0u64)
+        }
+        val = val * 16u64 + d
+        i = i + 1u64
+    }
+    (true, val)
+}
+
+pub fn decode_chunked_body(raw: str) -> str {
+    let out = std.bytes.Bytes.new()
+    let pos = 0u64
+    let n = raw.len()
+    while pos < n {
+        let crlf = find_seq(raw.clone(), "\r\n", pos)
+        if crlf < 0i64 {
+            break
+        }
+        let size_str = raw[pos..crlf.to_u64()].clone()
+        let (ok, sz) = parse_hex_u64(size_str)
+        if !ok || sz == 0u64 {
+            break
+        }
+        let data_start = crlf.to_u64() + 2u64
+        if data_start + sz > n {
+            break
+        }
+        out.push_str(raw[data_start..data_start + sz].clone())
+        pos = data_start + sz
+        if pos + 2u64 <= n && raw[pos..pos + 2u64] == "\r\n" {
+            pos = pos + 2u64
+        }
+    }
+    try { out.to_str()? } catch { _ => "" }
+}
+
+pub fn parse_http1_request(raw: str) -> Request {
+    let split = find_seq(raw.clone(), "\r\n\r\n", 0u64)
+    let head = if split >= 0i64 { raw[0u64..split.to_u64()].clone() } else { raw.clone() }
+    let body = if split >= 0i64 { raw[split.to_u64() + 4u64..raw.len()].clone() } else { "" }
+
+    let lines = head.lines()
+    if lines.len() == 0u64 {
+        return Request { method: HttpMethod.Get, path: "/", query: "", body: body, headers: [] }
+    }
+    let req_line = lines[0u64].trim()
+    let sp1 = find_seq(req_line.clone(), " ", 0u64)
+    let sp2 = if sp1 >= 0i64 { find_seq(req_line.clone(), " ", sp1.to_u64() + 1u64) } else { -1i64 }
+    let method_s = if sp1 >= 0i64 { req_line[0u64..sp1.to_u64()].clone() } else { "GET" }
+    let target = if sp1 >= 0i64 && sp2 > sp1 {
+        req_line[sp1.to_u64() + 1u64..sp2.to_u64()].clone()
+    } else {
+        "/"
+    }
+    let q_idx = find_seq(target.clone(), "?", 0u64)
+    let path = if q_idx >= 0i64 { target[0u64..q_idx.to_u64()].clone() } else { target.clone() }
+    let query = if q_idx >= 0i64 { target[q_idx.to_u64() + 1u64..target.len()].clone() } else { "" }
+
+    let headers: Vec<Header> = []
+    let i = 1u64
+    while i < lines.len() {
+        let ln = lines[i].trim()
+        let col = find_seq(ln.clone(), ":", 0u64)
+        if col > 0i64 {
+            headers.push(Header {
+                name: ln[0u64..col.to_u64()].clone().trim(),
+                value: ln[col.to_u64() + 1u64..ln.len()].clone().trim(),
+            })
+        }
+        i = i + 1u64
+    }
+
+    Request {
+        method: parse_method(method_s),
+        path: path,
+        query: query,
+        body: body,
+        headers: headers,
+    }
+}
+
+pub fn parse_http1_response(raw: str) -> Response {
+    let split = find_seq(raw.clone(), "\r\n\r\n", 0u64)
+    let head = if split >= 0i64 { raw[0u64..split.to_u64()].clone() } else { raw.clone() }
+    let raw_body = if split >= 0i64 { raw[split.to_u64() + 4u64..raw.len()].clone() } else { "" }
+
+    let lines = head.lines()
+    let status = 200u16
+    if lines.len() > 0u64 {
+        let st = lines[0u64].trim()
+        let sp = find_seq(st.clone(), " ", 0u64)
+        if sp >= 0i64 {
+            status = parse_status_code(st[sp.to_u64() + 1u64..st.len()].clone())
+        }
+    }
+    let headers: Vec<Header> = []
+    let i = 1u64
+    while i < lines.len() {
+        let ln = lines[i].trim()
+        let col = find_seq(ln.clone(), ":", 0u64)
+        if col > 0i64 {
+            headers.push(Header {
+                name: ln[0u64..col.to_u64()].clone().trim(),
+                value: ln[col.to_u64() + 1u64..ln.len()].clone().trim(),
+            })
+        }
+        i = i + 1u64
+    }
+    let ctype = header_get(headers.clone(), "Content-Type")
+    let te = header_get(headers.clone(), "Transfer-Encoding")
+    let body = if ascii_lower_str(te).contains("chunked") {
+        decode_chunked_body(raw_body)
+    } else {
+        raw_body
+    }
+    Response {
+        status: status,
+        content_type: ctype,
+        body: body,
+        headers: headers,
+    }
+}
+
+pub fn format_sse_event(event: str, data: str) -> str {
+    if event.len() > 0u64 {
+        return "event: ${event}\ndata: ${data}\n\n"
+    }
+    "data: ${data}\n\n"
+}
+
+pub fn format_sse_done() -> str {
+    "data: [DONE]\n\n"
+}
+
+pub fn http1_roundtrip_tcp(ip: str, port: u16, wire_req: str) -> str needs { std.sys.Net } fails { std.sys.IoError, std.Malformed } {
+    let addr = std.sys.SocketAddr.parse_ip(ip, port)?
+    let fd = std.sys.Net.connect(addr, .None)?
+    defer std.sys.Net.close_quiet(move fd)
+    let req_bytes = std.bytes.Bytes.new()
+    req_bytes.push_str(wire_req)
+    let _sent = std.sys.Net.send(fd, req_bytes.view_of())?
+    let resp = std.bytes.Bytes.new()
+    let chunk = std.bytes.Bytes.new()
+    loop {
+        chunk.clear()
+        let n = std.sys.Net.recv(fd, mut chunk)?
+        if n == 0u64 {
+            break
+        }
+        resp.push_bytes(chunk.view_of())
+    }
+    try { resp.to_str()? } catch { _ => "" }
+}

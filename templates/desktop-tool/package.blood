@@ -2,8 +2,8 @@ Package {
     name: "my_tool"
     entry: "my_tool.main"
     deps: [
-        Dep { name: "marrow.ui_kit", source: .Git { url: "https://github.com/DarkShadow1107/marrow.git", tag: "v0.3.4", path: "packages/ui-kit" } }
-        Dep { name: "marrow.windows", source: .Git { url: "https://github.com/DarkShadow1107/marrow.git", tag: "v0.3.4", path: "packages/windows" }, allow_ffi: true }
-        Dep { name: "sys.win32", source: .Git { url: "https://github.com/DarkShadow1107/marrow.git", tag: "v0.3.4", path: "sys/win32" }, allow_ffi: true }
+        Dep { name: "marrow.ui_kit", source: .Git { url: "https://github.com/DarkShadow1107/marrow.git", tag: "v0.4.0", path: "packages/ui-kit" } }
+        Dep { name: "marrow.windows", source: .Git { url: "https://github.com/DarkShadow1107/marrow.git", tag: "v0.4.0", path: "packages/windows" }, allow_ffi: true }
+        Dep { name: "sys.win32", source: .Git { url: "https://github.com/DarkShadow1107/marrow.git", tag: "v0.4.0", path: "sys/win32" }, allow_ffi: true }
     ]
 }

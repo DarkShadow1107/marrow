@@ -116,3 +116,21 @@ test "serialize_http1 and apply_security_headers emit complete response" {
     assert raw.contains("Content-Length: 9\r\n")
     assert raw.ends_with("\r\n\r\n<p>ok</p>")
 }
+
+test "parse_http1_request response chunked decoder and SSE events" {
+    let raw_req = "POST /api/chat?mode=fast HTTP/1.1\r\nHost: localhost:8080\r\nX-CSRF-Token: abc\r\n\r\nhi=1"
+    let req = parse_http1_request(raw_req)
+    assert req.method == HttpMethod.Post
+    assert req.path == "/api/chat"
+    assert req.query == "mode=fast"
+    assert header_get(req.headers, "x-csrf-token") == "abc"
+    assert req.body == "hi=1"
+
+    let chunked = "HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nTransfer-Encoding: chunked\r\n\r\n5\r\nHello\r\n6\r\n Blood\r\n0\r\n\r\n"
+    let resp = parse_http1_response(chunked)
+    assert resp.status == 200u16
+    assert resp.body == "Hello Blood"
+
+    assert format_sse_event("token", "hi") == "event: token\ndata: hi\n\n"
+    assert format_sse_done() == "data: [DONE]\n\n"
+}

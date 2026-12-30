@@ -1,4 +1,4 @@
 Package {
     name: "marrow.web_kit"
-    caps: []
+    caps: [.Net]
 }

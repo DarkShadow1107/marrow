@@ -2,10 +2,10 @@ Package {
     name: "my_game"
     entry: "my_game.main"
     deps: [
-        Dep { name: "marrow.platform", source: .Git { url: "https://github.com/DarkShadow1107/marrow.git", tag: "v0.3.4", path: "packages/platform" }, allow_ffi: true }
-        Dep { name: "marrow.gfx", source: .Git { url: "https://github.com/DarkShadow1107/marrow.git", tag: "v0.3.4", path: "packages/gfx" }, allow_ffi: true }
-        Dep { name: "marrow.engine", source: .Git { url: "https://github.com/DarkShadow1107/marrow.git", tag: "v0.3.4", path: "packages/engine" } }
-        Dep { name: "sys.win32", source: .Git { url: "https://github.com/DarkShadow1107/marrow.git", tag: "v0.3.4", path: "sys/win32" }, allow_ffi: true }
-        Dep { name: "sys.opengl", source: .Git { url: "https://github.com/DarkShadow1107/marrow.git", tag: "v0.3.4", path: "sys/opengl" }, allow_ffi: true }
+        Dep { name: "marrow.platform", source: .Git { url: "https://github.com/DarkShadow1107/marrow.git", tag: "v0.4.0", path: "packages/platform" }, allow_ffi: true }
+        Dep { name: "marrow.gfx", source: .Git { url: "https://github.com/DarkShadow1107/marrow.git", tag: "v0.4.0", path: "packages/gfx" }, allow_ffi: true }
+        Dep { name: "marrow.engine", source: .Git { url: "https://github.com/DarkShadow1107/marrow.git", tag: "v0.4.0", path: "packages/engine" } }
+        Dep { name: "sys.win32", source: .Git { url: "https://github.com/DarkShadow1107/marrow.git", tag: "v0.4.0", path: "sys/win32" }, allow_ffi: true }
+        Dep { name: "sys.opengl", source: .Git { url: "https://github.com/DarkShadow1107/marrow.git", tag: "v0.4.0", path: "sys/opengl" }, allow_ffi: true }
     ]
 }
