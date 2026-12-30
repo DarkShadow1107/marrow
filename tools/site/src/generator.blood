@@ -2,7 +2,7 @@ namespace tools.site
 
 pub const SITE_BASE: str = "https://DarkShadow1107.github.io/marrow/"
 pub const REPO_URL: str = "https://github.com/DarkShadow1107/marrow"
-pub const MARROW_VERSION: str = "v0.4.0"
+pub const MARROW_VERSION: str = "v0.4.1"
 
 pub fn software_jsonld() -> str {
     "  <script type=\"application/ld+json\">\n  {\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"WebSite\",\n    \"name\": \"Marrow\",\n    \"alternateName\": \"Marrow Blood Toolkit\",\n    \"url\": \"${SITE_BASE}\"\n  }\n  </script>\n  <script type=\"application/ld+json\">\n  {\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"SoftwareSourceCode\",\n    \"name\": \"Marrow (Blood Programming Language Toolkit)\",\n    \"applicationCategory\": \"DeveloperApplication\",\n    \"operatingSystem\": \"Windows, Linux, macOS, WebAssembly\",\n    \"description\": \"Marrow is an open-source software toolkit for building games, GUI apps and Windows 11 desktop apps in the Blood programming language (not medical bone marrow).\",\n    \"codeRepository\": \"${REPO_URL}\",\n    \"programmingLanguage\": \"Blood\",\n    \"license\": \"https://opensource.org/licenses/MIT\",\n    \"image\": \"${SITE_BASE}assets/media/og-marrow.png\",\n    \"author\": { \"@type\": \"Person\", \"name\": \"Alexandru Gabriel\" }\n  }\n  </script>\n"

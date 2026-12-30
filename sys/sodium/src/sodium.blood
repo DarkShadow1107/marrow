@@ -4,10 +4,37 @@ pub extern service Sodium {
     fn is_available_raw() -> i32 = "marrow_sodium_is_available"
     fn init() -> i32 = "marrow_sodium_init"
     fn random_u64() -> u64 = "marrow_sodium_random_u64"
+    fn random_bytes_raw(out: std.ffi.Ptr<u8>, len: u64) -> i32 = "marrow_sodium_random_bytes"
     fn memcmp_raw(a: std.ffi.Ptr<u8>, b: std.ffi.Ptr<u8>, len: u64) -> i32 = "marrow_sodium_memcmp"
+    fn aead_encrypt_raw(
+        key: std.ffi.Ptr<u8>,
+        nonce: std.ffi.Ptr<u8>,
+        pt: std.ffi.Ptr<u8>,
+        pt_len: u64,
+        aad: std.ffi.Ptr<u8>,
+        aad_len: u64,
+        ct: std.ffi.Ptr<u8>,
+        ct_len: std.ffi.Ptr<u64>
+    ) -> i32 = "marrow_sodium_aead_encrypt"
+    fn aead_decrypt_raw(
+        key: std.ffi.Ptr<u8>,
+        nonce: std.ffi.Ptr<u8>,
+        ct: std.ffi.Ptr<u8>,
+        ct_len: u64,
+        aad: std.ffi.Ptr<u8>,
+        aad_len: u64,
+        pt: std.ffi.Ptr<u8>,
+        pt_len: std.ffi.Ptr<u64>
+    ) -> i32 = "marrow_sodium_aead_decrypt"
+    fn ed25519_keypair_raw(pk: std.ffi.Ptr<u8>, sk: std.ffi.Ptr<u8>) -> i32 = "marrow_sodium_ed25519_keypair"
+    fn ed25519_sign_raw(sk: std.ffi.Ptr<u8>, msg: std.ffi.Ptr<u8>, msg_len: u64, sig: std.ffi.Ptr<u8>) -> i32 = "marrow_sodium_ed25519_sign"
+    fn ed25519_verify_raw(pk: std.ffi.Ptr<u8>, sig: std.ffi.Ptr<u8>, msg: std.ffi.Ptr<u8>, msg_len: u64) -> i32 = "marrow_sodium_ed25519_verify"
     fn aead_key_bytes() -> u32 = "marrow_sodium_aead_key_bytes"
     fn aead_nonce_bytes() -> u32 = "marrow_sodium_aead_nonce_bytes"
     fn aead_tag_bytes() -> u32 = "marrow_sodium_aead_tag_bytes"
+    fn ed25519_pk_bytes() -> u32 = "marrow_sodium_ed25519_pk_bytes"
+    fn ed25519_sk_bytes() -> u32 = "marrow_sodium_ed25519_sk_bytes"
+    fn ed25519_sig_bytes() -> u32 = "marrow_sodium_ed25519_sig_bytes"
 }
 
 pub fn is_available() -> bool needs { Sodium } {
@@ -30,11 +57,26 @@ pub fn aead_tag_bytes() -> u32 needs { Sodium } {
     Sodium.aead_tag_bytes()
 }
 
-test "sodium XChaCha20-Poly1305 sizes and fail-closed init" {
+pub fn ed25519_pk_bytes() -> u32 needs { Sodium } {
+    Sodium.ed25519_pk_bytes()
+}
+
+pub fn ed25519_sk_bytes() -> u32 needs { Sodium } {
+    Sodium.ed25519_sk_bytes()
+}
+
+pub fn ed25519_sig_bytes() -> u32 needs { Sodium } {
+    Sodium.ed25519_sig_bytes()
+}
+
+test "sodium XChaCha20-Poly1305 and Ed25519 sizes and fail-closed init" {
     provide { Sodium } {
         assert aead_key_bytes() == 32u32
         assert aead_nonce_bytes() == 24u32
         assert aead_tag_bytes() == 16u32
+        assert ed25519_pk_bytes() == 32u32
+        assert ed25519_sk_bytes() == 64u32
+        assert ed25519_sig_bytes() == 64u32
         let avail = is_available()
         let rc = init()
         if avail {
