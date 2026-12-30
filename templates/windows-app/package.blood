@@ -3,7 +3,7 @@ Package {
     entry: "my_windows_app.main"
     version: "0.1.0"
     deps: [
-        Dep { name: "marrow.windows", source: .Git { url: "https://github.com/DarkShadow1107/marrow.git", tag: "v0.4.1", path: "packages/windows" }, allow_ffi: true }
-        Dep { name: "sys.win32", source: .Git { url: "https://github.com/DarkShadow1107/marrow.git", tag: "v0.4.1", path: "sys/win32" }, allow_ffi: true }
+        Dep { name: "marrow.windows", source: .Git { url: "https://github.com/DarkShadow1107/marrow.git", tag: "v0.4.2", path: "packages/windows" }, allow_ffi: true }
+        Dep { name: "sys.win32", source: .Git { url: "https://github.com/DarkShadow1107/marrow.git", tag: "v0.4.2", path: "sys/win32" }, allow_ffi: true }
     ]
 }

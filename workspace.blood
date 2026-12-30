@@ -19,6 +19,7 @@ Workspace {
         "packages/safetensors",
         "packages/llama",
         "packages/ai",
+        "packages/data",
         "tools/bindgen",
         "tools/cpp2blood",
         "tools/ts2blood",

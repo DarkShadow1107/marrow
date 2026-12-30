@@ -1,6 +1,6 @@
 # <img src="site/static/assets/marrow-icon.svg" alt="Marrow icon" width="32" height="32" align="absmiddle"> Marrow
 
-[![Release v0.4.1](https://img.shields.io/badge/release-v0.4.1-blue.svg)](https://github.com/DarkShadow1107/marrow/releases/tag/v0.4.1)
+[![Release v0.4.2](https://img.shields.io/badge/release-v0.4.2-blue.svg)](https://github.com/DarkShadow1107/marrow/releases/tag/v0.4.2)
 [![Blood v0.0.28](https://img.shields.io/badge/Blood-v0.0.28-a61e2a.svg)](https://github.com/anomalyco/blood)
 [![CI](https://github.com/DarkShadow1107/marrow/actions/workflows/ci.yml/badge.svg)](https://github.com/DarkShadow1107/marrow/actions/workflows/ci.yml)
 [![Docs](https://img.shields.io/badge/docs-GitHub%20Pages-blue.svg)](https://DarkShadow1107.github.io/marrow/)
@@ -26,7 +26,7 @@ Marrow is an open-source toolkit for building games, GUI apps and Windows deskto
 
 > **Community project** — not affiliated with or endorsed by the Blood team (`anomalyco/blood`).
 >
-> **Status:** **v0.4.1** (pre-alpha) — **0 third-party C/C++ libraries**, direct Win32+WGL+WinMM+DPAPI shims, **GL 3.3+ loader + greedy meshing/AO**, **zero-SDK dynamic Vulkan loader (`sys/vulkan`)**, **audited crypto/auth bridge (`sys/argon2`, `sys/sodium` AEAD+Ed25519, `packages/auth` checked wrappers) + `tools/ts2blood` + `tools/py2blood` + `templates/caddy-blood`**, **`packages/web-kit` SSR/CSRF/WASM-island + live TCP HTTP/1.1 & chunked SSE transport**, **`showcase/brew-lite`**, **`packages/safetensors` + GGUF v2/v3 inspector**, **`sys/llama` + `packages/llama`**, **`packages/ai` (SSE + slot gate + residency + RAG/JSON Schema/MCP + TCP)**, **37 lean Blood workspace members**. See [PLAN.md](PLAN.md), [docs/ECOSYSTEM.md](docs/ECOSYSTEM.md), and [CHANGELOG.md](CHANGELOG.md).
+> **Status:** **v0.4.2** (pre-alpha) — **0 third-party C/C++ libraries**, direct Win32+WGL+WinMM+DPAPI shims, **GL 3.3+ loader + greedy meshing/AO**, **zero-SDK dynamic Vulkan loader (`sys/vulkan`)**, **audited crypto/auth bridge (`sys/argon2`, `sys/sodium` AEAD+Ed25519, `packages/auth` checked wrappers) + `tools/ts2blood` + `tools/py2blood` + `templates/caddy-blood`**, **`packages/web-kit` SSR/CSRF/WASM-island + live TCP HTTP/1.1 & chunked SSE**, **`packages/data` (Postgres v3 / `pgvector` / Redis RESP + TCP)**, **`showcase/brew-lite`**, **`packages/safetensors` + GGUF v2/v3**, **`sys/llama` + `packages/llama`**, **`packages/ai`**, **38 lean Blood workspace members**. See [PLAN.md](PLAN.md), [docs/ECOSYSTEM.md](docs/ECOSYSTEM.md), and [CHANGELOG.md](CHANGELOG.md).
 
 ## Install with `blood pkg`
 
@@ -34,26 +34,27 @@ Blood uses Git-based package dependencies (`package.blood` + `package.lock`) rat
 
 ```bash
 # Individual packages
-blood pkg add github:DarkShadow1107/marrow@v0.4.1 --path packages/platform --allow-ffi
-blood pkg add github:DarkShadow1107/marrow@v0.4.1 --path packages/gfx --allow-ffi
-blood pkg add github:DarkShadow1107/marrow@v0.4.1 --path packages/audio --allow-ffi
-blood pkg add github:DarkShadow1107/marrow@v0.4.1 --path packages/windows --allow-ffi
-blood pkg add github:DarkShadow1107/marrow@v0.4.1 --path packages/engine
-blood pkg add github:DarkShadow1107/marrow@v0.4.1 --path packages/ui-kit
-blood pkg add github:DarkShadow1107/marrow@v0.4.1 --path packages/interop
-blood pkg add github:DarkShadow1107/marrow@v0.4.1 --path packages/auth --allow-ffi
-blood pkg add github:DarkShadow1107/marrow@v0.4.1 --path packages/web-kit
-blood pkg add github:DarkShadow1107/marrow@v0.4.1 --path packages/safetensors
-blood pkg add github:DarkShadow1107/marrow@v0.4.1 --path packages/llama --allow-ffi
-blood pkg add github:DarkShadow1107/marrow@v0.4.1 --path packages/ai
+blood pkg add github:DarkShadow1107/marrow@v0.4.2 --path packages/platform --allow-ffi
+blood pkg add github:DarkShadow1107/marrow@v0.4.2 --path packages/gfx --allow-ffi
+blood pkg add github:DarkShadow1107/marrow@v0.4.2 --path packages/audio --allow-ffi
+blood pkg add github:DarkShadow1107/marrow@v0.4.2 --path packages/windows --allow-ffi
+blood pkg add github:DarkShadow1107/marrow@v0.4.2 --path packages/engine
+blood pkg add github:DarkShadow1107/marrow@v0.4.2 --path packages/ui-kit
+blood pkg add github:DarkShadow1107/marrow@v0.4.2 --path packages/interop
+blood pkg add github:DarkShadow1107/marrow@v0.4.2 --path packages/auth --allow-ffi
+blood pkg add github:DarkShadow1107/marrow@v0.4.2 --path packages/web-kit
+blood pkg add github:DarkShadow1107/marrow@v0.4.2 --path packages/safetensors
+blood pkg add github:DarkShadow1107/marrow@v0.4.2 --path packages/llama --allow-ffi
+blood pkg add github:DarkShadow1107/marrow@v0.4.2 --path packages/ai
+blood pkg add github:DarkShadow1107/marrow@v0.4.2 --path packages/data
 
 # CLI tools (optional)
-blood pkg add github:DarkShadow1107/marrow@v0.4.1 --path tools/bindgen
-blood pkg add github:DarkShadow1107/marrow@v0.4.1 --path tools/cpp2blood
-blood pkg add github:DarkShadow1107/marrow@v0.4.1 --path tools/ts2blood
-blood pkg add github:DarkShadow1107/marrow@v0.4.1 --path tools/py2blood
-blood pkg add github:DarkShadow1107/marrow@v0.4.1 --path tools/packager
-blood pkg add github:DarkShadow1107/marrow@v0.4.1 --path tools/site
+blood pkg add github:DarkShadow1107/marrow@v0.4.2 --path tools/bindgen
+blood pkg add github:DarkShadow1107/marrow@v0.4.2 --path tools/cpp2blood
+blood pkg add github:DarkShadow1107/marrow@v0.4.2 --path tools/ts2blood
+blood pkg add github:DarkShadow1107/marrow@v0.4.2 --path tools/py2blood
+blood pkg add github:DarkShadow1107/marrow@v0.4.2 --path tools/packager
+blood pkg add github:DarkShadow1107/marrow@v0.4.2 --path tools/site
 
 # Lock dependencies
 blood pkg lock
@@ -135,6 +136,7 @@ Add this badge to any app built with Marrow templates or packages:
 | `sys/llama`, `packages/llama` | Zero-SDK dynamic `llama.cpp` FFI loader (fail-closed `-100`) + safe config/sampling/VRAM offload preflight | **v0.3.2** (Phase 17) |
 | `packages/ai` | Pure-Blood `llama-server`/OpenAI HTTP+SSE client (text + vision), `SlotGate`, `ModelResidency`, prompt templates, pgvector RAG, JSON Schema & MCP builders | **v0.3.3–v0.3.4** (Phases 18–19) |
 | `tools/py2blood` | `marrow-py2blood`: FastAPI route & Pydantic model scanner emitting Blood skeletons + Python sidecar hazard report | **v0.3.4** (Phase 19) |
+| `packages/data` | Zero-`std.Unsafe` Postgres v3.0 wire framing, `PgPool`, `pgvector` literals, transactions & Redis RESP2/RESP3 TCP client | **v0.4.2** (Phase 22) |
 
 ## Showcase: `voxel-architect-lite`
 

@@ -1,0 +1,65 @@
+namespace marrow.data
+
+test "PgPool enforces max_conns and releases cleanly" {
+    let pool = new_pg_pool(PgPoolConfig {
+        host: "postgres",
+        port: 5432u16,
+        database: "app",
+        user: "app",
+        max_conns: 2u32,
+        connect_timeout_ms: 5000u64,
+    })
+    assert pg_pool_acquire(mut pool)
+    assert pg_pool_acquire(mut pool)
+    assert !pg_pool_acquire(mut pool)
+    pg_pool_release(mut pool)
+    assert pg_pool_acquire(mut pool)
+}
+
+test "PostgreSQL v3.0 startup packet, simple query, pgvector literal, and tx SQL" {
+    let pkt = build_pg_startup_packet("app", "filspresso")
+    assert pkt.len() >= 16u64
+    // Protocol version 3.0 = 0x00, 0x03, 0x00, 0x00 at offset 4..8
+    assert pkt[4u64] == 0u8
+    assert pkt[5u64] == 3u8
+    assert pkt[6u64] == 0u8
+    assert pkt[7u64] == 0u8
+    assert pkt[pkt.len() - 1u64] == 0u8
+
+    let q = build_pg_simple_query("SELECT 1;")
+    assert q[0u64] == 81u8 // 'Q'
+    assert q[q.len() - 1u64] == 0u8
+
+    assert format_pgvector_literal([125i64, -500i64, 1000i64], 1000i64) == "[0.125,-0.500,1.000]"
+    assert tx_begin_sql() == "BEGIN;"
+    assert tx_commit_sql() == "COMMIT;"
+    assert tx_rollback_sql() == "ROLLBACK;"
+}
+
+test "RESP2 encoder and reply parser cover all standard types" {
+    let cmd = build_redis_set_ex("sess:1", "tok", 3600u64)
+    assert cmd == "*5\r\n$$3\r\nSET\r\n$$6\r\nsess:1\r\n$$3\r\ntok\r\n$$2\r\nEX\r\n$$4\r\n3600\r\n"
+    assert build_redis_get("sess:1").contains("GET")
+    assert build_redis_del("sess:1").contains("DEL")
+    assert build_redis_incr("rl:ip").contains("INCR")
+    assert build_redis_expire("rl:ip", 60u64).contains("EXPIRE")
+
+    let r_ok = parse_resp_reply("+PONG\r\n")
+    assert r_ok.kind == RespKind.SimpleString
+    assert r_ok.text == "PONG"
+
+    let r_err = parse_resp_reply("-ERR bad key\r\n")
+    assert r_err.kind == RespKind.Error
+    assert r_err.text == "ERR bad key"
+
+    let r_int = parse_resp_reply(":42\r\n")
+    assert r_int.kind == RespKind.Integer
+    assert r_int.int_val == 42i64
+
+    let r_bulk = parse_resp_reply("$$5\r\nhello\r\n")
+    assert r_bulk.kind == RespKind.BulkString
+    assert r_bulk.text == "hello"
+
+    let r_null = parse_resp_reply("$$-1\r\n")
+    assert r_null.kind == RespKind.Null
+}

@@ -1,0 +1,145 @@
+namespace marrow.data
+
+@derive(Copy, Eq)
+pub enum RespKind {
+    SimpleString
+    Error
+    Integer
+    BulkString
+    Null
+    Malformed
+}
+
+pub struct RespReply {
+    kind: RespKind
+    text: str
+    int_val: i64
+}
+
+pub fn encode_resp_command(args: Vec<str>) -> str {
+    let out = std.bytes.Bytes.new()
+    out.push_str("*${args.len()}\r\n")
+    let i = 0u64
+    while i < args.len() {
+        let a = args[i].clone()
+        out.push_byte(36u8)
+        out.push_str("${a.len()}\r\n${a}\r\n")
+        i = i + 1u64
+    }
+    try { out.to_str()? } catch { _ => "" }
+}
+
+fn find_crlf(s: str, start: u64) -> i64 {
+    let n = s.len()
+    let i = start
+    while i + 1u64 < n {
+        if s.byte(i) == 13u8 && s.byte(i + 1u64) == 10u8 {
+            return i.to_i64()
+        }
+        i = i + 1u64
+    }
+    -1i64
+}
+
+fn parse_i64_str(s: str) -> (bool, i64) {
+    let t = s.trim()
+    if t.len() == 0u64 {
+        return (false, 0i64)
+    }
+    let neg = t.byte(0u64) == 45u8
+    let i = if neg { 1u64 } else { 0u64 }
+    if i >= t.len() {
+        return (false, 0i64)
+    }
+    let val = 0i64
+    while i < t.len() {
+        let b = t.byte(i)
+        if b < 48u8 || b > 57u8 {
+            return (false, 0i64)
+        }
+        val = val * 10i64 + (b - 48u8).to_i64()
+        i = i + 1u64
+    }
+    if neg {
+        return (true, -val)
+    }
+    (true, val)
+}
+
+pub fn parse_resp_reply(raw: str) -> RespReply {
+    if raw.len() < 3u64 {
+        return RespReply { kind: RespKind.Malformed, text: "", int_val: 0i64 }
+    }
+    let prefix = raw.byte(0u64)
+    let crlf = find_crlf(raw.clone(), 1u64)
+    if crlf < 0i64 {
+        return RespReply { kind: RespKind.Malformed, text: "", int_val: 0i64 }
+    }
+    let line = raw[1u64..crlf.to_u64()].clone()
+    if prefix == 43u8 { // '+'
+        return RespReply { kind: RespKind.SimpleString, text: line, int_val: 0i64 }
+    }
+    if prefix == 45u8 { // '-'
+        return RespReply { kind: RespKind.Error, text: line, int_val: 0i64 }
+    }
+    if prefix == 58u8 { // ':'
+        let (ok, num) = parse_i64_str(line)
+        if !ok {
+            return RespReply { kind: RespKind.Malformed, text: "", int_val: 0i64 }
+        }
+        return RespReply { kind: RespKind.Integer, text: "", int_val: num }
+    }
+    if prefix == 36u8 { // '$'
+        let (ok, len_i) = parse_i64_str(line)
+        if !ok {
+            return RespReply { kind: RespKind.Malformed, text: "", int_val: 0i64 }
+        }
+        if len_i < 0i64 {
+            return RespReply { kind: RespKind.Null, text: "", int_val: 0i64 }
+        }
+        let d_start = crlf.to_u64() + 2u64
+        let d_len = len_i.to_u64()
+        if d_start + d_len > raw.len() {
+            return RespReply { kind: RespKind.Malformed, text: "", int_val: 0i64 }
+        }
+        return RespReply {
+            kind: RespKind.BulkString,
+            text: raw[d_start..d_start + d_len].clone(),
+            int_val: 0i64,
+        }
+    }
+    RespReply { kind: RespKind.Malformed, text: "", int_val: 0i64 }
+}
+
+pub fn build_redis_set_ex(key: str, val: str, ttl_secs: u64) -> str {
+    encode_resp_command(["SET", key.clone(), val.clone(), "EX", "${ttl_secs}"])
+}
+
+pub fn build_redis_get(key: str) -> str {
+    encode_resp_command(["GET", key.clone()])
+}
+
+pub fn build_redis_del(key: str) -> str {
+    encode_resp_command(["DEL", key.clone()])
+}
+
+pub fn build_redis_incr(key: str) -> str {
+    encode_resp_command(["INCR", key.clone()])
+}
+
+pub fn build_redis_expire(key: str, ttl_secs: u64) -> str {
+    encode_resp_command(["EXPIRE", key.clone(), "${ttl_secs}"])
+}
+
+pub fn redis_exec_tcp(ip: str, port: u16, resp_cmd: str) -> RespReply needs { std.sys.Net } fails { std.sys.IoError, std.Malformed } {
+    let addr = std.sys.SocketAddr.parse_ip(ip, port)?
+    let fd = std.sys.Net.connect(addr, .None)?
+    defer std.sys.Net.close_quiet(move fd)
+    let req_bytes = std.bytes.Bytes.new()
+    req_bytes.push_str(resp_cmd)
+    let _sent = std.sys.Net.send(fd, req_bytes.view_of())?
+    let chunk = std.bytes.Bytes.new()
+    let _n = std.sys.Net.recv(fd, mut chunk)?
+    let txt = try { chunk.to_str()? } catch { _ => "" }
+    parse_resp_reply(txt)
+}

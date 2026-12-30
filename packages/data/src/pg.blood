@@ -1,0 +1,120 @@
+namespace marrow.data
+
+pub struct PgPoolConfig {
+    host: str
+    port: u16
+    database: str
+    user: str
+    max_conns: u32
+    connect_timeout_ms: u64
+}
+
+pub struct PgPool {
+    cfg: PgPoolConfig
+    active_conns: u32
+}
+
+pub fn new_pg_pool(cfg: PgPoolConfig) -> PgPool {
+    PgPool { cfg: cfg.clone(), active_conns: 0u32 }
+}
+
+pub fn pg_pool_acquire(mut pool: PgPool) -> bool {
+    if pool.active_conns >= pool.cfg.max_conns {
+        return false
+    }
+    pool.active_conns = pool.active_conns + 1u32
+    true
+}
+
+pub fn pg_pool_release(mut pool: PgPool) {
+    if pool.active_conns > 0u32 {
+        pool.active_conns = pool.active_conns - 1u32
+    }
+}
+
+fn push_u32_be(mut buf: Vec<u8>, v: u32) {
+    buf.push(((v >> 24u32) & 0xFFu32).to_u8())
+    buf.push(((v >> 16u32) & 0xFFu32).to_u8())
+    buf.push(((v >> 8u32) & 0xFFu32).to_u8())
+    buf.push((v & 0xFFu32).to_u8())
+}
+
+fn push_cstr(mut buf: Vec<u8>, s: str) {
+    let i = 0u64
+    while i < s.len() {
+        buf.push(s.byte(i))
+        i = i + 1u64
+    }
+    buf.push(0u8)
+}
+
+// PostgreSQL v3.0 wire protocol StartupMessage: [len:u32be][0x00030000:u32be][k\0v\0...\0]
+pub fn build_pg_startup_packet(user: str, database: str) -> Vec<u8> {
+    let payload: Vec<u8> = []
+    push_u32_be(mut payload, 196608u32) // protocol 3.0 = (3 << 16) | 0
+    push_cstr(mut payload, "user")
+    push_cstr(mut payload, user)
+    push_cstr(mut payload, "database")
+    push_cstr(mut payload, database)
+    payload.push(0u8)
+
+    let total_len = (payload.len() + 4u64).to_u32()
+    let out: Vec<u8> = []
+    push_u32_be(mut out, total_len)
+    let i = 0u64
+    while i < payload.len() {
+        out.push(payload[i])
+        i = i + 1u64
+    }
+    out
+}
+
+// PostgreSQL v3.0 Simple Query ('Q') message: ['Q'][len:u32be][sql\0]
+pub fn build_pg_simple_query(sql: str) -> Vec<u8> {
+    let body_len = (4u64 + sql.len() + 1u64).to_u32()
+    let out: Vec<u8> = [81u8] // 'Q'
+    push_u32_be(mut out, body_len)
+    push_cstr(mut out, sql)
+    out
+}
+
+// Deterministic decimal pgvector literal from scaled integers (e.g. [125, -500], 1000 -> "[0.125,-0.500]").
+pub fn format_pgvector_literal(vals: Vec<i64>, scale_div: i64) -> str {
+    let div = if scale_div <= 0i64 { 1000i64 } else { scale_div }
+    let out = std.bytes.Bytes.new()
+    out.push_str("[")
+    let i = 0u64
+    let n = vals.len()
+    while i < n {
+        if i > 0u64 {
+            out.push_str(",")
+        }
+        let v = vals[i]
+        let neg = v < 0i64
+        let abs = if neg { -v } else { v }
+        let whole = abs / div
+        let frac = abs % div
+        if neg {
+            out.push_str("-")
+        }
+        let frac_s = if div == 1000i64 {
+            if frac < 10i64 {
+                "00${frac}"
+            } else if frac < 100i64 {
+                "0${frac}"
+            } else {
+                "${frac}"
+            }
+        } else {
+            "${frac}"
+        }
+        out.push_str("${whole}.${frac_s}")
+        i = i + 1u64
+    }
+    out.push_str("]")
+    try { out.to_str()? } catch { _ => "[]" }
+}
+
+pub fn tx_begin_sql() -> str { "BEGIN;" }
+pub fn tx_commit_sql() -> str { "COMMIT;" }
+pub fn tx_rollback_sql() -> str { "ROLLBACK;" }
