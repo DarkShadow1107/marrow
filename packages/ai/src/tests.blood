@@ -1,0 +1,53 @@
+namespace marrow.ai
+
+test "build_chat_payload and HTTP/1 request handle text and vision" {
+    let req = ChatRequest {
+        model: "qwen2.5-vl-7b",
+        messages: [
+            ChatMessage { role: "system", content: "Be concise.", image_url: "" },
+            ChatMessage { role: "user", content: "Describe \"this\"\nphoto", image_url: "https://example.com/a.png" },
+        ],
+        max_tokens: 256u32,
+        temperature_milli: 700u32,
+        stream: true,
+    }
+    let body = build_chat_payload(req)
+    assert body.contains("\"stream\":true")
+    assert body.contains("\"temperature\":0.700")
+    assert body.contains("\"type\":\"image_url\"")
+    assert body.contains("Describe \\\"this\\\"\\nphoto")
+
+    let http = build_http1_chat_request("llama-text:8080", "/v1/chat/completions", "sk-demo", body, true)
+    assert http.starts_with("POST /v1/chat/completions HTTP/1.1\r\n")
+    assert http.contains("Accept: text/event-stream\r\n")
+    assert http.contains("Authorization: Bearer sk-demo\r\n")
+}
+
+test "parse_sse_line and collect_sse_stream reconstruct streamed tokens" {
+    let sse = "data: {\"choices\":[{\"delta\":{\"content\":\"Hello \"}}]}\n\ndata: {\"choices\":[{\"delta\":{\"content\":\"Blood\\n!\"}}]}\n\ndata: [DONE]\n"
+    let (text, chunks, done) = collect_sse_stream(sse)
+    assert done
+    assert chunks == 2u64
+    assert text == "Hello Blood\n!"
+}
+
+test "SlotGate enforces concurrency limits and SSE 429 degradation" {
+    let gate = new_slot_gate(1u32, 1u32, 5000u64)
+    assert try_acquire(mut gate, true, 0u64) == GateDecision.Acquired
+    assert try_acquire(mut gate, true, 0u64) == GateDecision.Reject429
+    assert try_acquire(mut gate, false, 6000u64) == GateDecision.DegradeSoft200
+    release_slot(mut gate)
+    assert try_acquire(mut gate, true, 0u64) == GateDecision.Acquired
+}
+
+test "ModelResidency tracks Ready Busy transitions and idle TTL" {
+    let r = new_residency("llama-3-8b", "http://llama-text:8080", 1000u64)
+    assert can_accept_request(r.clone())
+    assert mark_busy(mut r, 1100u64)
+    assert !can_accept_request(r.clone())
+    assert !is_idle_expired(r.clone(), 900000u64, 60000u64)
+    mark_idle(mut r, 2000u64)
+    assert can_accept_request(r.clone())
+    assert !is_idle_expired(r.clone(), 30000u64, 60000u64)
+    assert is_idle_expired(r, 62000u64, 60000u64)
+}

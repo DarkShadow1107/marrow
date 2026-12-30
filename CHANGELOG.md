@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.3.3] - 2026-12-31
+
+### Added (Phase 18 — `llama-server` HTTP/SSE Client & Residency)
+
+- **`packages/ai` (`marrow.ai`, `caps: []`, zero `std.Unsafe`)**:
+  - `client.blood`: OpenAI/`llama-server` `/v1/chat/completions` JSON payload builder (text + vision `image_url`), JSON string escaping, HTTP/1.1 `POST` request builder (SSE + optional Bearer auth), `parse_sse_line`, and `collect_sse_stream`.
+  - `gate.blood`: Bounded concurrency `SlotGate` (`Acquired`, `DegradeSoft200`, `Reject429`) and `ModelResidency` lifecycle/idle-TTL tracker (`Unloaded`, `Loading`, `Ready`, `Busy`, `Evicting`).
+- **Docs site & README install picker**: Bumped to **`v0.3.3`** with all **12 Marrow packages** (added `ai`).
+- **Workspace & CI**: Expanded to **36 lean Blood workspace members**; wired `marrow.ai` into `ci.yml`, `linux-ci.yml`, `security-audit.yml`, and `release.yml`.
+
 ## [0.3.2] - 2026-12-31
 
 ### Added (Phase 17 — `llama.cpp` Part 1: Dynamic FFI & Updated Site Install Picker)

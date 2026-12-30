@@ -44,7 +44,7 @@ jobs:
         run: |
           blood --version
           blood check
-          blood test marrow.platform marrow.audio marrow.gfx marrow.interop marrow.engine marrow.ui_kit marrow.windows marrow.auth marrow.web_kit marrow.safetensors marrow.llama tools.bindgen tools.cpp2blood tools.ts2blood tools.packager tools.site examples.sound_player examples.voxel_chunk examples.node_editor examples.vulkan_probe examples.wasm_island examples.ssr_app sys.win32 sys.vulkan sys.argon2 sys.sodium sys.llama examples.tray_app showcase.voxel_architect_lite showcase.pulse_monitor showcase.marrow_files showcase.api_desk showcase.brew_lite
+          blood test marrow.platform marrow.audio marrow.gfx marrow.interop marrow.engine marrow.ui_kit marrow.windows marrow.auth marrow.web_kit marrow.safetensors marrow.llama marrow.ai tools.bindgen tools.cpp2blood tools.ts2blood tools.packager tools.site examples.sound_player examples.voxel_chunk examples.node_editor examples.vulkan_probe examples.wasm_island examples.ssr_app sys.win32 sys.vulkan sys.argon2 sys.sodium sys.llama examples.tray_app showcase.voxel_architect_lite showcase.pulse_monitor showcase.marrow_files showcase.api_desk showcase.brew_lite
           blood test sys.opengl -k constants
 
       - name: Build release binaries & package
