@@ -3,102 +3,43 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="google-site-verification" content="z9t_Gg67Ke5th370mcEBcb9eB1999SOq-6TJ1Epcprg">
   <title>FAQ — Marrow</title>
   <meta name="description" content="Frequently asked questions about Marrow, the community toolkit for games, GUI apps and Windows apps in the Blood programming language.">
+  <meta name="keywords" content="blood-lang, blood programming language, marrow toolkit, gamedev, gui, windows desktop apps, win32, opengl, vulkan, ffi, bindgen, cpp2blood">
+  <link rel="icon" href="favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="48x48" href="favicon-48x48.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="favicon-192x192.png">
+  <link rel="icon" type="image/svg+xml" href="assets/marrow-icon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="canonical" href="https://DarkShadow1107.github.io/marrow/faq.html">
   <meta property="og:type" content="website">
   <meta property="og:title" content="FAQ — Marrow">
   <meta property="og:description" content="Frequently asked questions about Marrow, the community toolkit for games, GUI apps and Windows apps in the Blood programming language.">
   <meta property="og:url" content="https://DarkShadow1107.github.io/marrow/faq.html">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="https://DarkShadow1107.github.io/marrow/assets/media/og-marrow.png">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="FAQ — Marrow">
   <meta name="twitter:description" content="Frequently asked questions about Marrow, the community toolkit for games, GUI apps and Windows apps in the Blood programming language.">
+  <meta name="twitter:image" content="https://DarkShadow1107.github.io/marrow/assets/media/og-marrow.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="assets/style.css">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "FAQPage",
     "mainEntity": [
-      {
-        "@type": "Question",
-        "name": "What is Marrow?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Marrow is an open-source toolkit for building games, GUI apps and Windows desktop apps in the Blood programming language. It is planned as a monorepo containing a C bindings generator, a C++ porting assistant, safe runtime/UI packages, Windows packaging tools and a flagship showcase app."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Is Marrow part of Blood or official?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "No. Marrow is an independent community project licensed under MIT, not part of the Blood language or endorsed by the Blood team (anomalyco/blood). Think of it like React for JavaScript: a library/framework layer built on top of the language."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "What is Blood?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Blood is a systems programming language by anomalyco targeting native binaries and WebAssembly, with memory safety without a garbage collector and typed side effects. See https://github.com/anomalyco/blood for the official repository and current status."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "How do I call a C library from Blood?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Blood supports C FFI, though details are still pre-alpha and will be verified in Phase 0 (docs/FINDINGS.md). Marrow's tools/bindgen (planned, Phase 2) will generate raw bindings and safe effect-typed wrappers for C libraries so you do not have to hand-write them."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "How do I port a C++ engine to Blood?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Marrow's planned path (Phase 4) is incremental migration using the \"strangler\" pattern: tools/cpp2blood emits Blood skeletons, a C ABI shim and a report of constructs needing manual work so you can move one module at a time while keeping the engine building."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Can I build Windows apps with Blood?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "That is a primary goal of Marrow. packages/windows and tools/packager (planned, Phase 6) aim to cover native Win32 windows, per-monitor DPI v2, dark mode/Mica, system tray icons, toast notifications, file dialogs and packaging."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Which GPU APIs does Marrow target?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "OpenGL and Vulkan. OpenGL comes first (to match the porting target and initial showcase), with Vulkan planned as the second backend."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "How do I package a Blood app as MSIX?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "tools/packager (marrow-pack, planned Phase 6) is designed to generate an app manifest, resources, an MSIX package, an optional MSI installer template and a winget manifest from one config file."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Can I use Marrow today?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Not yet. The repository is currently in the planning / skeleton stage (pre-alpha). Phase 0 will verify Blood on Windows and fill in docs/FINDINGS.md before any bindings or APIs are written."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "How can I help?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Read PLAN.md and CONTRIBUTING.md in the repository. Opening issues about documentation, Windows setup or design questions is welcome once the project moves into Phase 0."
-        }
-      }
+      {"@type":"Question","name":"What is Marrow?","acceptedAnswer":{"@type":"Answer","text":"Marrow is an open-source toolkit for building games, GUI apps and Windows desktop apps in the Blood programming language. It is planned as a monorepo containing a C bindings generator, a C++ porting assistant, safe runtime/UI packages, Windows packaging tools and a flagship showcase app."}},
+      {"@type":"Question","name":"Is Marrow part of Blood or official?","acceptedAnswer":{"@type":"Answer","text":"No. Marrow is an independent community project licensed under MIT, not part of the Blood language or endorsed by the Blood team (`anomalyco/blood`). Think of it like React for JavaScript: a library/framework layer built on top of the language."}},
+      {"@type":"Question","name":"What is Blood?","acceptedAnswer":{"@type":"Answer","text":"Blood is a systems programming language by `anomalyco` targeting native binaries and WebAssembly, with memory safety without a garbage collector and typed side effects. See `https://github.com/anomalyco/blood` for the official repository and current status."}},
+      {"@type":"Question","name":"How do I call a C library from Blood?","acceptedAnswer":{"@type":"Answer","text":"Blood supports C FFI, though details are still pre-alpha and will be verified in Phase 0 (`docs/FINDINGS.md`). Marrow's `tools/bindgen` (planned, Phase 2) will generate raw bindings and safe effect-typed wrappers for C libraries so you do not have to hand-write them."}},
+      {"@type":"Question","name":"How do I port a C++ engine to Blood?","acceptedAnswer":{"@type":"Answer","text":"Marrow's planned path (Phase 4) is incremental migration using the \"strangler\" pattern: `tools/cpp2blood` emits Blood skeletons, a C ABI shim and a report of constructs needing manual work so you can move one module at a time while keeping the engine building."}},
+      {"@type":"Question","name":"Can I build Windows apps with Blood?","acceptedAnswer":{"@type":"Answer","text":"That is a primary goal of Marrow. `packages/windows` and `tools/packager` (planned, Phase 6) aim to cover native Win32 windows, per-monitor DPI v2, dark mode/Mica, system tray icons, toast notifications, file dialogs and packaging."}},
+      {"@type":"Question","name":"Which GPU APIs does Marrow target?","acceptedAnswer":{"@type":"Answer","text":"OpenGL and Vulkan. OpenGL comes first (to match the porting target and initial showcase), with Vulkan planned as the second backend."}},
+      {"@type":"Question","name":"How do I package a Blood app as MSIX?","acceptedAnswer":{"@type":"Answer","text":"`tools/packager` (`marrow-pack`, planned Phase 6) is designed to generate an app manifest, resources, an MSIX package, an optional MSI installer template and a winget manifest from one config file."}},
+      {"@type":"Question","name":"Can I use Marrow today?","acceptedAnswer":{"@type":"Answer","text":"Not yet. The repository is currently in the planning / skeleton stage (pre-alpha). Phase 0 will verify Blood on Windows and fill in `docs/FINDINGS.md` before any bindings or APIs are written."}},
+      {"@type":"Question","name":"How can I help?","acceptedAnswer":{"@type":"Answer","text":"Read `PLAN.md` and `CONTRIBUTING.md` in the repository. Opening issues about documentation, Windows setup or design questions is welcome once the project moves into Phase 0."}}
     ]
   }
   </script>
@@ -106,55 +47,46 @@
 <body>
   <header>
     <div class="wrap">
-      <a class="brand" href="index.html">Marrow</a>
+      <a class="brand" href="index.html"><img class="brand-icon" src="assets/marrow-icon.svg" alt="" width="24" height="24">Marrow</a>
       <nav aria-label="Main">
         <a href="index.html">Home</a>
-        <a href="faq.html" aria-current="page">FAQ</a>
-        <a href="roadmap.html">Roadmap</a>
+        <a href="index.html#install">Install</a>
+        <a href="index.html#architecture">UML</a>
         <a href="showcase.html">Showcase</a>
+        <a href="roadmap.html">Roadmap</a>
+        <a href="faq.html" aria-current="page">FAQ</a>
         <a href="https://github.com/DarkShadow1107/marrow">GitHub</a>
       </nav>
     </div>
   </header>
 
-  <main class="wrap">
-    <h1>Frequently Asked Questions</h1>
-
-    <h3>What is Marrow?</h3>
-    <p>Marrow is an open-source toolkit for building games, GUI apps and Windows desktop apps in the Blood programming language. It is planned as a monorepo containing a C bindings generator, a C++ porting assistant, safe runtime/UI packages, Windows packaging tools and a flagship showcase app.</p>
-
-    <h3>Is Marrow part of Blood or official?</h3>
-    <p>No. Marrow is an independent community project licensed under MIT, not part of the Blood language or endorsed by the Blood team (anomalyco/blood). Think of it like React for JavaScript: a library/framework layer built on top of the language.</p>
-
-    <h3>What is Blood?</h3>
-    <p>Blood is a systems programming language by anomalyco targeting native binaries and WebAssembly, with memory safety without a garbage collector and typed side effects. See https://github.com/anomalyco/blood for the official repository and current status.</p>
-
-    <h3>How do I call a C library from Blood?</h3>
-    <p>Blood supports C FFI, though details are still pre-alpha and will be verified in Phase 0 (docs/FINDINGS.md). Marrow's tools/bindgen (planned, Phase 2) will generate raw bindings and safe effect-typed wrappers for C libraries so you do not have to hand-write them.</p>
-
-    <h3>How do I port a C++ engine to Blood?</h3>
-    <p>Marrow's planned path (Phase 4) is incremental migration using the "strangler" pattern: tools/cpp2blood emits Blood skeletons, a C ABI shim and a report of constructs needing manual work so you can move one module at a time while keeping the engine building.</p>
-
-    <h3>Can I build Windows apps with Blood?</h3>
-    <p>That is a primary goal of Marrow. packages/windows and tools/packager (planned, Phase 6) aim to cover native Win32 windows, per-monitor DPI v2, dark mode/Mica, system tray icons, toast notifications, file dialogs and packaging.</p>
-
-    <h3>Which GPU APIs does Marrow target?</h3>
-    <p>OpenGL and Vulkan. OpenGL comes first (to match the porting target and initial showcase), with Vulkan planned as the second backend.</p>
-
-    <h3>How do I package a Blood app as MSIX?</h3>
-    <p>tools/packager (marrow-pack, planned Phase 6) is designed to generate an app manifest, resources, an MSIX package, an optional MSI installer template and a winget manifest from one config file.</p>
-
-    <h3>Can I use Marrow today?</h3>
-    <p>Not yet. The repository is currently in the planning / skeleton stage (pre-alpha). Phase 0 will verify Blood on Windows and fill in docs/FINDINGS.md before any bindings or APIs are written.</p>
-
-    <h3>How can I help?</h3>
-    <p>Read PLAN.md and CONTRIBUTING.md in the repository. Opening issues about documentation, Windows setup or design questions is welcome once the project moves into Phase 0.</p>
+  <main class="wrap-narrow">
+<h1>Frequently Asked Questions</h1>
+<h3>What is Marrow?</h3>
+<p>Marrow is an open-source toolkit for building games, GUI apps and Windows desktop apps in the Blood programming language. It is planned as a monorepo containing a C bindings generator, a C++ porting assistant, safe runtime/UI packages, Windows packaging tools and a flagship showcase app.</p>
+<h3>Is Marrow part of Blood or official?</h3>
+<p>No. Marrow is an independent community project licensed under MIT, not part of the Blood language or endorsed by the Blood team (<code>anomalyco/blood</code>). Think of it like React for JavaScript: a library/framework layer built on top of the language.</p>
+<h3>What is Blood?</h3>
+<p>Blood is a systems programming language by <code>anomalyco</code> targeting native binaries and WebAssembly, with memory safety without a garbage collector and typed side effects. See <code>https://github.com/anomalyco/blood</code> for the official repository and current status.</p>
+<h3>How do I call a C library from Blood?</h3>
+<p>Blood supports C FFI, though details are still pre-alpha and will be verified in Phase 0 (<code>docs/FINDINGS.md</code>). Marrow's <code>tools/bindgen</code> (planned, Phase 2) will generate raw bindings and safe effect-typed wrappers for C libraries so you do not have to hand-write them.</p>
+<h3>How do I port a C++ engine to Blood?</h3>
+<p>Marrow's planned path (Phase 4) is incremental migration using the &quot;strangler&quot; pattern: <code>tools/cpp2blood</code> emits Blood skeletons, a C ABI shim and a report of constructs needing manual work so you can move one module at a time while keeping the engine building.</p>
+<h3>Can I build Windows apps with Blood?</h3>
+<p>That is a primary goal of Marrow. <code>packages/windows</code> and <code>tools/packager</code> (planned, Phase 6) aim to cover native Win32 windows, per-monitor DPI v2, dark mode/Mica, system tray icons, toast notifications, file dialogs and packaging.</p>
+<h3>Which GPU APIs does Marrow target?</h3>
+<p>OpenGL and Vulkan. OpenGL comes first (to match the porting target and initial showcase), with Vulkan planned as the second backend.</p>
+<h3>How do I package a Blood app as MSIX?</h3>
+<p><code>tools/packager</code> (<code>marrow-pack</code>, planned Phase 6) is designed to generate an app manifest, resources, an MSIX package, an optional MSI installer template and a winget manifest from one config file.</p>
+<h3>Can I use Marrow today?</h3>
+<p>Not yet. The repository is currently in the planning / skeleton stage (pre-alpha). Phase 0 will verify Blood on Windows and fill in <code>docs/FINDINGS.md</code> before any bindings or APIs are written.</p>
+<h3>How can I help?</h3>
+<p>Read <code>PLAN.md</code> and <code>CONTRIBUTING.md</code> in the repository. Opening issues about documentation, Windows setup or design questions is welcome once the project moves into Phase 0.</p>
   </main>
-
   <footer>
     <div class="wrap">
-      <p>Marrow is a community project, not affiliated with the Blood team · MIT License</p>
-      <p>This site is hand-written HTML for now and will be generated with Blood (see <code>site/SITE-PLAN.md</code> in the repository).</p>
+      <p><strong>Marrow</strong> is a community project, not affiliated with or endorsed by the Blood team (<code>anomalyco/blood</code>) · MIT License</p>
+      <p>Built with Blood + Marrow (<code>tools/site</code>) · <a href="llms.txt">llms.txt</a> · <a href="sitemap.xml">sitemap.xml</a></p>
     </div>
   </footer>
 </body>

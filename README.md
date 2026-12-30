@@ -47,6 +47,14 @@ blood pkg add github:DarkShadow1107/marrow@v0.3.4 --path packages/safetensors
 blood pkg add github:DarkShadow1107/marrow@v0.3.4 --path packages/llama --allow-ffi
 blood pkg add github:DarkShadow1107/marrow@v0.3.4 --path packages/ai
 
+# CLI tools (optional)
+blood pkg add github:DarkShadow1107/marrow@v0.3.4 --path tools/bindgen
+blood pkg add github:DarkShadow1107/marrow@v0.3.4 --path tools/cpp2blood
+blood pkg add github:DarkShadow1107/marrow@v0.3.4 --path tools/ts2blood
+blood pkg add github:DarkShadow1107/marrow@v0.3.4 --path tools/py2blood
+blood pkg add github:DarkShadow1107/marrow@v0.3.4 --path tools/packager
+blood pkg add github:DarkShadow1107/marrow@v0.3.4 --path tools/site
+
 # Lock dependencies
 blood pkg lock
 ```
