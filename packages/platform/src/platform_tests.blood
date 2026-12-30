@@ -17,3 +17,19 @@ test "platform version and init/shutdown" {
         shutdown()
     }
 }
+
+test "platform key constants are distinct and timer is monotonic" {
+    assert KEY_W != KEY_S
+    assert KEY_A != KEY_D
+    assert KEY_ESC != KEY_TAB
+    assert KEY_1 != KEY_6
+    assert MOUSE_LEFT != MOUSE_RIGHT
+    provide { sys.win32.Win32 } {
+        init()?
+        let t0 = time_sec()
+        let t1 = time_sec()
+        assert t0 >= 0.0
+        assert t1 >= t0
+        shutdown()
+    }
+}

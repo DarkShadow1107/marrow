@@ -24,3 +24,17 @@ test "gfx vulkan probe and backend selection" {
         }
     }
 }
+
+test "gfx glsl 330 shader templates and gpu kind names" {
+    let vs = default_voxel_vertex_shader()
+    let fs = default_voxel_fragment_shader()
+    assert vs.contains("#version 330 core")
+    assert vs.contains("uMvp")
+    assert fs.contains("#version 330 core")
+    assert fs.contains("FragColor")
+    assert gpu_kind_name(GpuKind.Other) == "Other"
+    assert gpu_kind_name(GpuKind.Integrated) == "Integrated"
+    assert gpu_kind_name(GpuKind.Discrete) == "Discrete"
+    assert gpu_kind_name(GpuKind.Virtual) == "Virtual"
+    assert gpu_kind_name(GpuKind.Cpu) == "CPU"
+}

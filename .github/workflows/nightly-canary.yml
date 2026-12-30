@@ -1,0 +1,37 @@
+name: Nightly Blood Canary
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+jobs:
+  canary-latest-blood:
+    name: Check Marrow against latest anomalyco/blood
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install latest Blood release (SHA256 verified)
+        run: |
+          set -euo pipefail
+          LATEST_TAG="$(curl -fsSL -o /dev/null -w '%{url_effective}' https://github.com/anomalyco/blood/releases/latest | awk -F/ '{print $NF}')"
+          echo "Testing Marrow against latest Blood: ${LATEST_TAG}"
+          TARBALL="blood-${LATEST_TAG#v}-linux-x86_64.tar.gz"
+          curl -fsSL -o "/tmp/${TARBALL}" "https://github.com/anomalyco/blood/releases/download/${LATEST_TAG}/${TARBALL}"
+          curl -fsSL -o /tmp/SHA256SUMS.txt "https://github.com/anomalyco/blood/releases/download/${LATEST_TAG}/SHA256SUMS.txt"
+          EXPECTED="$(grep " ${TARBALL}$" /tmp/SHA256SUMS.txt | awk '{print $1}')"
+          echo "${EXPECTED}  /tmp/${TARBALL}" | sha256sum -c -
+          mkdir -p /tmp/blood
+          tar -xzf "/tmp/${TARBALL}" -C /tmp/blood
+          BLOOD_BIN="$(dirname "$(find /tmp/blood -name blood -type f | head -n 1)")"
+          echo "$BLOOD_BIN" >> "$GITHUB_PATH"
+
+      - name: Run check & pure tests (BLOOD_TOOLCHAIN=local)
+        env:
+          BLOOD_TOOLCHAIN: local
+        run: |
+          blood --version
+          blood check
+          blood test marrow.interop marrow.engine marrow.ui_kit tools.bindgen tools.cpp2blood tools.packager tools.site examples.voxel_chunk examples.node_editor

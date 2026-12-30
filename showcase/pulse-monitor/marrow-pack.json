@@ -1,10 +1,13 @@
 {
-  "name": "MarrowPulse",
-  "display_name": "Marrow Pulse — Native Windows Resource Monitor",
+  "app_name": "MarrowPulse",
+  "display_name": "Marrow Pulse",
   "publisher": "CN=DarkShadow1107",
-  "publisher_display_name": "Alexandru Gabriel",
-  "version": "0.1.0.0",
+  "publisher_display_name": "AlexandruGabriel",
+  "version": "0.2.2.0",
+  "executable": "MarrowPulse.exe",
   "description": "Ultra-lean Windows 11 Mica CPU, RAM and process monitor written in Blood with Marrow.",
-  "exe": "MarrowPulse.exe",
-  "package_id": "DarkShadow1107.MarrowPulse"
+  "homepage": "https://DarkShadow1107.github.io/marrow/showcase.html",
+  "license": "MIT",
+  "installer_url": "https://github.com/DarkShadow1107/marrow/releases/download/v0.2.2/marrow-v0.2.2-windows-x86_64.zip",
+  "installer_sha256": ""
 }

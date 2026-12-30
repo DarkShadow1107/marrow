@@ -38,3 +38,30 @@ test "render_html_page includes canonical url and Built with Blood footer" {
     assert html.contains("Built with Blood + Marrow")
     assert html.contains("SoftwareSourceCode")
 }
+
+test "render_landing_page includes seo favicons videos and version" {
+    let html = render_landing_page()
+    assert html.contains("\"@type\": \"WebSite\"")
+    assert html.contains("favicon-48x48.png")
+    assert html.contains("og-marrow.png")
+    assert html.contains("voxel-gameplay.mp4")
+    assert html.contains("pulse-demo.mp4")
+    assert html.contains("v0.2.2")
+    assert html.contains("Blood v0.0.28")
+}
+
+test "render_showcase_page renders both showcases and planned apps" {
+    let html = render_showcase_page()
+    assert html.contains("Voxel-Sim Architect Lite")
+    assert html.contains("Marrow Pulse")
+    assert html.contains("voxel-gameplay.mp4")
+    assert html.contains("pulse-demo.mp4")
+    assert html.contains("Marrow Vault")
+    assert html.contains("Marrow Desk")
+}
+
+test "seo auxiliary files contain canonical site url" {
+    assert render_robots_txt().contains("sitemap.xml")
+    assert render_sitemap_xml().contains("https://DarkShadow1107.github.io/marrow/")
+    assert render_llms_txt().contains("Marrow")
+}

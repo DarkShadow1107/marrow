@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, "release/**"]
   pull_request:
     branches: [main]
 
@@ -82,3 +82,15 @@ jobs:
           blood build examples.vulkan_probe.main -o build/marrow-vk-probe.exe
           blood build showcase.voxel_architect_lite.main -o build/VoxelArchitectLite.exe
           blood build showcase.pulse_monitor.main -o build/MarrowPulse.exe
+
+      - name: CLI runtime smoke tests
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          .\build\sound-player.exe
+          .\build\tray-app.exe
+          .\build\marrow-vk-probe.exe
+          .\build\marrow-site.exe
+          .\build\marrow-pack.exe showcase/pulse-monitor/marrow-pack.json --out build/pack-smoke
+          if (-not (Test-Path build/pack-smoke/AppxManifest.xml)) { throw "Missing AppxManifest.xml" }
+          Write-Output "OK: all CLI runtime smoke tests passed."

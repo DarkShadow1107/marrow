@@ -1,0 +1,44 @@
+name: Linux CI
+
+on:
+  push:
+    branches: [main, "release/**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  blood-linux:
+    name: Blood check, tests & tools (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Blood v0.0.28
+        run: |
+          set -euo pipefail
+          curl -fsSL -o /tmp/blood.tar.gz "https://github.com/anomalyco/blood/releases/download/v0.0.28/blood-0.0.28-linux-x86_64.tar.gz"
+          echo "6722f48ec0407017595c0539682077132385607710f1657e3766884a6483365b  /tmp/blood.tar.gz" | sha256sum -c -
+          mkdir -p /tmp/blood
+          tar -xzf /tmp/blood.tar.gz -C /tmp/blood
+          BLOOD_BIN="$(dirname "$(find /tmp/blood -name blood -type f | head -n 1)")"
+          echo "$BLOOD_BIN" >> "$GITHUB_PATH"
+
+      - name: Verify Blood version
+        run: blood --version
+
+      - name: Check workspace
+        run: blood check
+
+      - name: Run portable & stubbed tests
+        run: |
+          blood test marrow.platform marrow.audio marrow.gfx marrow.interop marrow.engine marrow.ui_kit marrow.windows tools.bindgen tools.cpp2blood tools.packager tools.site examples.sound_player examples.voxel_chunk examples.node_editor examples.tray_app examples.vulkan_probe sys.win32 sys.vulkan showcase.voxel_architect_lite showcase.pulse_monitor
+          blood test sys.opengl -k constants
+
+      - name: Build pure-Blood CLI tools
+        run: |
+          blood build tools.bindgen.main -o build/marrow-bindgen
+          blood build tools.cpp2blood.main -o build/marrow-cpp2blood
+          blood build tools.packager.main -o build/marrow-pack
+          blood build tools.site.main -o build/marrow-site
+          ./build/marrow-site
