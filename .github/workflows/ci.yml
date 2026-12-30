@@ -65,5 +65,15 @@ jobs:
       - name: Check workspace
         run: blood check
 
-      - name: Run non-GPU tests
-        run: blood test sys.opengl sys.miniaudio sys.glfw marrow.platform marrow.gfx marrow.audio marrow.interop marrow.engine marrow.ui_kit tools.bindgen tools.cpp2blood examples.sound_player examples.voxel_chunk examples.node_editor
+      - name: Run pure & software tests
+        run: blood test sys.opengl marrow.gfx marrow.interop marrow.engine marrow.ui_kit tools.bindgen tools.cpp2blood examples.voxel_chunk examples.node_editor
+
+      - name: Run C FFI version tests (no audio/display hardware)
+        run: blood test sys.miniaudio sys.glfw -k version
+
+      - name: Build smoke checks
+        run: |
+          blood build tools.bindgen.main -o build/marrow-bindgen.exe
+          blood build tools.cpp2blood.main -o build/marrow-cpp2blood.exe
+          blood build examples.sound_player.main -o build/sound-player.exe
+          blood build examples.triangle.main -o build/triangle.exe

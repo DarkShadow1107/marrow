@@ -23,10 +23,15 @@ pub fn play_tone(freq_hz: f64, duration_ms: u32, volume: f32) -> bool needs { Mi
     Miniaudio.play_tone_ms(freq_hz, duration_ms, volume) == 0i32
 }
 
-test "miniaudio version and context" {
+test "miniaudio version" {
     provide { Miniaudio } {
         assert Miniaudio.version_major() >= 0u32
         assert Miniaudio.version_minor() == 11u32
+    }
+}
+
+test "miniaudio audio context" {
+    provide { Miniaudio } {
         assert Miniaudio.probe_context() == 0i32
     }
 }

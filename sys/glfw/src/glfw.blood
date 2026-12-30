@@ -47,10 +47,15 @@ pub fn window_should_close(win: u64) -> bool needs { Glfw } {
     Glfw.window_should_close_raw(win) != 0i32
 }
 
-test "glfw version and init" {
+test "glfw version" {
     provide { Glfw } {
         assert Glfw.version_major() == 3u32
         assert Glfw.version_minor() == 3u32
+    }
+}
+
+test "glfw init" {
+    provide { Glfw } {
         assert init()
         Glfw.terminate()
     }
