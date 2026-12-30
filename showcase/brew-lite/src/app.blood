@@ -1,0 +1,213 @@
+namespace showcase.brew_lite
+
+fn parse_qty(raw: str) -> i64 {
+    let s = raw.trim()
+    if s.len() == 0u64 {
+        return 1i64
+    }
+    let val = 0i64
+    let i = 0u64
+    while i < s.len() {
+        let b = s.byte(i)
+        if b < 48u8 || b > 57u8 {
+            return 1i64
+        }
+        val = val * 10i64 + (b - 48u8).to_i64()
+        i = i + 1u64
+    }
+    if val <= 0i64 { 1i64 } else { val }
+}
+
+fn parse_u64_simple(raw: str) -> u64 {
+    let s = raw.trim()
+    let val = 0u64
+    let i = 0u64
+    while i < s.len() {
+        let b = s.byte(i)
+        if b < 48u8 || b > 57u8 {
+            return 0u64
+        }
+        val = val * 10u64 + (b - 48u8).to_u64()
+        i = i + 1u64
+    }
+    val
+}
+
+fn render_catalog_json(store: Store) -> str {
+    let out = std.bytes.Bytes.new()
+    out.push_str("{\"items\":[")
+    let i = 0u64
+    let n = store.products.len()
+    while i < n {
+        let p = store.products[i].clone()
+        let comma = if i + 1u64 < n { "," } else { "" }
+        out.push_str("{\"sku\":\"${p.sku}\",\"slug\":\"${p.slug}\",\"name\":\"${p.name}\",\"price_cents\":${p.price_cents},\"stock\":${p.stock}}${comma}")
+        i = i + 1u64
+    }
+    out.push_str("]}")
+    try { out.to_str()? } catch { _ => "{\"items\":[]}" }
+}
+
+pub fn handle_request(mut store: Store, req: marrow.web_kit.Request, csrf_token: str) -> marrow.web_kit.Response {
+    if req.method == marrow.web_kit.HttpMethod.Get && req.path == "/health" {
+        let res = marrow.web_kit.json_response(200u16, "{\"ok\":true,\"app\":\"brew-lite\",\"version\":\"0.3.0\",\"zero_node\":true}")
+        marrow.web_kit.apply_security_headers(mut res)
+        return res
+    }
+
+    if req.method == marrow.web_kit.HttpMethod.Get && req.path == "/api/catalog" {
+        let res = marrow.web_kit.json_response(200u16, render_catalog_json(store.clone()))
+        marrow.web_kit.apply_security_headers(mut res)
+        return res
+    }
+
+    if req.method == marrow.web_kit.HttpMethod.Get && req.path == "/" {
+        let cards = std.bytes.Bytes.new()
+        cards.push_str("<h1>Brew-Lite Coffee Store</h1><p>100% Blood + Marrow SSR · Zero Node.js · Exact Integer Pricing</p><ul>")
+        let i = 0u64
+        while i < store.products.len() {
+            let p = store.products[i].clone()
+            let price = format_eur(Money { cents: p.price_cents })
+            let name = marrow.web_kit.escape_html(p.name.clone())
+            let slug = marrow.web_kit.escape_attr(p.slug.clone())
+            cards.push_str("<li><a href=\"/catalog/${slug}\">${name}</a> — ${price}</li>")
+            i = i + 1u64
+        }
+        cards.push_str("</ul>")
+        let island = marrow.web_kit.render_island(marrow.web_kit.WasmIsland {
+            id: "brew-cart-island",
+            module_url: "/assets/marrow-island.wasm",
+            props_json: "{\"currency\":\"EUR\"}",
+            fallback_html: "<p><a href=\"/cart\">View Cart</a></p>",
+        })
+        let cards_s = try { cards.to_str()? } catch { _ => "" }
+        let body = "${cards_s}${island}"
+        let html = marrow.web_kit.render_layout(marrow.web_kit.LayoutProps {
+            title: "Brew-Lite — Blood + Marrow Storefront",
+            description: "Full-stack coffee storefront built in Blood with marrow.web_kit",
+            lang: "en",
+            stylesheet_href: "",
+            body_html: body,
+            island_wasm_url: "/assets/marrow-island.wasm",
+        })
+        let res = marrow.web_kit.html_response(200u16, html)
+        marrow.web_kit.apply_security_headers(mut res)
+        return res
+    }
+
+    if req.method == marrow.web_kit.HttpMethod.Get && req.path == "/cart" {
+        let sub = Money { cents: cart_subtotal_cents(store.clone()) }
+        let vat = money_vat_9pct(sub)
+        let tot = money_add(sub, vat)
+        let safe_csrf = marrow.web_kit.escape_attr(csrf_token.clone())
+        let body = "<h1>Your Cart</h1><p>Subtotal: ${format_eur(sub)}</p><p>VAT (9%): ${format_eur(vat)}</p><p><strong>Total: ${format_eur(tot)}</strong></p><form method=\"post\" action=\"/actions/checkout\"><input type=\"hidden\" name=\"_csrf\" value=\"${safe_csrf}\"><input type=\"email\" name=\"email\" value=\"guest@example.com\"><button type=\"submit\">Place Order</button></form>"
+        let html = marrow.web_kit.render_layout(marrow.web_kit.LayoutProps {
+            title: "Cart — Brew-Lite",
+            description: "Brew-Lite cart with exact integer EUR pricing",
+            lang: "en",
+            stylesheet_href: "",
+            body_html: body,
+            island_wasm_url: "",
+        })
+        let res = marrow.web_kit.html_response(200u16, html)
+        marrow.web_kit.apply_security_headers(mut res)
+        return res
+    }
+
+    if req.method == marrow.web_kit.HttpMethod.Get {
+        let cm = marrow.web_kit.match_route("/catalog/:slug", req.path.clone())
+        if cm.matched {
+            let pidx = find_by_slug(store.clone(), cm.param_val.clone())
+            if pidx < 0i64 {
+                let nf = marrow.web_kit.not_found_response(req.path.clone())
+                marrow.web_kit.apply_security_headers(mut nf)
+                return nf
+            }
+            let p = store.products[pidx.to_u64()].clone()
+            let safe_name = marrow.web_kit.escape_html(p.name.clone())
+            let safe_origin = marrow.web_kit.escape_html(p.origin.clone())
+            let safe_sku = marrow.web_kit.escape_attr(p.sku.clone())
+            let safe_csrf = marrow.web_kit.escape_attr(csrf_token.clone())
+            let price = format_eur(Money { cents: p.price_cents })
+            let body = "<h1>${safe_name}</h1><p>${safe_origin} · ${p.roast} · ${price}</p><form method=\"post\" action=\"/actions/cart-add\"><input type=\"hidden\" name=\"_csrf\" value=\"${safe_csrf}\"><input type=\"hidden\" name=\"sku\" value=\"${safe_sku}\"><input type=\"number\" name=\"qty\" value=\"1\"><button type=\"submit\">Add to cart</button></form>"
+            let html = marrow.web_kit.render_layout(marrow.web_kit.LayoutProps {
+                title: "${p.name} — Brew-Lite",
+                description: "Coffee detail page rendered in pure Blood",
+                lang: "en",
+                stylesheet_href: "",
+                body_html: body,
+                island_wasm_url: "",
+            })
+            let res = marrow.web_kit.html_response(200u16, html)
+            marrow.web_kit.apply_security_headers(mut res)
+            return res
+        }
+
+        let om = marrow.web_kit.match_route("/orders/:id", req.path.clone())
+        if om.matched {
+            let oid = parse_u64_simple(om.param_val.clone())
+            let oidx = find_order(store.clone(), oid)
+            if oidx < 0i64 {
+                let nf = marrow.web_kit.not_found_response(req.path.clone())
+                marrow.web_kit.apply_security_headers(mut nf)
+                return nf
+            }
+            let o = store.orders[oidx.to_u64()].clone()
+            let safe_email = marrow.web_kit.escape_html(o.email.clone())
+            let total_s = format_eur(Money { cents: o.total_cents })
+            let body = "<h1>Order #${o.id} Confirmed</h1><p>Email: ${safe_email}</p><p>Items: ${o.item_count} · Total: ${total_s}</p>"
+            let html = marrow.web_kit.render_layout(marrow.web_kit.LayoutProps {
+                title: "Order #${o.id} — Brew-Lite",
+                description: "Order confirmation",
+                lang: "en",
+                stylesheet_href: "",
+                body_html: body,
+                island_wasm_url: "",
+            })
+            let res = marrow.web_kit.html_response(200u16, html)
+            marrow.web_kit.apply_security_headers(mut res)
+            return res
+        }
+    }
+
+    if req.method == marrow.web_kit.HttpMethod.Post && req.path == "/actions/cart-add" {
+        let g = marrow.web_kit.guard_action(req.clone(), csrf_token)
+        if !g.ok {
+            let res = marrow.web_kit.text_response(403u16, g.message)
+            marrow.web_kit.apply_security_headers(mut res)
+            return res
+        }
+        let fields = marrow.web_kit.parse_form_urlencoded(req.body.clone())
+        let sku = marrow.web_kit.form_get(fields.clone(), "sku")
+        let qty = parse_qty(marrow.web_kit.form_get(fields, "qty"))
+        let _ok = add_to_cart(mut store, sku, qty)
+        let res = marrow.web_kit.redirect_response("/cart")
+        marrow.web_kit.apply_security_headers(mut res)
+        return res
+    }
+
+    if req.method == marrow.web_kit.HttpMethod.Post && req.path == "/actions/checkout" {
+        let g = marrow.web_kit.guard_action(req.clone(), csrf_token)
+        if !g.ok {
+            let res = marrow.web_kit.text_response(403u16, g.message)
+            marrow.web_kit.apply_security_headers(mut res)
+            return res
+        }
+        let fields = marrow.web_kit.parse_form_urlencoded(req.body.clone())
+        let email = marrow.web_kit.form_get(fields, "email")
+        let safe_email = if email.len() > 0u64 { email } else { "guest@example.com" }
+        let oid = place_order(mut store, safe_email)
+        if oid == 0u64 {
+            let res = marrow.web_kit.text_response(400u16, "Cart is empty")
+            marrow.web_kit.apply_security_headers(mut res)
+            return res
+        }
+        let res = marrow.web_kit.redirect_response("/orders/${oid}")
+        marrow.web_kit.apply_security_headers(mut res)
+        return res
+    }
+
+    let nf = marrow.web_kit.not_found_response(req.path.clone())
+    marrow.web_kit.apply_security_headers(mut nf)
+    nf
+}

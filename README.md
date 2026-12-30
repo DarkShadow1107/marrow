@@ -1,6 +1,6 @@
 # <img src="site/static/assets/marrow-icon.svg" alt="Marrow icon" width="32" height="32" align="absmiddle"> Marrow
 
-[![Release v0.2.6](https://img.shields.io/badge/release-v0.2.6-blue.svg)](https://github.com/DarkShadow1107/marrow/releases/tag/v0.2.6)
+[![Release v0.3.0](https://img.shields.io/badge/release-v0.3.0-blue.svg)](https://github.com/DarkShadow1107/marrow/releases/tag/v0.3.0)
 [![Blood v0.0.28](https://img.shields.io/badge/Blood-v0.0.28-a61e2a.svg)](https://github.com/anomalyco/blood)
 [![CI](https://github.com/DarkShadow1107/marrow/actions/workflows/ci.yml/badge.svg)](https://github.com/DarkShadow1107/marrow/actions/workflows/ci.yml)
 [![Docs](https://img.shields.io/badge/docs-GitHub%20Pages-blue.svg)](https://DarkShadow1107.github.io/marrow/)
@@ -26,7 +26,7 @@ Marrow is an open-source toolkit for building games, GUI apps and Windows deskto
 
 > **Community project** — not affiliated with or endorsed by the Blood team (`anomalyco/blood`).
 >
-> **Status:** **v0.2.6** (pre-alpha) — **0 third-party C/C++ libraries**, direct Win32+WGL+WinMM+DPAPI shims, **GL 3.3+ loader + greedy meshing/AO**, **zero-SDK dynamic Vulkan loader (`sys/vulkan`)**, **audited crypto/auth bridge (`sys/argon2`, `sys/sodium`, `packages/auth`) + `tools/ts2blood` + `templates/caddy-blood`**, **`packages/web-kit` SSR/CSRF/WASM-island layer + `examples/ssr-app`**, **live Blood WebAssembly island (`marrow-island.wasm`)**, **31 lean Blood workspace members**, 4 native Windows 11 showcases (`Voxel-Sim Architect Lite`, `Marrow Pulse`, `Marrow Files`, `Marrow Desk`), starter templates, and Blood-generated GitHub Pages site. See [PLAN.md](PLAN.md), [docs/ECOSYSTEM.md](docs/ECOSYSTEM.md), and [CHANGELOG.md](CHANGELOG.md).
+> **Status:** **v0.3.0** (pre-alpha) — **0 third-party C/C++ libraries**, direct Win32+WGL+WinMM+DPAPI shims, **GL 3.3+ loader + greedy meshing/AO**, **zero-SDK dynamic Vulkan loader (`sys/vulkan`)**, **audited crypto/auth bridge (`sys/argon2`, `sys/sodium`, `packages/auth`) + `tools/ts2blood` + `templates/caddy-blood`**, **`packages/web-kit` SSR/CSRF/WASM-island layer + `examples/ssr-app`**, **`showcase/brew-lite` (Filspresso-lite in Blood)**, **live Blood WebAssembly island (`marrow-island.wasm`)**, **32 lean Blood workspace members**, 5 showcases, starter templates, and Blood-generated GitHub Pages site. See [PLAN.md](PLAN.md), [docs/ECOSYSTEM.md](docs/ECOSYSTEM.md), and [CHANGELOG.md](CHANGELOG.md).
 
 ## Install with `blood pkg`
 
@@ -118,6 +118,7 @@ Add this badge to any app built with Marrow templates or packages:
 | `sys/argon2`, `sys/sodium`, `packages/auth` | Zero-SDK dynamic Argon2id/libsodium shims + zero-`std.Unsafe` OWASP policy & readiness probes | **v0.2.5** (Phase 13) |
 | `tools/ts2blood` | `marrow-ts2blood`: NestJS controller/DTO/validator scanner emitting Blood route skeletons + hazard report | **v0.2.5** (Phase 13) |
 | `packages/web-kit`, `examples/ssr-app` | Pure-Blood SSR layouts, `:param` routing, HTTP/1.1 serializer, cookies, constant-time CSRF, form actions & progressive WASM islands | **v0.2.6** (Phase 14) |
+| `showcase/brew-lite` | Filspresso-lite coffee storefront: exact integer EUR + 9% VAT, CSRF checkout, JSON API, Caddy TLS + Docker Compose & benchmarks | **v0.3.0** (Phase 15) |
 
 ## Showcase: `voxel-architect-lite`
 

@@ -32,5 +32,6 @@ Workspace {
         "showcase/pulse-monitor",
         "showcase/marrow-files",
         "showcase/api-desk",
+        "showcase/brew-lite",
     ]
 }

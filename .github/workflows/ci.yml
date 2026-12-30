@@ -67,7 +67,7 @@ jobs:
 
       - name: Run pure & software tests
         run: |
-          blood test marrow.platform marrow.audio marrow.gfx marrow.interop marrow.engine marrow.ui_kit marrow.auth marrow.web_kit tools.bindgen tools.cpp2blood tools.ts2blood tools.packager tools.site examples.sound_player examples.voxel_chunk examples.node_editor sys.win32 sys.vulkan sys.argon2 sys.sodium marrow.windows examples.tray_app examples.vulkan_probe examples.wasm_island examples.ssr_app showcase.voxel_architect_lite showcase.pulse_monitor showcase.marrow_files showcase.api_desk
+          blood test marrow.platform marrow.audio marrow.gfx marrow.interop marrow.engine marrow.ui_kit marrow.auth marrow.web_kit tools.bindgen tools.cpp2blood tools.ts2blood tools.packager tools.site examples.sound_player examples.voxel_chunk examples.node_editor sys.win32 sys.vulkan sys.argon2 sys.sodium marrow.windows examples.tray_app examples.vulkan_probe examples.wasm_island examples.ssr_app showcase.voxel_architect_lite showcase.pulse_monitor showcase.marrow_files showcase.api_desk showcase.brew_lite
           blood test sys.opengl -k constants
 
       - name: Build smoke checks
@@ -86,6 +86,7 @@ jobs:
           blood build showcase.pulse_monitor.main -o build/MarrowPulse.exe
           blood build showcase.marrow_files.main -o build/MarrowFiles.exe
           blood build showcase.api_desk.main -o build/MarrowDesk.exe
+          blood build showcase.brew_lite.main -o build/BrewLite.exe
 
       - name: CLI runtime smoke tests
         shell: pwsh
@@ -96,6 +97,7 @@ jobs:
           .\build\marrow-vk-probe.exe
           .\build\marrow-ts2blood.exe tools/ts2blood/fixtures/orders.controller.ts --report
           .\build\ssr-app.exe
+          .\build\BrewLite.exe
           .\build\marrow-site.exe
           .\build\marrow-pack.exe showcase/pulse-monitor/marrow-pack.json --out build/pack-smoke
           if (-not (Test-Path build/pack-smoke/AppxManifest.xml)) { throw "Missing AppxManifest.xml" }

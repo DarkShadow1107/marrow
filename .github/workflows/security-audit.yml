@@ -108,3 +108,15 @@ jobs:
           echo "$OUT" | grep -q "csrf_reject=403"
           echo "$OUT" | grep -q "csrf_accept=303"
           echo "OK: marrow.web_kit SSR + CSRF smoke check verified."
+
+      - name: E2E brew-lite verification
+        run: |
+          set -euo pipefail
+          blood build showcase.brew_lite.main -o build/BrewLite
+          OUT="$(./build/BrewLite)"
+          echo "$OUT"
+          echo "$OUT" | grep -q "health=200"
+          echo "$OUT" | grep -q "csrf_reject=403"
+          echo "$OUT" | grep -q "checkout=303"
+          echo "$OUT" | grep -q "zero_node=true"
+          echo "OK: showcase/brew-lite E2E flow verified."

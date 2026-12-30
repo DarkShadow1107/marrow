@@ -1,0 +1,34 @@
+namespace showcase.brew_lite
+
+@derive(Copy, Eq)
+pub struct Money {
+    cents: i64
+}
+
+pub fn money_add(a: Money, b: Money) -> Money {
+    Money { cents: a.cents + b.cents }
+}
+
+pub fn money_mul(m: Money, qty: i64) -> Money {
+    Money { cents: m.cents * qty }
+}
+
+// Exact integer half-up 9% VAT rounding (zero floating-point drift).
+pub fn money_vat_9pct(subtotal: Money) -> Money {
+    if subtotal.cents <= 0i64 {
+        return Money { cents: 0i64 }
+    }
+    Money { cents: (subtotal.cents * 9i64 + 50i64) / 100i64 }
+}
+
+pub fn format_eur(m: Money) -> str {
+    let neg = m.cents < 0i64
+    let abs = if neg { -m.cents } else { m.cents }
+    let whole = abs / 100i64
+    let frac = abs % 100i64
+    let frac_str = if frac < 10i64 { "0${frac}" } else { "${frac}" }
+    if neg {
+        return "EUR -${whole}.${frac_str}"
+    }
+    "EUR ${whole}.${frac_str}"
+}

@@ -4,6 +4,15 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.3.0] - 2026-12-31
+
+### Added (Phase 15 — Full-Stack Showcase `showcase/brew-lite`)
+
+- **`showcase/brew-lite` (`BrewLite`)**: Filspresso-lite coffee storefront built in 100% Blood + Marrow (`marrow.web_kit`, `marrow.auth`, zero `std.Unsafe`, zero Node.js): exact integer EUR + 9% VAT half-up rounding, 5-product catalog, cart, order confirmation, XSS escaping, CSRF-protected `/actions/cart-add` & `/actions/checkout`, JSON `/api/catalog` & `/health`, progressive `marrow-island.wasm` island, and PostgreSQL/SQLite DDL.
+- **Container & TLS deployment**: Multi-stage non-root `Dockerfile`, TLS 1.3/HTTP/3 `Caddyfile`, and `docker-compose.yml` keeping Postgres & Redis on an `internal: true` network.
+- **Benchmarks (`showcase/brew-lite/BENCHMARKS.md`)**: Built-in 2,000-request SSR + JSON micro-benchmark using `std.perf.now_ns()` comparing real binary size and latency against a typical Next.js + NestJS baseline.
+- **Workspace & CI**: Expanded to **32 lean Blood workspace members**; wired `showcase.brew_lite` and `BrewLite.exe` into `ci.yml`, `linux-ci.yml`, `security-audit.yml`, and `release.yml`.
+
 ## [0.2.6] - 2026-12-31
 
 ### Added (Phase 14 — `packages/web-kit` SSR Layer & `examples/ssr-app`)
