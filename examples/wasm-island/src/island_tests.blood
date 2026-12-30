@@ -1,0 +1,31 @@
+namespace examples.wasm_island
+
+test "beat presets return distinct non-zero 32-bit masks" {
+    let p0 = marrow_beat_preset(0u32)
+    let p1 = marrow_beat_preset(1u32)
+    let p2 = marrow_beat_preset(2u32)
+    let p3 = marrow_beat_preset(3u32)
+    assert p0 != 0u32 && p1 != 0u32 && p2 != 0u32 && p3 != 0u32
+    assert p0 != p1 && p1 != p2 && p2 != p3
+}
+
+test "beat toggle flips step bit and roundtrips" {
+    let base = marrow_beat_preset(0u32)
+    let once = marrow_beat_toggle(base, 1u32, 3u32)
+    assert once != base
+    let twice = marrow_beat_toggle(once, 1u32, 3u32)
+    assert twice == base
+}
+
+test "beat bpm clamps to 60..180" {
+    assert marrow_beat_clamp_bpm(20u32) == 60u32
+    assert marrow_beat_clamp_bpm(96u32) == 96u32
+    assert marrow_beat_clamp_bpm(250u32) == 180u32
+}
+
+test "voxel height is deterministic and bounded" {
+    let a = marrow_voxel_height(1337u32, 12i32, -7i32)
+    let b = marrow_voxel_height(1337u32, 12i32, -7i32)
+    assert a == b
+    assert a >= 4i32 && a <= 24i32
+}

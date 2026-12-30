@@ -35,7 +35,7 @@ jobs:
 
       - name: Run portable & stubbed tests
         run: |
-          blood test marrow.platform marrow.audio marrow.gfx marrow.interop marrow.engine marrow.ui_kit marrow.windows tools.bindgen tools.cpp2blood tools.packager tools.site examples.sound_player examples.voxel_chunk examples.node_editor examples.tray_app examples.vulkan_probe sys.win32 sys.vulkan showcase.voxel_architect_lite showcase.pulse_monitor showcase.marrow_files showcase.api_desk
+          blood test marrow.platform marrow.audio marrow.gfx marrow.interop marrow.engine marrow.ui_kit marrow.windows tools.bindgen tools.cpp2blood tools.packager tools.site examples.sound_player examples.voxel_chunk examples.node_editor examples.tray_app examples.vulkan_probe examples.wasm_island sys.win32 sys.vulkan showcase.voxel_architect_lite showcase.pulse_monitor showcase.marrow_files showcase.api_desk
           blood test sys.opengl -k constants
 
       - name: Build pure-Blood CLI tools

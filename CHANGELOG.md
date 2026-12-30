@@ -4,6 +4,15 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.2.4] - 2026-12-30
+
+### Added (Phase 12 — Live Blood WebAssembly Island & Ecosystem Directory)
+
+- **`examples/wasm-island`**: Pure-Blood (`caps: []`, zero FFI, zero `std.Unsafe`) WebAssembly module compiled to `site/static/assets/media/marrow-island.wasm` (`--target wasm32-wasip1`) exporting `marrow_beat_preset`, `marrow_beat_toggle`, `marrow_beat_clamp_bpm`, and `marrow_voxel_height`.
+- **Docs site live WASM integration**: Updated the interactive **Beat** sequencer on `index.html` to load and call the real compiled Blood `marrow-island.wasm` module in the browser with a live status pill and clean JS fallback.
+- **Ecosystem directory (`docs/ECOSYSTEM.md`)**: Curated Blood + Marrow ecosystem hub documenting official Blood packages, Marrow modules/tools/showcases, and `awesome-blood` submission guidelines.
+- **Workspace & CI**: Expanded to **25 lean Blood workspace packages**; verified `marrow-island.wasm` in `security-audit.yml` and added `examples.wasm_island` tests across CI/release workflows.
+
 ## [0.2.3] - 2026-12-30
 
 ### Added (Phase 11 — Deep Windows 11 Layer, Marrow Files & Marrow Desk)

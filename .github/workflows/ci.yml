@@ -67,7 +67,7 @@ jobs:
 
       - name: Run pure & software tests
         run: |
-          blood test marrow.platform marrow.audio marrow.gfx marrow.interop marrow.engine marrow.ui_kit tools.bindgen tools.cpp2blood tools.packager tools.site examples.sound_player examples.voxel_chunk examples.node_editor sys.win32 sys.vulkan marrow.windows examples.tray_app examples.vulkan_probe showcase.voxel_architect_lite showcase.pulse_monitor showcase.marrow_files showcase.api_desk
+          blood test marrow.platform marrow.audio marrow.gfx marrow.interop marrow.engine marrow.ui_kit tools.bindgen tools.cpp2blood tools.packager tools.site examples.sound_player examples.voxel_chunk examples.node_editor sys.win32 sys.vulkan marrow.windows examples.tray_app examples.vulkan_probe examples.wasm_island showcase.voxel_architect_lite showcase.pulse_monitor showcase.marrow_files showcase.api_desk
           blood test sys.opengl -k constants
 
       - name: Build smoke checks

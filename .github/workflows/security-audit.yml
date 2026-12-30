@@ -69,6 +69,7 @@ jobs:
             site/dist/assets/media/og-marrow.png \
             site/dist/assets/media/voxel-gameplay.mp4 \
             site/dist/assets/media/pulse-demo.mp4 \
+            site/dist/assets/media/marrow-island.wasm \
             site/dist/sitemap.xml \
             site/dist/robots.txt \
             site/dist/llms.txt; do
