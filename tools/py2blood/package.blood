@@ -1,0 +1,4 @@
+Package {
+    name: "tools.py2blood"
+    entry: "tools.py2blood.main"
+}

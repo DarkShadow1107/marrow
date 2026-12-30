@@ -2,7 +2,7 @@ namespace tools.site
 
 pub const SITE_BASE: str = "https://DarkShadow1107.github.io/marrow/"
 pub const REPO_URL: str = "https://github.com/DarkShadow1107/marrow"
-pub const MARROW_VERSION: str = "v0.3.3"
+pub const MARROW_VERSION: str = "v0.3.4"
 
 pub fn software_jsonld() -> str {
     "  <script type=\"application/ld+json\">\n  {\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"WebSite\",\n    \"name\": \"Marrow\",\n    \"alternateName\": \"Marrow Blood Toolkit\",\n    \"url\": \"${SITE_BASE}\"\n  }\n  </script>\n  <script type=\"application/ld+json\">\n  {\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"SoftwareSourceCode\",\n    \"name\": \"Marrow (Blood Programming Language Toolkit)\",\n    \"applicationCategory\": \"DeveloperApplication\",\n    \"operatingSystem\": \"Windows, Linux, macOS, WebAssembly\",\n    \"description\": \"Marrow is an open-source software toolkit for building games, GUI apps and Windows 11 desktop apps in the Blood programming language (not medical bone marrow).\",\n    \"codeRepository\": \"${REPO_URL}\",\n    \"programmingLanguage\": \"Blood\",\n    \"license\": \"https://opensource.org/licenses/MIT\",\n    \"image\": \"${SITE_BASE}assets/media/og-marrow.png\",\n    \"author\": { \"@type\": \"Person\", \"name\": \"Alexandru Gabriel\" }\n  }\n  </script>\n"
@@ -283,12 +283,16 @@ pub fn render_landing_page() -> str {
     out.push_str("          <label class=\"pkg-opt\"><input type=\"checkbox\" value=\"web-kit\"><span><strong>web-kit</strong><small>Zero-Node SSR, CSRF &amp; islands</small></span></label>\n")
     out.push_str("          <label class=\"pkg-opt\"><input type=\"checkbox\" value=\"safetensors\"><span><strong>safetensors</strong><small>.safetensors &amp; GGUF inspector</small></span></label>\n")
     out.push_str("          <label class=\"pkg-opt\"><input type=\"checkbox\" value=\"llama\"><span><strong>llama</strong><small>Zero-SDK dynamic llama.cpp FFI</small></span></label>\n")
-    out.push_str("          <label class=\"pkg-opt\"><input type=\"checkbox\" value=\"ai\"><span><strong>ai</strong><small>llama-server SSE &amp; slot gate</small></span></label>\n")
+    out.push_str("          <label class=\"pkg-opt\"><input type=\"checkbox\" value=\"ai\"><span><strong>ai</strong><small>llama-server SSE, RAG &amp; MCP</small></span></label>\n")
     out.push_str("          <label class=\"pkg-opt\"><input type=\"checkbox\" id=\"pkg-all\"><span><strong>all packages</strong><small>Toggle full toolkit</small></span></label>\n")
     out.push_str("        </div>\n")
     out.push_str("        <div class=\"pkg-out-wrap\">\n")
     out.push_str("          <pre class=\"pkg-out\" id=\"pkg-out\"></pre>\n")
     out.push_str("          <button class=\"copy-btn\" id=\"pkg-copy\" type=\"button\">Copy</button>\n")
+    out.push_str("        </div>\n")
+    out.push_str("        <div class=\"badge-snippet-head\"><span>CLI tools (optional):</span></div>\n")
+    out.push_str("        <div class=\"pkg-out-wrap\">\n")
+    out.push_str("          <pre class=\"pkg-out\" id=\"tools-out\">blood pkg add github:DarkShadow1107/marrow@${MARROW_VERSION} --path tools/bindgen\nblood pkg add github:DarkShadow1107/marrow@${MARROW_VERSION} --path tools/cpp2blood\nblood pkg add github:DarkShadow1107/marrow@${MARROW_VERSION} --path tools/ts2blood\nblood pkg add github:DarkShadow1107/marrow@${MARROW_VERSION} --path tools/py2blood\nblood pkg add github:DarkShadow1107/marrow@${MARROW_VERSION} --path tools/packager\nblood pkg add github:DarkShadow1107/marrow@${MARROW_VERSION} --path tools/site\nblood pkg lock</pre>\n")
     out.push_str("        </div>\n")
     out.push_str("        <div class=\"badge-snippet-head\"><span>Add the badge to your README:</span><img src=\"https://img.shields.io/badge/Built%20with-Marrow-e53945.svg\" alt=\"Built with Marrow badge\"></div>\n")
     out.push_str("        <div class=\"pkg-out-wrap\">\n")
@@ -688,5 +692,5 @@ pub fn render_sitemap_xml() -> str {
 }
 
 pub fn render_llms_txt() -> str {
-    "# Marrow\n\n> Marrow is an open-source toolkit for building games, GUI apps, Windows 11 desktop apps, zero-Node SSR web apps and local AI tools in the Blood programming language. Community project (not affiliated with anomalyco/blood). Release: ${MARROW_VERSION} (pre-alpha).\n\n## Docs\n\n- [Home](${SITE_BASE}): Overview of Marrow, 60 FPS voxel gameplay video, Blood-style 1:1 4-OS Beat simulator, blood pkg add picker (12 packages at ${MARROW_VERSION}) and color-coded Mermaid UML diagrams.\n- [FAQ](${SITE_BASE}faq.html): Direct answers about Marrow, Blood FFI, C++ porting, OpenGL/Vulkan and MSIX packaging.\n- [Roadmap](${SITE_BASE}roadmap.html): Phased development plan from Phase 0 through ${MARROW_VERSION} and Phase 19 (FastAPI/LangChain-core, py2blood).\n- [Showcase](${SITE_BASE}showcase.html): Infinite-streaming 3D Minecraft-style Blood voxel world (`voxel-architect-lite`), 3 Windows 11 apps, WASM live island and `brew-lite`.\n- [Full docs](${SITE_BASE}llms-full.txt): Concatenated plain-text documentation.\n\n## Source\n\n- [GitHub repository](${REPO_URL}): Monorepo source, issue tracker and MIT license.\n"
+    "# Marrow\n\n> Marrow is an open-source toolkit for building games, GUI apps, Windows 11 desktop apps, zero-Node SSR web apps and local AI tools in the Blood programming language. Community project (not affiliated with anomalyco/blood). Release: ${MARROW_VERSION} (pre-alpha).\n\n## Docs\n\n- [Home](${SITE_BASE}): Overview of Marrow, 60 FPS voxel gameplay video, Blood-style 1:1 4-OS Beat simulator, blood pkg add picker (12 packages at ${MARROW_VERSION}) and color-coded Mermaid UML diagrams.\n- [FAQ](${SITE_BASE}faq.html): Direct answers about Marrow, Blood FFI, C++ porting, OpenGL/Vulkan and MSIX packaging.\n- [Roadmap](${SITE_BASE}roadmap.html): Phased development plan from Phase 0 through ${MARROW_VERSION} (all Phases 0–19 shipped).\n- [Showcase](${SITE_BASE}showcase.html): Infinite-streaming 3D Minecraft-style Blood voxel world (`voxel-architect-lite`), 3 Windows 11 apps, WASM live island and `brew-lite`.\n- [Full docs](${SITE_BASE}llms-full.txt): Concatenated plain-text documentation.\n\n## Source\n\n- [GitHub repository](${REPO_URL}): Monorepo source, issue tracker and MIT license.\n"
 }

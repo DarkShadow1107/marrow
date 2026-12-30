@@ -3,101 +3,138 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Showcase — voxel-architect-lite — Marrow</title>
-  <meta name="description" content="Planned flagship Blood desktop app proving Marrow works end-to-end: procedural terrain, OpenGL rendering, audio, editor UI and MSIX packaging.">
+  <meta name="google-site-verification" content="z9t_Gg67Ke5th370mcEBcb9eB1999SOq-6TJ1Epcprg">
+  <title>Showcase — Voxel-Sim Architect Lite &amp; Marrow Pulse</title>
+  <meta name="description" content="Watch 60 FPS videos and inspect real screenshots of apps built 100% in the Blood programming language using Marrow.">
+  <meta name="keywords" content="blood-lang, blood programming language, marrow toolkit, gamedev, gui, windows desktop apps, win32, opengl, vulkan, ffi, bindgen, cpp2blood">
+  <link rel="icon" href="favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="48x48" href="favicon-48x48.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="favicon-192x192.png">
+  <link rel="icon" type="image/svg+xml" href="assets/marrow-icon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="canonical" href="https://DarkShadow1107.github.io/marrow/showcase.html">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Showcase — voxel-architect-lite">
-  <meta property="og:description" content="Planned flagship Blood desktop app proving Marrow works end-to-end: procedural terrain, OpenGL rendering, audio, editor UI and MSIX packaging.">
+  <meta property="og:title" content="Showcase — Voxel-Sim Architect Lite &amp; Marrow Pulse">
+  <meta property="og:description" content="Watch 60 FPS videos and inspect real screenshots of apps built 100% in the Blood programming language using Marrow.">
   <meta property="og:url" content="https://DarkShadow1107.github.io/marrow/showcase.html">
-  <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Showcase — voxel-architect-lite">
-  <meta name="twitter:description" content="Planned flagship Blood desktop app proving Marrow works end-to-end: procedural terrain, OpenGL rendering, audio, editor UI and MSIX packaging.">
+  <meta property="og:image" content="https://DarkShadow1107.github.io/marrow/assets/media/og-marrow.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Showcase — Voxel-Sim Architect Lite &amp; Marrow Pulse">
+  <meta name="twitter:description" content="Watch 60 FPS videos and inspect real screenshots of apps built 100% in the Blood programming language using Marrow.">
+  <meta name="twitter:image" content="https://DarkShadow1107.github.io/marrow/assets/media/og-marrow.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="assets/style.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "Marrow",
+    "alternateName": "Marrow Blood Toolkit",
+    "url": "https://DarkShadow1107.github.io/marrow/"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareSourceCode",
+    "name": "Marrow (Blood Programming Language Toolkit)",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Windows, Linux, macOS, WebAssembly",
+    "description": "Marrow is an open-source software toolkit for building games, GUI apps and Windows 11 desktop apps in the Blood programming language (not medical bone marrow).",
+    "codeRepository": "https://github.com/DarkShadow1107/marrow",
+    "programmingLanguage": "Blood",
+    "license": "https://opensource.org/licenses/MIT",
+    "image": "https://DarkShadow1107.github.io/marrow/assets/media/og-marrow.png",
+    "author": { "@type": "Person", "name": "Alexandru Gabriel" }
+  }
+  </script>
 </head>
 <body>
   <header>
     <div class="wrap">
-      <a class="brand" href="index.html">Marrow</a>
+      <a class="brand" href="index.html"><img class="brand-icon" src="assets/marrow-icon.svg" alt="" width="24" height="24">Marrow</a>
       <nav aria-label="Main">
         <a href="index.html">Home</a>
-        <a href="faq.html">FAQ</a>
-        <a href="roadmap.html">Roadmap</a>
+        <a href="index.html#install">Install</a>
+        <a href="index.html#architecture">UML</a>
         <a href="showcase.html" aria-current="page">Showcase</a>
+        <a href="roadmap.html">Roadmap</a>
+        <a href="faq.html">FAQ</a>
         <a href="https://github.com/DarkShadow1107/marrow">GitHub</a>
       </nav>
     </div>
   </header>
-
   <main class="wrap">
-    <p><span class="badge">v0.1 — Phase 7</span></p>
-    <h1>Showcase: <code>voxel-architect-lite</code></h1>
-    <p><code>voxel-architect-lite</code> is a small but real Windows desktop app (also built for Linux and the web where possible) written <strong>100 % in Blood on top of Marrow</strong>, derived from Voxel-Sim Architect. It is the integration test for every Marrow package.</p>
-
-    <h2>Features exercised</h2>
-    <div class="table-scroll">
-      <table>
-        <thead>
-          <tr>
-            <th>Feature</th>
-            <th>Exercises</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>Procedural terrain (noise layers, biomes, ores), multithreaded chunk generation + meshing</td>
-            <td><code>engine</code> jobs, structured concurrency, <code>math</code></td>
-          </tr>
-          <tr>
-            <td>OpenGL renderer: chunks, water transparency, day/night sky, fog</td>
-            <td><code>sys/opengl</code>, <code>gfx</code></td>
-          </tr>
-          <tr>
-            <td>Fly camera, keyboard/mouse/gamepad</td>
-            <td><code>platform</code></td>
-          </tr>
-          <tr>
-            <td>World editor panel (seed, biome sliders, regenerate), inspector, node graph for mob AI</td>
-            <td><code>imgui</code> bridge → <code>ui-kit</code></td>
-          </tr>
-          <tr>
-            <td>Ambient + positional audio (water, lava, rain)</td>
-            <td><code>sys/miniaudio</code>, <code>audio</code></td>
-          </tr>
-          <tr>
-            <td>Mica window, dark title bar, tray icon, file dialogs (save/load world)</td>
-            <td><code>windows</code></td>
-          </tr>
-          <tr>
-            <td>One-command MSIX + winget manifest, signed release on GitHub Releases</td>
-            <td><code>packager</code></td>
-          </tr>
-          <tr>
-            <td>Web build of the terrain viewer on GitHub Pages</td>
-            <td><code>ui.web</code> / WASM target</td>
-          </tr>
-          <tr>
-            <td>Same seed → same world as the C++ engine (golden test)</td>
-            <td><code>cpp2blood</code> port path, <code>interop</code></td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <h2>Milestones</h2>
-    <ul>
-      <li><strong>S1</strong> — Terrain viewer (window + chunks + camera)</li>
-      <li><strong>S2</strong> — Editor panels + save/load</li>
-      <li><strong>S3</strong> — Audio + weather</li>
-      <li><strong>S4</strong> — Windows polish + MSIX + web demo</li>
-      <li><strong>S5</strong> — v0.1 release with video + write-up</li>
-    </ul>
+    <section class="section" style="border-top:0">
+      <div class="section-head">
+        <div class="eyebrow">Live Showcases · 100% Blood app code</div>
+        <h1>Built with Marrow</h1>
+        <p>Every video and screenshot below was captured directly from native Windows executables built with Blood + Marrow and zero <code>std.Unsafe</code> in app code.</p>
+      </div>
+    </section>
+    <section class="section">
+      <div class="section-head">
+        <div class="eyebrow">Showcase 1 · 3D Game / Engine</div>
+        <h2>Voxel-Sim Architect Lite</h2>
+        <p>Infinite-streaming 7×7 (49 chunks) Minecraft-style 3D voxel world with 6 biomes, caves, ores, cherry/birch/oak trees, cacti, flowers, distance fog, crosshair, and raycast break/place.</p>
+      </div>
+      <div class="hero-media" style="margin-bottom:1.2rem">
+        <video autoplay loop muted playsinline controls poster="assets/media/shot-forest.png">
+          <source src="assets/media/voxel-gameplay.mp4" type="video/mp4">
+          <img src="assets/media/voxel-flythrough.gif" alt="Voxel-Sim Architect Lite 3D flythrough">
+        </video>
+        <div class="hero-caption"><span>30s · 60 FPS · 960×540 H.264</span><span>blood build showcase.voxel_architect_lite.main</span></div>
+      </div>
+      <div class="gallery">
+        <figure class="shot"><img src="assets/media/shot-forest.png" alt="Forest, snow peak and cherry trees"><figcaption>Forest, snow peak &amp; cherry blossom trees</figcaption></figure>
+        <figure class="shot"><img src="assets/media/shot-mountains.png" alt="Mountains and ore veins"><figcaption>Mountains biome with exposed stone &amp; ores</figcaption></figure>
+        <figure class="shot"><img src="assets/media/shot-desert.png" alt="Desert dunes and cacti"><figcaption>Desert dunes with procedural cacti &amp; fog</figcaption></figure>
+        <figure class="shot"><img src="assets/media/shot-volcano.png" alt="Multi-biome vista"><figcaption>Multi-biome streaming vista</figcaption></figure>
+      </div>
+    </section>
+    <section class="section">
+      <div class="section-head">
+        <div class="eyebrow">Showcase 2 · Native Windows 11 App</div>
+        <h2>Marrow Pulse</h2>
+        <p>Live Windows 11 Mica resource monitor exercising <code>marrow.windows</code> (Win32 telemetry, DPI, theme, single-instance guard), <code>marrow.ui_kit</code> (<code>split_rect</code>, <code>InspectorModel</code>), <code>marrow.audio</code> (<code>miniaudio</code>), <code>marrow.engine</code>, <code>marrow.platform</code>, and <code>marrow.gfx</code> (explicit 5×7 bitmap text UI + dual 60-sample sparklines).</p>
+      </div>
+      <div class="hero-media" style="margin-bottom:1.2rem">
+        <video autoplay loop muted playsinline controls poster="assets/media/shot-pulse.png">
+          <source src="assets/media/pulse-demo.mp4" type="video/mp4">
+          <img src="assets/media/shot-pulse.png" alt="Marrow Pulse live Windows 11 resource monitor">
+        </video>
+        <div class="hero-caption"><span>15s · 60 FPS · 960×540 H.264</span><span>blood build showcase.pulse_monitor.main</span></div>
+      </div>
+      <figure class="shot"><img src="assets/media/shot-pulse.png" alt="Marrow Pulse screenshot showing explicit CPU, RAM and RSS cards"><figcaption>Marrow Pulse — live Win32 telemetry, KPI cards, peak/avg metrics, 60-sample sparklines</figcaption></figure>
+    </section>
+    <section class="section">
+      <div class="section-head">
+        <div class="eyebrow">Showcases 3 &amp; 4 · Phase 11 Production Windows Apps</div>
+        <h2>Marrow Files &amp; Marrow Desk</h2>
+        <p>Both built 100% in Blood on top of Marrow with zero <code>std.Unsafe</code>, Windows 11 Mica styling, DPAPI credential protection, and MSIX/winget packaging manifests.</p>
+      </div>
+      <div class="gallery">
+        <figure class="shot"><img src="assets/media/shot-files.png" alt="Marrow Files native Windows 11 file manager"><figcaption><strong>Marrow Files</strong> — ultra-fast directory scanning, fuzzy search, <code>ftp://</code> / <code>sftp://</code> bookmarks &amp; DPAPI</figcaption></figure>
+        <figure class="shot"><img src="assets/media/shot-desk.png" alt="Marrow Desk native Windows 11 HTTP/API client"><figcaption><strong>Marrow Desk</strong> — request collections, 40-sample latency sparkline (avg/p95 ms) &amp; JSON preview</figcaption></figure>
+      </div>
+    </section>
+    <section class="section">
+      <div class="section-head">
+        <div class="eyebrow">Next on Roadmap</div>
+        <h2>Upcoming milestones</h2>
+      </div>
+      <div class="cards">
+        <div class="card"><h3>Marrow-Files (Standalone)</h3><p>Extract <code>showcase/marrow-files</code> into its own repo with live SFTP/FTPS transport, tabs, previews &amp; drag-and-drop.</p><span class="status-pill">Planned · Standalone</span></div>
+        <div class="card"><h3>WASM Live Island</h3><p>Real pure-Blood WebAssembly module (<code>marrow-island.wasm</code>) compiled via <code>--target wasm32-wasip1</code> and loaded live in <strong>Beat</strong>.</p><span class="status-pill" style="border-color:rgba(61,220,132,.45);background:rgba(61,220,132,.12);color:#3ddc84">v0.2.4 implemented</span></div>
+        <div class="card"><h3>brew-lite</h3><p>Full-stack Filspresso-inspired coffee catalog, cart, exact integer EUR + 9% VAT &amp; order app in Blood (<code>web-kit</code> + Caddy TLS + Docker Compose, zero Node.js).</p><span class="status-pill" style="border-color:rgba(61,220,132,.45);background:rgba(61,220,132,.12);color:#3ddc84">v0.3.0 implemented</span></div>
+      </div>
+    </section>
   </main>
-
   <footer>
     <div class="wrap">
-      <p>Marrow is a community project, not affiliated with the Blood team · MIT License</p>
-      <p>This site is hand-written HTML for now and will be generated with Blood (see <code>site/SITE-PLAN.md</code> in the repository).</p>
+      <p><strong>Marrow</strong> is a community project, not affiliated with or endorsed by the Blood team (<code>anomalyco/blood</code>) · MIT License</p>
+      <p>Built with Blood + Marrow (<code>tools/site</code>) · <a href="llms.txt">llms.txt</a> · <a href="sitemap.xml">sitemap.xml</a></p>
     </div>
   </footer>
 </body>

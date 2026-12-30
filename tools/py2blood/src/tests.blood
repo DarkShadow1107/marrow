@@ -1,0 +1,34 @@
+namespace tools.py2blood
+
+test "map_py_type maps primitives lists optionals and dynamic types" {
+    assert map_py_type("str") == "str"
+    assert map_py_type("int") == "i64"
+    assert map_py_type("float") == "f64"
+    assert map_py_type("bool") == "bool"
+    assert map_py_type("list[str]") == "Vec<str>"
+    assert map_py_type("Optional[int]") == "Option<i64>"
+    assert map_py_type("Any").contains("HAZARD")
+}
+
+test "analyze_py extracts FastAPI routes Pydantic models and sidecar hazards" {
+    let sample = "from rdkit import Chem\nimport pypdf\nclass ChatInput(BaseModel):\n    prompt: str\n    max_tokens: int = 256\n    image_url: Optional[str] = None\n\n@app.get(\"/health\")\nasync def health():\n    return {\"ok\": True}\n\n@app.post(\"/api/chat\")\ndef chat(inp: ChatInput):\n    return {}\n"
+    let a = analyze_py(sample)
+    assert a.models.len() == 1u64
+    assert a.models[0u64].name == "ChatInput"
+    assert a.models[0u64].fields.len() == 3u64
+    assert a.models[0u64].fields[2u64].optional
+    assert a.routes.len() == 2u64
+    assert a.routes[0u64].method == "GET"
+    assert a.routes[0u64].path == "/health"
+    assert a.routes[1u64].method == "POST"
+    assert a.routes[1u64].handler == "chat"
+    assert a.hazards.len() == 2u64
+
+    let skel = emit_skeleton("api.gateway", a.clone())
+    assert skel.contains("pub struct ChatInput")
+    assert skel.contains("pub fn handle_chat()")
+
+    let rep = emit_report("ai_gateway.py", a)
+    assert rep.contains("Routes detected: 2")
+    assert rep.contains("sidecar")
+}

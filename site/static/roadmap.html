@@ -3,116 +3,79 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="google-site-verification" content="z9t_Gg67Ke5th370mcEBcb9eB1999SOq-6TJ1Epcprg">
   <title>Roadmap — Marrow</title>
   <meta name="description" content="Phased development roadmap for Marrow, from Phase 0 Blood verification through Windows packaging, voxel-architect-lite showcase and v0.1.0 release.">
+  <meta name="keywords" content="blood-lang, blood programming language, marrow toolkit, gamedev, gui, windows desktop apps, win32, opengl, vulkan, ffi, bindgen, cpp2blood">
+  <link rel="icon" href="favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="48x48" href="favicon-48x48.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="favicon-192x192.png">
+  <link rel="icon" type="image/svg+xml" href="assets/marrow-icon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="canonical" href="https://DarkShadow1107.github.io/marrow/roadmap.html">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Roadmap — Marrow">
   <meta property="og:description" content="Phased development roadmap for Marrow, from Phase 0 Blood verification through Windows packaging, voxel-architect-lite showcase and v0.1.0 release.">
   <meta property="og:url" content="https://DarkShadow1107.github.io/marrow/roadmap.html">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="https://DarkShadow1107.github.io/marrow/assets/media/og-marrow.png">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Roadmap — Marrow">
   <meta name="twitter:description" content="Phased development roadmap for Marrow, from Phase 0 Blood verification through Windows packaging, voxel-architect-lite showcase and v0.1.0 release.">
+  <meta name="twitter:image" content="https://DarkShadow1107.github.io/marrow/assets/media/og-marrow.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
   <header>
     <div class="wrap">
-      <a class="brand" href="index.html">Marrow</a>
+      <a class="brand" href="index.html"><img class="brand-icon" src="assets/marrow-icon.svg" alt="" width="24" height="24">Marrow</a>
       <nav aria-label="Main">
         <a href="index.html">Home</a>
-        <a href="faq.html">FAQ</a>
-        <a href="roadmap.html" aria-current="page">Roadmap</a>
+        <a href="index.html#install">Install</a>
+        <a href="index.html#architecture">UML</a>
         <a href="showcase.html">Showcase</a>
+        <a href="roadmap.html" aria-current="page">Roadmap</a>
+        <a href="faq.html">FAQ</a>
         <a href="https://github.com/DarkShadow1107/marrow">GitHub</a>
       </nav>
     </div>
   </header>
 
-  <main class="wrap">
-    <h1>Roadmap</h1>
-    <p>Timelines are estimates for a solo developer working part-time; pre-alpha churn in Blood will stretch them.</p>
-
-    <div class="table-scroll">
-      <table>
-        <thead>
-          <tr>
-            <th>Phase</th>
-            <th>Goal</th>
-            <th>Deliverables</th>
-            <th>Exit criteria</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><strong>0. Recon</strong> (1–2 wk)</td>
-            <td>Learn the real Blood</td>
-            <td>Install on Windows; run <code>blood guide</code>, <code>guide ffi</code>, <code>guide ui</code>, <code>guide std</code>; hello-world, <code>ui</code> window, call one C function from a local package and from a dependency package</td>
-            <td><code>docs/FINDINGS.md</code> verified; go/no-go + redesign notes</td>
-          </tr>
-          <tr>
-            <td><strong>1. Hand-written bindings</strong> (2–3 wk)</td>
-            <td>Prove FFI end-to-end</td>
-            <td><code>sys/glfw</code>, <code>sys/opengl</code> (subset), <code>sys/miniaudio</code> by hand; <code>examples/triangle</code>, <code>examples/sound-player</code></td>
-            <td>Triangle + sound run on Windows and Linux in CI</td>
-          </tr>
-          <tr>
-            <td><strong>2. bindgen v0.1</strong> (4–6 wk)</td>
-            <td>Automate</td>
-            <td><code>tools/bindgen</code> regenerates Phase 1 bindings identically; adds <code>stb</code>, <code>cimgui</code>, full GL via <code>gl.xml</code></td>
-            <td>Generated == hand-written (snapshot); <code>examples/imgui-demo</code> runs</td>
-          </tr>
-          <tr>
-            <td><strong>3. Safe layers</strong> (4 wk)</td>
-            <td>Ergonomics</td>
-            <td><code>packages/math</code>, <code>platform</code>, <code>gfx</code> (OpenGL + Vulkan), <code>audio</code>, <code>imgui</code> with effects</td>
-            <td>Examples use zero <code>std.Unsafe</code> in app code</td>
-          </tr>
-          <tr>
-            <td><strong>4. Porting toolkit</strong> (4–6 wk)</td>
-            <td>Migration path</td>
-            <td><code>tools/cpp2blood</code> skeleton + shim + report; <code>docs/porting-guide.md</code></td>
-            <td>Run on Voxel-Sim Architect: report + one module ported, same output for same seed</td>
-          </tr>
-          <tr>
-            <td><strong>5. ui-kit + engine</strong> (6–8 wk)</td>
-            <td>App/game dev</td>
-            <td>Docking, inspector, node editor, gizmo; engine loop, ECS, jobs, assets</td>
-            <td><code>examples/voxel-chunk</code> and <code>examples/node-editor</code></td>
-          </tr>
-          <tr>
-            <td><strong>6. Windows layer</strong> (4–6 wk)</td>
-            <td>Easy Windows apps</td>
-            <td><code>sys/win32</code> from win32metadata; <code>packages/windows</code>; <code>tools/packager</code> (MSIX, winget); <code>templates/windows-app</code>, <code>templates/winui-shell</code></td>
-            <td>Template app: Mica window + tray + dialogs, installs via MSIX, passes FlaUI smoke + DPI/High Contrast checks</td>
-          </tr>
-          <tr>
-            <td><strong>7. Showcase</strong> (6–8 wk, overlaps 5–6)</td>
-            <td>Prove it works</td>
-            <td><code>showcase/voxel-architect-lite</code> milestones S1–S5</td>
-            <td>Acceptance criteria met; video + write-up published</td>
-          </tr>
-          <tr>
-            <td><strong>8. Templates &amp; release</strong> (2 wk)</td>
-            <td>Adoption</td>
-            <td><code>templates/</code> game / tool / web / windows-app; docs site; v0.1.0 tagged release</td>
-            <td>New project to running window in &lt; 5 min following README</td>
-          </tr>
-          <tr>
-            <td><strong>Ongoing</strong></td>
-            <td>Upstream + discoverability</td>
-            <td>PRs to Blood; FAQ, docs, site articles</td>
-            <td>≥ 3 merged upstream PRs by v0.1.0; listed on at least one Blood ecosystem page</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+  <main class="wrap-narrow">
+<h1>Roadmap</h1>
+<p>Timelines are estimates for a solo developer working part-time; pre-alpha churn in Blood will stretch them.</p>
+<div class="table-scroll"><table><thead>
+<tr><th>Phase</th><th>Goal</th><th>Deliverables</th><th>Exit criteria</th></tr>
+</thead><tbody>
+<tr><td><strong>0. Recon</strong> (1–2 wk)</td><td>Learn the real Blood</td><td>Install on Windows; run <code>blood guide</code>, <code>guide ffi</code>, <code>guide ui</code>, <code>guide std</code>; hello-world, <code>ui</code> window, call one C function from a local package and from a dependency package</td><td><code>v0.1.0 (Done)</code></td></tr>
+<tr><td><strong>1. Hand-written bindings</strong> (2–3 wk)</td><td>Prove FFI end-to-end</td><td><code>sys/glfw</code>, <code>sys/opengl</code> (subset), <code>sys/miniaudio</code> by hand; <code>examples/triangle</code>, <code>examples/sound-player</code></td><td><code>v0.1.0 (Done)</code></td></tr>
+<tr><td><strong>2. bindgen v0.1</strong> (4–6 wk)</td><td>Automate</td><td><code>tools/bindgen</code> regenerates Phase 1 bindings identically; adds <code>stb</code>, <code>cimgui</code>, full GL via <code>gl.xml</code></td><td><code>v0.1.0 (Done)</code></td></tr>
+<tr><td><strong>3. Safe layers</strong> (4 wk)</td><td>Ergonomics</td><td><code>packages/platform</code>, <code>gfx</code> (OpenGL), <code>audio</code> with effects</td><td><code>v0.1.0 (Done)</code></td></tr>
+<tr><td><strong>4. Porting toolkit</strong> (4–6 wk)</td><td>Migration path</td><td><code>tools/cpp2blood</code> skeleton + shim + report; <code>docs/porting-guide.md</code></td><td><code>v0.1.0 (Done)</code></td></tr>
+<tr><td><strong>5. ui-kit + engine</strong> (6–8 wk)</td><td>App/game dev</td><td>Docking, inspector, node editor, theme tokens; engine loop, ECS, jobs</td><td><code>v0.1.0 (Done)</code></td></tr>
+<tr><td><strong>6. Windows layer</strong> (4–6 wk)</td><td>Easy Windows apps</td><td><code>sys/win32</code>; <code>packages/windows</code>; <code>tools/packager</code> (MSIX, winget); <code>templates/windows-app</code></td><td><code>v0.1.0 (Done)</code></td></tr>
+<tr><td><strong>7. Showcase</strong> (6–8 wk)</td><td>Prove it works</td><td><code>showcase/voxel-architect-lite</code> playable infinite 3D voxel world + 60 FPS video</td><td><code>v0.1.0 (Done)</code></td></tr>
+<tr><td><strong>8. Templates &amp; release</strong> (2 wk)</td><td>Adoption</td><td><code>templates/</code> game / tool / windows-app; docs site; <code>v0.1.0</code> tagged release</td><td><code>v0.1.0 (Done)</code></td></tr>
+<tr><td><strong>9. Modern OpenGL 3.3+/4.5 Core &amp; Voxel Upgrade</strong></td><td>Modern GPU rendering</td><td>Dynamic GL 3.3+ loader, GLSL shaders &amp; VBOs (<code>marrow.gfx.gl3</code>), greedy chunk meshing, per-vertex AO &amp; frustum culling shipped; Khronos <code>gl.xml</code> &amp; skybox next</td><td><code>v0.3.0-dev (In progress)</code></td></tr>
+<tr><td><strong>10. Vulkan Backend &amp; Multi-GPU <code>marrow.gfx</code></strong></td><td>Explicit GPU backend</td><td>Zero-SDK dynamic <code>sys/vulkan</code> loader, <code>probe_vulkan()</code>, <code>select_backend()</code>, compute queue probe &amp; <code>examples/vulkan-probe</code> shipped; swapchain/pipeline rendering &amp; <code>vk.xml</code> next</td><td><code>v0.2.2 (In progress)</code></td></tr>
+<tr><td><strong>11. Deep Windows 11 Layer &amp; 3 Showcase Apps</strong></td><td>First-class Win11 apps</td><td>DPAPI, Clipboard, System Tray, File Dialog &amp; Hotkey probes in <code>marrow.windows</code>; <strong>Marrow Pulse</strong>, <strong>Marrow Files</strong> (FTP/SFTP + DPAPI), and <strong>Marrow Desk</strong> shipped with real screenshots &amp; MSIX/winget manifests</td><td><code>v0.2.3 (Shipped)</code></td></tr>
+<tr><td><strong>12. WASM Live Island &amp; Ecosystem Directory</strong></td><td>Adoption &amp; upstream</td><td>Compiled real pure-Blood <code>examples/wasm-island</code> → <code>marrow-island.wasm</code> embedded live in <strong>Beat</strong> on Pages + <code>docs/ECOSYSTEM.md</code> curated hub</td><td><code>v0.2.4 (Shipped)</code></td></tr>
+<tr><td><strong>13. <code>tools/ts2blood</code> &amp; Audited Crypto/Auth Bridge</strong></td><td>Safe NestJS migration</td><td>Pure-Blood <code>marrow-ts2blood</code> (routes, DTOs, <code>class-validator</code> rules, hazard report), zero-SDK dynamic <code>sys/argon2</code> &amp; <code>sys/sodium</code>, safe <code>packages/auth</code>, and <code>templates/caddy-blood</code> TLS/mTLS strangler template</td><td><code>v0.2.5 (Shipped)</code> — zero reliance on unaudited <code>std.crypto</code>/<code>jwt</code></td></tr>
+<tr><td><strong>14. <code>packages/web-kit</code> (SSR + Actions + WASM Islands)</strong></td><td>Next.js replacement layer</td><td>Pure-Blood <code>marrow.web_kit</code> (escaped HTML layouts, <code>:param</code> routing, HTTP/1.1 serializer, <code>HttpOnly</code>/<code>Secure</code> cookies, constant-time CSRF &amp; security headers, form actions, progressive WASM islands) + zero-Node.js <code>examples/ssr-app</code></td><td><code>v0.2.6 (Shipped)</code> — zero Node.js / <code>node_modules</code></td></tr>
+<tr><td><strong>15. Full-Stack Showcase <code>showcase/brew-lite</code></strong></td><td>End-to-end proof</td><td>Coffee catalog, cart, exact integer EUR + 9% VAT checkout, CSRF actions, JSON API, SQL DDL, Caddy TLS + Docker Compose &amp; measured <code>BENCHMARKS.md</code> (zero Node.js)</td><td><code>v0.3.0 (Shipped)</code></td></tr>
+<tr><td><strong>16. <code>packages/safetensors</code> &amp; GGUF Model Inspector</strong></td><td>Pure-Blood model inspection</td><td>Pure-Blood <code>.safetensors</code> parser (8-byte LE length, JSON header, bounds checks, safe tensor slicing, VRAM estimate, zero <code>std.Unsafe</code>) + GGUF v2/v3 metadata inspector</td><td><code>v0.3.1 (Shipped)</code></td></tr>
+<tr><td><strong>17. <code>llama.cpp</code> Part 1: In-Process Dynamic FFI</strong></td><td>Local desktop inference</td><td>Zero-SDK dynamic <code>sys/llama</code> loader (<code>llama.dll</code> / <code>libllama.so</code>, fail-closed <code>-100</code>) + safe <code>packages/llama</code> (<code>LlamaConfig</code>, <code>SamplingParams</code>, <code>probe_runtime</code>, <code>preflight_gguf</code> GPU offload planner) + site install picker updated to <code>@v0.3.2</code> (11 packages)</td><td><code>v0.3.2 (Shipped)</code></td></tr>
+<tr><td><strong>18. <code>llama.cpp</code> Part 2: <code>llama-server</code> HTTP/SSE Client</strong></td><td>Containerized server inference</td><td>Pure-Blood <code>packages/ai</code>: text + vision chat payload &amp; HTTP/1.1 builder, SSE stream parser, <code>SlotGate</code> (<code>429</code> / soft-200 degrade) &amp; <code>ModelResidency</code> TTL tracker + site picker updated to <code>@v0.3.3</code> (12 packages)</td><td><code>v0.3.3 (Shipped)</code></td></tr>
+<tr><td><strong>19. FastAPI Gateway, LangChain-Core &amp; <code>tools/py2blood</code></strong></td><td>Python AI gateway migration</td><td><code>packages/ai</code> orchestration (templates, token-budget compaction, SQL-safe pgvector RAG, JSON Schema <code>response_format</code>, MCP <code>tools/call</code>) + <code>tools/py2blood</code> CLI with sidecar hazard report (<code>rdkit</code>, <code>py3Dmol</code>, <code>torch</code>, <code>pypdf</code>) + site updated to <code>@v0.3.4</code></td><td><code>v0.3.4 (Shipped)</code></td></tr>
+<tr><td><strong>Ongoing</strong></td><td>Upstream + discoverability</td><td>PRs to Blood; FAQ, docs, site articles</td><td>≥ 3 merged upstream PRs; listed on a Blood ecosystem page</td></tr>
+</tbody></table></div>
+<p>&gt; <strong>Future Showcase (Deferred — Post-v0.3.4):</strong> No AI showcase app is scheduled during <code>v0.3.1</code>–<code>v0.3.4</code>. Planned candidates after <code>v0.3.4</code> are a single-binary Windows 11 Mica local GGUF chat app (<code>packages/llama</code> + <code>packages/windows</code>) and a Blood AI gateway benchmark fronting <code>llama-server</code> + Postgres vs. FastAPI.</p>
   </main>
-
   <footer>
     <div class="wrap">
-      <p>Marrow is a community project, not affiliated with the Blood team · MIT License</p>
-      <p>This site is hand-written HTML for now and will be generated with Blood (see <code>site/SITE-PLAN.md</code> in the repository).</p>
+      <p><strong>Marrow</strong> is a community project, not affiliated with or endorsed by the Blood team (<code>anomalyco/blood</code>) · MIT License</p>
+      <p>Built with Blood + Marrow (<code>tools/site</code>) · <a href="llms.txt">llms.txt</a> · <a href="sitemap.xml">sitemap.xml</a></p>
     </div>
   </footer>
 </body>

@@ -1,0 +1,190 @@
+namespace marrow.ai
+
+pub struct TemplateVar {
+    key: str
+    value: str
+}
+
+fn replace_all_str(src: str, needle: str, replacement: str) -> str {
+    let nn = needle.len()
+    if nn == 0u64 {
+        return src.clone()
+    }
+    let out = std.bytes.Bytes.new()
+    let sn = src.len()
+    let i = 0u64
+    while i < sn {
+        if i + nn <= sn && src[i..i + nn] == needle {
+            out.push_str(replacement)
+            i = i + nn
+        } else {
+            out.push_byte(src.byte(i))
+            i = i + 1u64
+        }
+    }
+    try { out.to_str()? } catch { _ => "" }
+}
+
+pub fn render_template(tpl: str, vars: Vec<TemplateVar>) -> str {
+    let cur = tpl.clone()
+    let i = 0u64
+    while i < vars.len() {
+        let v = vars[i].clone()
+        cur = replace_all_str(cur, "{{${v.key}}}", v.value)
+        i = i + 1u64
+    }
+    cur
+}
+
+pub fn estimate_tokens(text: str) -> u64 {
+    if text.len() == 0u64 {
+        return 0u64
+    }
+    (text.len() + 3u64) / 4u64
+}
+
+pub fn compact_messages(msgs: Vec<ChatMessage>, max_tokens: u64) -> Vec<ChatMessage> {
+    let sys_msgs: Vec<ChatMessage> = []
+    let rest: Vec<ChatMessage> = []
+    let used = 0u64
+    let i = 0u64
+    while i < msgs.len() {
+        let m = msgs[i].clone()
+        if m.role == "system" {
+            used = used + estimate_tokens(m.content.clone())
+            sys_msgs.push(m)
+        } else {
+            rest.push(m)
+        }
+        i = i + 1u64
+    }
+
+    let kept_rev: Vec<ChatMessage> = []
+    let ri = rest.len()
+    while ri > 0u64 {
+        ri = ri - 1u64
+        let m = rest[ri].clone()
+        let cost = estimate_tokens(m.content.clone())
+        if used + cost <= max_tokens {
+            used = used + cost
+            kept_rev.push(m)
+        } else {
+            break
+        }
+    }
+
+    let out: Vec<ChatMessage> = sys_msgs
+    let ki = kept_rev.len()
+    while ki > 0u64 {
+        ki = ki - 1u64
+        out.push(kept_rev[ki].clone())
+    }
+    out
+}
+
+pub struct RagChunk {
+    id: str
+    source: str
+    content: str
+    score_milli: u32
+}
+
+pub fn is_safe_sql_ident(name: str) -> bool {
+    let n = name.len()
+    if n == 0u64 {
+        return false
+    }
+    let i = 0u64
+    while i < n {
+        let b = name.byte(i)
+        let ok = (b >= 65u8 && b <= 90u8)
+            || (b >= 97u8 && b <= 122u8)
+            || (b >= 48u8 && b <= 57u8)
+            || b == 95u8
+        if !ok {
+            return false
+        }
+        i = i + 1u64
+    }
+    true
+}
+
+pub fn build_pgvector_query(table: str, top_k: u32) -> str {
+    if !is_safe_sql_ident(table.clone()) || top_k == 0u32 {
+        return ""
+    }
+    "SELECT id, source, content, 1 - (embedding <=> $1::vector) AS score FROM ${table} ORDER BY embedding <=> $1::vector LIMIT ${top_k};"
+}
+
+pub fn format_rag_context(chunks: Vec<RagChunk>) -> str {
+    let out = std.bytes.Bytes.new()
+    let i = 0u64
+    while i < chunks.len() {
+        let c = chunks[i].clone()
+        let num = i + 1u64
+        out.push_str("[${num}] ${c.source}\n${c.content}\n\n")
+        i = i + 1u64
+    }
+    try { out.to_str()? } catch { _ => "" }
+}
+
+pub struct JsonFieldSpec {
+    name: str
+    json_type: str
+    required: bool
+}
+
+pub fn build_json_schema_response_format(name: str, fields: Vec<JsonFieldSpec>) -> str {
+    let out = std.bytes.Bytes.new()
+    out.push_str("{\"type\":\"json_schema\",\"json_schema\":{\"name\":\"${escape_json(name)}\",\"strict\":true,\"schema\":{\"type\":\"object\",\"properties\":{")
+    let i = 0u64
+    let n = fields.len()
+    while i < n {
+        let f = fields[i].clone()
+        let comma = if i + 1u64 < n { "," } else { "" }
+        out.push_str("\"${escape_json(f.name)}\":{\"type\":\"${escape_json(f.json_type)}\"}${comma}")
+        i = i + 1u64
+    }
+    out.push_str("},\"required\":[")
+    let first_req = true
+    let ri = 0u64
+    while ri < n {
+        let f = fields[ri].clone()
+        if f.required {
+            if !first_req {
+                out.push_str(",")
+            }
+            out.push_str("\"${escape_json(f.name)}\"")
+            first_req = false
+        }
+        ri = ri + 1u64
+    }
+    out.push_str("]}}}")
+    try { out.to_str()? } catch { _ => "{}" }
+}
+
+pub struct McpToolSpec {
+    name: str
+    description: str
+}
+
+pub struct McpToolCall {
+    id: u64
+    tool_name: str
+    args_json: str
+}
+
+pub fn is_tool_allowed(specs: Vec<McpToolSpec>, name: str) -> bool {
+    let i = 0u64
+    while i < specs.len() {
+        if specs[i].name == name {
+            return true
+        }
+        i = i + 1u64
+    }
+    false
+}
+
+pub fn build_mcp_tools_call_jsonrpc(call: McpToolCall) -> str {
+    "{\"jsonrpc\":\"2.0\",\"id\":${call.id},\"method\":\"tools/call\",\"params\":{\"name\":\"${escape_json(call.tool_name)}\",\"arguments\":${call.args_json}}}"
+}

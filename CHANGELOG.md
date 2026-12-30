@@ -4,6 +4,15 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.3.4] - 2026-12-31
+
+### Added (Phase 19 — LangChain-Core Orchestration & `tools/py2blood`)
+
+- **`packages/ai/src/orchestration.blood`** (zero `std.Unsafe`): Prompt template rendering (`render_template`), token estimation & budget compaction (`compact_messages`), SQL-injection-safe `build_pgvector_query` + `format_rag_context`, structured JSON Schema `response_format` builder, and MCP tool allowlist + JSON-RPC 2.0 `tools/call` builder.
+- **`tools/py2blood` (`marrow-py2blood`)**: Pure-Blood CLI scanning FastAPI `@app.*`/`@router.*` routes, Pydantic `BaseModel` classes/fields, and Python-only C/scientific sidecar hazards (`rdkit`, `py3Dmol`, `torch`, `transformers`, `pypdf`, `pypdfium2`, `langchain`, `PIL`, `numpy`, `scipy`) into Blood skeletons and Markdown reports.
+- **Docs site & README**: Bumped to **`v0.3.4`** (**12 packages** in the interactive `blood pkg add` picker; updated `ai` subtitle to `llama-server SSE, RAG & MCP`).
+- **Workspace & CI**: Expanded to **37 lean Blood workspace members**; wired `tools.py2blood` and `marrow-py2blood.exe` into `ci.yml`, `linux-ci.yml`, `security-audit.yml`, and `release.yml`.
+
 ## [0.3.3] - 2026-12-31
 
 ### Added (Phase 18 — `llama-server` HTTP/SSE Client & Residency)

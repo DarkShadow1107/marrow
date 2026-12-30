@@ -44,7 +44,7 @@ jobs:
         run: |
           blood --version
           blood check
-          blood test marrow.platform marrow.audio marrow.gfx marrow.interop marrow.engine marrow.ui_kit marrow.windows marrow.auth marrow.web_kit marrow.safetensors marrow.llama marrow.ai tools.bindgen tools.cpp2blood tools.ts2blood tools.packager tools.site examples.sound_player examples.voxel_chunk examples.node_editor examples.vulkan_probe examples.wasm_island examples.ssr_app sys.win32 sys.vulkan sys.argon2 sys.sodium sys.llama examples.tray_app showcase.voxel_architect_lite showcase.pulse_monitor showcase.marrow_files showcase.api_desk showcase.brew_lite
+          blood test marrow.platform marrow.audio marrow.gfx marrow.interop marrow.engine marrow.ui_kit marrow.windows marrow.auth marrow.web_kit marrow.safetensors marrow.llama marrow.ai tools.bindgen tools.cpp2blood tools.ts2blood tools.py2blood tools.packager tools.site examples.sound_player examples.voxel_chunk examples.node_editor examples.vulkan_probe examples.wasm_island examples.ssr_app sys.win32 sys.vulkan sys.argon2 sys.sodium sys.llama examples.tray_app showcase.voxel_architect_lite showcase.pulse_monitor showcase.marrow_files showcase.api_desk showcase.brew_lite
           blood test sys.opengl -k constants
 
       - name: Build release binaries & package
@@ -58,6 +58,7 @@ jobs:
           blood build tools.bindgen.main -o "$stage/bin/marrow-bindgen.exe"
           blood build tools.cpp2blood.main -o "$stage/bin/marrow-cpp2blood.exe"
           blood build tools.ts2blood.main -o "$stage/bin/marrow-ts2blood.exe"
+          blood build tools.py2blood.main -o "$stage/bin/marrow-py2blood.exe"
           blood build tools.packager.main -o "$stage/bin/marrow-pack.exe"
           blood build tools.site.main -o "$stage/bin/marrow-site.exe"
           blood build showcase.voxel_architect_lite.main -o "$stage/bin/VoxelArchitectLite.exe"

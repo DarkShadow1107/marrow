@@ -3,88 +3,634 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Marrow — Toolkit for Blood</title>
+  <meta name="google-site-verification" content="z9t_Gg67Ke5th370mcEBcb9eB1999SOq-6TJ1Epcprg">
+  <title>Marrow — Toolkit for Games, GUI &amp; Windows Apps in Blood</title>
   <meta name="description" content="Marrow is an open-source toolkit for building games, GUI apps and Windows desktop apps in the Blood programming language.">
+  <meta name="keywords" content="blood-lang, blood programming language, marrow toolkit, gamedev, gui, windows desktop apps, win32, opengl, vulkan, ffi, bindgen, cpp2blood">
+  <link rel="icon" href="favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="48x48" href="favicon-48x48.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="favicon-192x192.png">
+  <link rel="icon" type="image/svg+xml" href="assets/marrow-icon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="canonical" href="https://DarkShadow1107.github.io/marrow/">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Marrow — Toolkit for Blood">
+  <meta property="og:title" content="Marrow — Toolkit for Games, GUI &amp; Windows Apps in Blood">
   <meta property="og:description" content="Marrow is an open-source toolkit for building games, GUI apps and Windows desktop apps in the Blood programming language.">
   <meta property="og:url" content="https://DarkShadow1107.github.io/marrow/">
-  <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Marrow — Toolkit for Blood">
+  <meta property="og:image" content="https://DarkShadow1107.github.io/marrow/assets/media/og-marrow.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Marrow — Toolkit for Games, GUI &amp; Windows Apps in Blood">
   <meta name="twitter:description" content="Marrow is an open-source toolkit for building games, GUI apps and Windows desktop apps in the Blood programming language.">
+  <meta name="twitter:image" content="https://DarkShadow1107.github.io/marrow/assets/media/og-marrow.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="assets/style.css">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "SoftwareSourceCode",
+    "@type": "WebSite",
     "name": "Marrow",
-    "description": "Marrow is an open-source toolkit for building games, GUI apps and Windows desktop apps in the Blood programming language.",
+    "alternateName": "Marrow Blood Toolkit",
+    "url": "https://DarkShadow1107.github.io/marrow/"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareSourceCode",
+    "name": "Marrow (Blood Programming Language Toolkit)",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "Windows, Linux, macOS, WebAssembly",
+    "description": "Marrow is an open-source software toolkit for building games, GUI apps and Windows 11 desktop apps in the Blood programming language (not medical bone marrow).",
     "codeRepository": "https://github.com/DarkShadow1107/marrow",
     "programmingLanguage": "Blood",
     "license": "https://opensource.org/licenses/MIT",
-    "author": {
-      "@type": "Person",
-      "name": "Alexandru Gabriel"
-    }
+    "image": "https://DarkShadow1107.github.io/marrow/assets/media/og-marrow.png",
+    "author": { "@type": "Person", "name": "Alexandru Gabriel" }
   }
   </script>
 </head>
 <body>
   <header>
     <div class="wrap">
-      <a class="brand" href="index.html">Marrow</a>
+      <a class="brand" href="index.html"><img class="brand-icon" src="assets/marrow-icon.svg" alt="" width="24" height="24">Marrow</a>
       <nav aria-label="Main">
         <a href="index.html" aria-current="page">Home</a>
-        <a href="faq.html">FAQ</a>
-        <a href="roadmap.html">Roadmap</a>
+        <a href="index.html#install">Install</a>
+        <a href="index.html#architecture">UML</a>
         <a href="showcase.html">Showcase</a>
+        <a href="roadmap.html">Roadmap</a>
+        <a href="faq.html">FAQ</a>
         <a href="https://github.com/DarkShadow1107/marrow">GitHub</a>
       </nav>
     </div>
   </header>
-
   <main class="wrap">
-    <p><span class="badge">Pre-alpha · Blood v0.0.26</span></p>
-    <h1>Marrow</h1>
-    <p>Marrow is an open-source toolkit for building games, GUI apps and Windows desktop apps in the Blood programming language. Marrow is to Blood what React is to JavaScript — a community library/framework layer built on Blood's public toolchain, not part of the language.</p>
-    <p><code>blood-lang</code> · <code>blood-language</code> · <code>gamedev</code> · <code>gui</code> · <code>windows</code> · <code>win32</code> · <code>opengl</code> · <code>vulkan</code> · <code>bindgen</code> · <code>ffi</code> · <code>cpp-to-blood</code> · <code>wasm</code></p>
+    <section class="hero">
+      <div>
+        <div class="pill-row">
+          <span class="pill pill-accent">v0.3.4 · Blood v0.0.28</span>
+          <span class="pill">Community toolkit · MIT</span>
+          <span class="pill">Windows · Linux · macOS · WASM</span>
+        </div>
+        <h1>Build <span class="grad">games, GUIs &amp; Windows apps</span> in Blood.</h1>
+        <p class="hero-lead">Marrow is an open-source toolkit for building games, GUI apps and Windows desktop apps in the Blood programming language — like React for JavaScript, built on Blood's public toolchain.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#install">Install packages</a>
+          <a class="btn btn-ghost" href="#native-ui">Try Beat (4 OS)</a>
+          <a class="btn btn-ghost" href="#architecture">Mermaid UML</a>
+        </div>
+        <div class="hero-cmd"><span class="prompt">&gt; </span>blood build showcase.voxel_architect_lite.main -o build/VoxelArchitectLite.exe</div>
+      </div>
+      <div class="hero-media">
+        <video autoplay loop muted playsinline controls poster="assets/media/shot-forest.png">
+          <source src="assets/media/voxel-gameplay.mp4" type="video/mp4">
+          <img src="assets/media/voxel-flythrough.gif" alt="3D exploration flythrough of Voxel-Sim Architect Lite in Blood">
+        </video>
+        <div class="hero-caption"><span>Voxel-Sim Architect Lite · 60 FPS · 30s explore</span><span>49 streaming chunks · 0 std.Unsafe</span></div>
+      </div>
+    </section>
 
-    <div class="callout">
-      <strong>Community project</strong> — not affiliated with or endorsed by the Blood team (<code>anomalyco/blood</code>). v0.1.0 (pre-alpha) — Phases 0–8 are implemented (21 Blood workspace members). See the <a href="roadmap.html">roadmap</a>.
-    </div>
+    <section class="stats" aria-label="Toolkit highlights">
+      <div class="stat"><div class="stat-val">25</div><div class="stat-label">Lean Blood workspace packages</div></div>
+      <div class="stat"><div class="stat-val">0 C libs</div><div class="stat-label">Direct Win32+WGL+WinMM (99% less C)</div></div>
+      <div class="stat"><div class="stat-val">0</div><div class="stat-label">std.Unsafe in app code</div></div>
+      <div class="stat"><div class="stat-val">4 OS</div><div class="stat-label">Browser · macOS · Linux · Windows</div></div>
+    </section>
 
-    <h2>What's inside</h2>
-    <ul>
-      <li><code>sys/glfw</code>, <code>sys/opengl</code>, <code>sys/miniaudio</code>: hand-written bindings (v0.1, Phase 1).</li>
-      <li><code>tools/bindgen</code> (<code>marrow-bindgen</code>): JSON-driven C header/shim to Blood bindings generator (v0.1, Phase 2).</li>
-      <li><code>packages/platform</code>, <code>packages/gfx</code> (OpenGL v0.1; Vulkan planned), <code>packages/audio</code>: safe, effect-typed wrappers (v0.1, Phase 3).</li>
-      <li><code>packages/interop</code> &amp; <code>tools/cpp2blood</code>: generational handle table, ABI checks, C++ skeleton/report analyzer (v0.1, Phase 4).</li>
-      <li><code>packages/engine</code>, <code>packages/ui-kit</code>: fixed-step loop, generational ECS, docking, inspector, node graph, themes (v0.1, Phase 5).</li>
-      <li><code>sys/win32</code>, <code>packages/windows</code>, <code>tools/packager</code>, <code>examples/tray-app</code>: DPI, dark mode/Mica, single-instance guard, <code>app.manifest</code>, MSIX <code>AppxManifest.xml</code>, <code>winget.yaml</code> (v0.1, Phase 6).</li>
-      <li><code>showcase/voxel-architect-lite</code>: playable 3D Minecraft-style Blood voxel world wiring every Marrow layer (v0.1.0, Phase 7).</li>
-      <li><code>tools/site</code>, <code>templates/</code>: pure-Blood static site generator (<code>marrow-site</code>) and starter templates (v0.1.0, Phase 8).</li>
-    </ul>
+    <section class="section" id="native-ui">
+      <div class="beat-section">
+        <div class="beat-info">
+          <h2>NATIVE UI</h2>
+          <p>One Blood state machine, four native shells. Switch tabs to inspect the exact <strong>Windows 11 Mica</strong>, <strong>Linux Adwaita</strong>, <strong>macOS Sonoma</strong>, and <strong>Browser WASM</strong> window chrome.</p>
+          <a class="beat-link" href="https://github.com/DarkShadow1107/marrow/tree/main/packages/windows">pkg/windows ↗</a>
+        </div>
+        <div class="beat-code-col">
+          <div class="os-tabs" role="tablist" aria-label="Target OS shell">
+            <button class="os-tab" role="tab" aria-selected="false" data-os="web">BROWSER</button>
+            <button class="os-tab" role="tab" aria-selected="false" data-os="mac">MACOS</button>
+            <button class="os-tab" role="tab" aria-selected="false" data-os="linux">LINUX</button>
+            <button class="os-tab" role="tab" aria-selected="true" data-os="windows">WINDOWS</button>
+          </div>
+          <p class="beat-sub" id="beat-sub">in a Windows 11 Mica window.<span class="arrow">▸</span>tap a drum.</p>
+          <div style="margin-bottom:0.65rem"><span class="pill" id="wasm-status">WASM: loading marrow-island.wasm...</span></div>
+          <pre class="beat-code"><code><span class="tok-kw">match</span> s.os {
+<span class="code-line" data-branch="web">  <span class="tok-tag">.Web</span>     =&gt; <span class="tok-fn">web</span>(<span class="tok-kw">mut</span> v, s, p)</span>
+<span class="code-line" data-branch="mac">  <span class="tok-tag">.Mac</span>     =&gt; <span class="tok-fn">mac</span>(<span class="tok-kw">mut</span> v, s, wide, p)</span>
+<span class="code-line" data-branch="linux">  <span class="tok-tag">.Linux</span>   =&gt; <span class="tok-fn">linux</span>(<span class="tok-kw">mut</span> v, s, p)</span>
+<span class="code-line active-branch" data-branch="windows">  <span class="tok-tag">.Windows</span> =&gt; <span class="tok-fn">windows_mica</span>(<span class="tok-kw">mut</span> v, s, p) <span class="tok-com">// marrow.windows</span></span>
+}
+<span class="tok-kw">pub fn</span> <span class="tok-fn">on</span>(<span class="tok-kw">mut</span> s: <span class="tok-ty">State</span>, <span class="tok-kw">move</span> msg: <span class="tok-ty">Msg</span>,
+  <span class="tok-kw">mut</span> cmds: ui.<span class="tok-ty">Cmds</span>&lt;<span class="tok-ty">Msg</span>&gt;) {
+  <span class="tok-kw">match</span> msg {
+    <span class="tok-tag">.Toggle</span>(i) =&gt; {
+      <span class="tok-kw">let</span> bit = <span class="tok-num">1u8</span> &lt;&lt; (i % <span class="tok-num">8u64</span>).<span class="tok-fn">to_u8</span>()
+      s.rows[s.beat][i / <span class="tok-num">8u64</span>] ^= bit
+      s.tapped = i; s.tap = <span class="tok-num">0u64</span>
+      <span class="tok-fn">stir</span>(<span class="tok-kw">mut</span> s, <span class="tok-kw">mut</span> cmds)
+    }
+    <span class="tok-tag">.Load</span>(i) =&gt; s.beat = i
+    <span class="tok-tag">.Tempo</span>(bpm) =&gt; s.bpm =
+      std.num.<span class="tok-fn">clamp</span>&lt;<span class="tok-ty">u64</span>&gt;(bpm, <span class="tok-num">60u64</span>, <span class="tok-num">180u64</span>)
+    <span class="tok-tag">.Play</span> =&gt; {
+      s.playing = !s.playing; s.gen += <span class="tok-num">1u64</span>
+      <span class="tok-kw">if</span> s.playing &amp;&amp; !s.dancing {
+        cmds.<span class="tok-fn">after</span>(<span class="tok-fn">beat_of</span>(s.bpm), <span class="tok-tag">.Tick</span>(s.gen))
+      }
+    }
+    <span class="tok-tag">.Tick</span>(g) =&gt; <span class="tok-kw">if</span> s.playing &amp;&amp; g == s.gen {
+      <span class="tok-kw">let</span> next = (s.step + <span class="tok-num">1u64</span>) % <span class="tok-num">8u64</span>
+      <span class="tok-fn">strike</span>(<span class="tok-kw">mut</span> s, next, <span class="tok-kw">mut</span> cmds)
+      cmds.<span class="tok-fn">after</span>(<span class="tok-fn">beat_of</span>(s.bpm), <span class="tok-tag">.Tick</span>(g))
+    }
+    <span class="tok-tag">.Frame</span> =&gt; {
+      <span class="tok-kw">if</span> s.age &lt; REST { s.age += <span class="tok-num">1u64</span> }
+      <span class="tok-kw">if</span> s.tap &lt; REST { s.tap += <span class="tok-num">1u64</span> }
+      s.moving = s.age &lt; REST || s.tap &lt; REST
+      <span class="tok-kw">if</span> s.moving { cmds.<span class="tok-fn">after</span>(FRAME, <span class="tok-tag">.Frame</span>) }
+    }
+    <span class="tok-tag">.Host</span>(h) =&gt; <span class="tok-fn">follow</span>(<span class="tok-kw">mut</span> s, h, <span class="tok-kw">mut</span> cmds)
+  }
+}</code></pre>
+        </div>
+        <div class="beat-win" id="beat-win" data-os="windows">
+          <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+            <defs>
+              <pattern id="stipple-grey" width="3" height="3" patternUnits="userSpaceOnUse">
+                <circle cx="1" cy="1" r="0.85" fill="#5a5a60"/>
+              </pattern>
+              <radialGradient id="ruby-orb" cx="34%" cy="28%" r="68%">
+                <stop offset="0%" stop-color="#ffccd2"/>
+                <stop offset="20%" stop-color="#ff3b52"/>
+                <stop offset="60%" stop-color="#8e0d20"/>
+                <stop offset="100%" stop-color="#2e040b"/>
+              </radialGradient>
+              <radialGradient id="ruby-ring" cx="36%" cy="28%" r="68%">
+                <stop offset="0%" stop-color="#ffb8c2"/>
+                <stop offset="28%" stop-color="#e52842"/>
+                <stop offset="70%" stop-color="#750a19"/>
+                <stop offset="100%" stop-color="#290309"/>
+              </radialGradient>
+              <linearGradient id="ruby-hat" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#ff9eaa"/>
+                <stop offset="40%" stop-color="#e5253e"/>
+                <stop offset="100%" stop-color="#4d050f"/>
+              </linearGradient>
+              <radialGradient id="ruby-drop" cx="36%" cy="32%" r="66%">
+                <stop offset="0%" stop-color="#ffd0d6"/>
+                <stop offset="24%" stop-color="#ff2e47"/>
+                <stop offset="68%" stop-color="#850b1b"/>
+                <stop offset="100%" stop-color="#2b0308"/>
+              </radialGradient>
+            </defs>
+          </svg>
+          <div class="beat-chrome-slot" id="beat-chrome-slot"></div>
+          <div class="beat-body">
+            <div class="beat-tray" id="beat-tray">
+              <div class="beat-playhead-bar" id="beat-playhead-bar"></div>
+              <div class="beat-nums" id="beat-nums"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span></div>
+              <div id="beat-rows"></div>
+            </div>
+            <div class="beat-footer">
+              <div class="preset-pills" role="group" aria-label="Beat presets">
+                <button class="preset-btn" type="button" data-preset="pulse">pulse</button>
+                <button class="preset-btn active" type="button" data-preset="heartbeat">heartbeat</button>
+                <button class="preset-btn" type="button" data-preset="drip">drip</button>
+                <button class="preset-btn" type="button" data-preset="rush">rush</button>
+              </div>
+              <div class="bpm-stepper">
+                <button class="bpm-step-btn" id="bpm-dec" type="button" aria-label="Decrease BPM">−</button>
+                <span id="bpm-read">96 bpm</span>
+                <button class="bpm-step-btn" id="bpm-inc" type="button" aria-label="Increase BPM">+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
 
-    <h2>Why Windows</h2>
-    <p>Windows carries a lot of background load. Native Blood apps (no garbage collector, no bundled browser) that start quickly, stay responsive and use little RAM and CPU offer a lighter alternative to heavy runtimes such as Electron or WebView shells.</p>
+    <section class="section" id="install">
+      <div class="section-head">
+        <div class="eyebrow">Install with blood pkg</div>
+        <h2>Pick the packages you need — or grab all of them.</h2>
+        <p>Blood installs packages directly from Git repos and tags into <code>package.blood</code> + <code>package.lock</code>. Check what you want below and copy the generated command.</p>
+      </div>
+      <div class="pkg-picker">
+        <div class="pkg-checks" id="pkg-checks">
+          <label class="pkg-opt"><input type="checkbox" value="platform" checked><span><strong>platform</strong><small>Native Win32+WGL window &amp; input</small></span></label>
+          <label class="pkg-opt"><input type="checkbox" value="gfx" checked><span><strong>gfx</strong><small>OpenGL 3.3+ &amp; zero-SDK Vulkan</small></span></label>
+          <label class="pkg-opt"><input type="checkbox" value="audio"><span><strong>audio</strong><small>Native WinMM PCM audio</small></span></label>
+          <label class="pkg-opt"><input type="checkbox" value="windows" checked><span><strong>windows</strong><small>DPI, Mica, DPAPI &amp; Tray</small></span></label>
+          <label class="pkg-opt"><input type="checkbox" value="engine"><span><strong>engine</strong><small>Fixed loop &amp; ECS</small></span></label>
+          <label class="pkg-opt"><input type="checkbox" value="ui-kit"><span><strong>ui-kit</strong><small>Docking &amp; node graph</small></span></label>
+          <label class="pkg-opt"><input type="checkbox" value="interop"><span><strong>interop</strong><small>ABI &amp; HandleTable</small></span></label>
+          <label class="pkg-opt"><input type="checkbox" value="auth"><span><strong>auth</strong><small>Audited Argon2id &amp; libsodium</small></span></label>
+          <label class="pkg-opt"><input type="checkbox" value="web-kit"><span><strong>web-kit</strong><small>Zero-Node SSR, CSRF &amp; islands</small></span></label>
+          <label class="pkg-opt"><input type="checkbox" value="safetensors"><span><strong>safetensors</strong><small>.safetensors &amp; GGUF inspector</small></span></label>
+          <label class="pkg-opt"><input type="checkbox" value="llama"><span><strong>llama</strong><small>Zero-SDK dynamic llama.cpp FFI</small></span></label>
+          <label class="pkg-opt"><input type="checkbox" value="ai"><span><strong>ai</strong><small>llama-server SSE, RAG &amp; MCP</small></span></label>
+          <label class="pkg-opt"><input type="checkbox" id="pkg-all"><span><strong>all packages</strong><small>Toggle full toolkit</small></span></label>
+        </div>
+        <div class="pkg-out-wrap">
+          <pre class="pkg-out" id="pkg-out"></pre>
+          <button class="copy-btn" id="pkg-copy" type="button">Copy</button>
+        </div>
+        <div class="badge-snippet-head"><span>CLI tools (optional):</span></div>
+        <div class="pkg-out-wrap">
+          <pre class="pkg-out" id="tools-out">blood pkg add github:DarkShadow1107/marrow@v0.3.4 --path tools/bindgen
+blood pkg add github:DarkShadow1107/marrow@v0.3.4 --path tools/cpp2blood
+blood pkg add github:DarkShadow1107/marrow@v0.3.4 --path tools/ts2blood
+blood pkg add github:DarkShadow1107/marrow@v0.3.4 --path tools/py2blood
+blood pkg add github:DarkShadow1107/marrow@v0.3.4 --path tools/packager
+blood pkg add github:DarkShadow1107/marrow@v0.3.4 --path tools/site
+blood pkg lock</pre>
+        </div>
+        <div class="badge-snippet-head"><span>Add the badge to your README:</span><img src="https://img.shields.io/badge/Built%20with-Marrow-e53945.svg" alt="Built with Marrow badge"></div>
+        <div class="pkg-out-wrap">
+          <pre class="pkg-out" id="badge-out">[![Built with Marrow](https://img.shields.io/badge/Built%20with-Marrow-e53945.svg)](https://github.com/DarkShadow1107/marrow)</pre>
+          <button class="copy-btn" id="badge-copy" type="button">Copy</button>
+        </div>
+      </div>
+    </section>
 
-    <h2>Showcase: <code>voxel-architect-lite</code></h2>
-    <p>The planned flagship demo app proving Marrow works is <code>voxel-architect-lite</code> — a small Windows desktop app (with Linux and web builds where possible) derived from Voxel-Sim Architect. Read the full breakdown on the <a href="showcase.html">showcase page</a>.</p>
+    <section class="section" id="architecture">
+      <div class="section-head">
+        <div class="eyebrow">Mermaid UML &amp; System Diagrams</div>
+        <h2>Clean separation from raw C FFI to safe Blood apps.</h2>
+        <p>Color-coded by layer for quick scanning. Full source lives in <a href="https://github.com/DarkShadow1107/marrow/blob/main/docs/ARCHITECTURE.md">docs/ARCHITECTURE.md</a>.</p>
+        <div class="diagram-legend">
+          <span class="leg-chip"><span class="leg-swatch" style="background:#ff4d5a"></span>Apps &amp; Showcase</span>
+          <span class="leg-chip"><span class="leg-swatch" style="background:#3ddc84"></span>Safe Blood Packages (0 std.Unsafe)</span>
+          <span class="leg-chip"><span class="leg-swatch" style="background:#f5b942"></span>FFI &amp; ABI Boundary</span>
+          <span class="leg-chip"><span class="leg-swatch" style="background:#58a6ff"></span>Developer Tools</span>
+        </div>
+      </div>
+      <div class="diagram-grid">
+        <div class="diagram-card"><h3>System Architecture (flowchart LR)</h3><p>Left-to-right data flow from apps through safe effect-typed packages to isolated C/Win32 FFI shims.</p>
+          <pre class="mermaid">
+flowchart LR
+  classDef app fill:#2b1116,stroke:#ff4d5a,color:#ffffff,stroke-width:2px
+  classDef safe fill:#0e241c,stroke:#3ddc84,color:#e9fff4,stroke-width:1.5px
+  classDef ffi fill:#261c0d,stroke:#f5b942,color:#fff6e0,stroke-width:1.5px
+  classDef tool fill:#121d33,stroke:#58a6ff,color:#eef6ff,stroke-width:1.5px
+  subgraph Apps["1. Apps &amp; Showcase"]
+    voxel["voxel-architect-lite"]:::app
+    ex["examples/*"]:::app
+  end
+  subgraph Safe["2. Safe Packages (0 std.Unsafe)"]
+    engine["marrow.engine"]:::safe
+    uikit["marrow.ui_kit"]:::safe
+    platform["marrow.platform"]:::safe
+    gfx["marrow.gfx"]:::safe
+    audio["marrow.audio"]:::safe
+    windows["marrow.windows"]:::safe
+  end
+  subgraph FFI["3. Thin OS FFI Boundary (0 C libs)"]
+    mip["marrow.interop"]:::ffi
+    sgl["sys.opengl"]:::ffi
+    svk["sys.vulkan"]:::ffi
+    swin["sys.win32 (Win32+WGL+WinMM)"]:::ffi
+  end
+  subgraph Tools["Pure-Blood Tools"]
+    bg["marrow-bindgen"]:::tool
+    pk["marrow-pack"]:::tool
+  end
+  voxel --&gt; engine &amp; uikit &amp; platform &amp; gfx &amp; audio &amp; windows
+  ex --&gt; platform &amp; gfx &amp; audio &amp; windows
+  platform --&gt; swin
+  gfx --&gt; sgl &amp; svk
+  audio --&gt; swin
+  windows --&gt; swin
+  mip --&gt; swin
+  bg -. generates .-&gt; swin
+  pk -. packages .-&gt; voxel
+          </pre>
+        </div>
+        <div class="diagram-card"><h3>Core UML Class Diagram</h3><p>Stereotyped types powering chunk streaming, ECS simulation, node graphs, handles, and Win32 guards.</p>
+          <pre class="mermaid">
+classDiagram
+  class ChunkWorld {
+    &lt;&lt;World&gt;&gt;
+    +u64 seed
+    +i32 radius
+    +Vec~ChunkMesh~ chunks
+    +update_center(wx, wz) bool
+    +raycast(ox, oy, oz, dx, dy, dz) Option
+    +set_block_world(x, y, z, b) bool
+  }
+  class FlyCamera {
+    &lt;&lt;Camera&gt;&gt;
+    +f32 x, y, z, yaw, pitch
+    +look(dx, dy)
+    +move_local(fwd, right, up, dt)
+  }
+  class World {
+    &lt;&lt;ECS&gt;&gt;
+    +spawn() Entity
+    +despawn(e) bool
+    +alive_count() u64
+  }
+  class FixedStepper {
+    &lt;&lt;Loop&gt;&gt;
+    +f64 dt_sec
+    +u64 tick
+    +step(frame_dt) u32
+  }
+  class HandleTable {
+    &lt;&lt;ABI&gt;&gt;
+    +insert(val) Handle
+    +get(h) Option
+    +remove(h) Option
+  }
+  ChunkWorld "1" *-- "49" ChunkMesh : streams 7x7
+  ChunkWorld ..&gt; FlyCamera : centered on XZ
+  ChunkWorld ..&gt; FixedStepper : ticks
+  World ..&gt; HandleTable : generational IDs
+          </pre>
+        </div>
+        <div class="diagram-card"><h3>Runtime Frame Sequence</h3><p>Shaded lifecycle phases: startup &amp; effect provide, per-frame loop, and deferred shutdown.</p>
+          <pre class="mermaid">
+sequenceDiagram
+  autonumber
+  actor User
+  participant App as VoxelArchitectLite
+  participant Plat as marrow.platform
+  participant World as ChunkWorld
+  participant Gfx as marrow.gfx
+  rect rgb(18, 29, 51)
+    Note over App,Gfx: Startup &amp; Effect Provide
+    App-&gt;&gt;Plat: init() + open_window()
+    App-&gt;&gt;Gfx: enable_3d()
+  end
+  rect rgb(14, 36, 28)
+    Note over User,Gfx: Per-Frame Loop
+    User-&gt;&gt;Plat: WASD / Mouse / LMB / RMB
+    App-&gt;&gt;Plat: poll input
+    App-&gt;&gt;World: update_center(cam.x, cam.z)
+    opt Break / Place
+      App-&gt;&gt;World: raycast() + set_block_world()
+    end
+    App-&gt;&gt;Gfx: clear_3d + set_fog + emit_quad_3d + crosshair
+    App-&gt;&gt;Plat: swap_buffers + poll_events
+  end
+  rect rgb(43, 17, 22)
+    Note over App,Plat: Shutdown (defer)
+    App-&gt;&gt;Plat: close_window() + shutdown()
+  end
+          </pre>
+        </div>
+      </div>
+    </section>
 
-    <h2>Explore</h2>
-    <ul>
-      <li><a href="faq.html">Frequently Asked Questions</a></li>
-      <li><a href="roadmap.html">Phased Roadmap</a></li>
-      <li><a href="showcase.html">Showcase: voxel-architect-lite</a></li>
-      <li><a href="llms.txt">llms.txt</a> (summary for AI assistants)</li>
-    </ul>
+    <section class="section" id="showcase">
+      <div class="section-head">
+        <div class="eyebrow">Real captures · Voxel-Sim Architect Lite</div>
+        <h2>An infinite 3D voxel world written in Blood.</h2>
+        <p>Every frame was rendered natively on Windows by <code>VoxelArchitectLite.exe</code> built with Marrow: 49 streaming chunks, 6 biomes, caves, ores, cherry &amp; birch trees, cacti, flowers, distance fog, crosshair, and raycast block break/place.</p>
+      </div>
+      <div class="gallery">
+        <figure class="shot"><img src="assets/media/shot-forest.png" alt="Forest, snow peak, desert and cherry trees rendered in Blood"><figcaption>Forest, snow peak &amp; cherry blossom trees meeting desert dunes</figcaption></figure>
+        <figure class="shot"><img src="assets/media/shot-mountains.png" alt="Mountain biome with exposed stone, dirt and ore veins"><figcaption>Mountains biome with exposed stone, caves &amp; ore layers</figcaption></figure>
+        <figure class="shot"><img src="assets/media/shot-desert.png" alt="Desert biome with cacti and smooth rolling hills"><figcaption>Desert dunes with procedural cacti &amp; distance fog</figcaption></figure>
+        <figure class="shot"><img src="assets/media/shot-volcano.png" alt="Overview across multiple biomes rendered with Marrow"><figcaption>Multi-biome vista streaming chunks dynamically as you move</figcaption></figure>
+      </div>
+      <div class="section-head" style="margin-top:2.2rem">
+        <div class="eyebrow">Windows Desktop Showcase Apps</div>
+        <h2>Production-oriented native Windows 11 apps in Blood.</h2>
+        <p><strong>Marrow Pulse</strong> is built and running today with live Win32 telemetry; <strong>Marrow Vault</strong> and <strong>Marrow Desk</strong> are planned for Phase 11. Full-stack Next.js + NestJS migration roadmap: <a href="https://github.com/DarkShadow1107/marrow/blob/main/docs/ts-next-nest-migration.md">docs/ts-next-nest-migration.md</a>.</p>
+      </div>
+      <div class="hero-media" style="margin-bottom:1.15rem">
+        <video autoplay loop muted playsinline controls poster="assets/media/shot-pulse.png">
+          <source src="assets/media/pulse-demo.mp4" type="video/mp4">
+          <img src="assets/media/shot-pulse.png" alt="Marrow Pulse native Windows 11 resource monitor dashboard rendered in Blood">
+        </video>
+        <div class="hero-caption"><span>Marrow Pulse (v0.1 built) · 60 FPS · Win32 + ui-kit + audio + gfx</span><span>Zero std.Unsafe</span></div>
+      </div>
+      <div class="cards">
+        <div class="card"><h3>Marrow Pulse</h3><p>Ultra-lean Windows 11 Mica CPU/RAM/Process monitor with live Win32 telemetry, dual 60-sample sparklines &amp; explicit bitmap UI.</p><span class="status-pill" style="border-color:rgba(61,220,132,.45);background:rgba(61,220,132,.12);color:#3ddc84">v0.2.3 implemented</span></div>
+        <div class="card"><h3>Marrow Files</h3><p>Ultra-fast native Windows 11 Mica file manager with fuzzy search, <code>ftp://</code> / <code>sftp://</code> bookmarks &amp; DPAPI credential protection.</p><span class="status-pill" style="border-color:rgba(61,220,132,.45);background:rgba(61,220,132,.12);color:#3ddc84">v0.2.3 implemented</span></div>
+        <div class="card"><h3>Marrow Desk</h3><p>Native Windows 11 Mica HTTP/API client &amp; latency inspector (collections, 40-sample sparkline, avg/p95 ms, JSON preview).</p><span class="status-pill" style="border-color:rgba(61,220,132,.45);background:rgba(61,220,132,.12);color:#3ddc84">v0.2.3 implemented</span></div>
+      </div>
+      <div class="gallery" style="margin-top:1.15rem">
+        <figure class="shot"><img src="assets/media/shot-files.png" alt="Marrow Files native Windows 11 file manager with FTP/SFTP and DPAPI"><figcaption><strong>Marrow Files</strong> — local scanning, FTP/SFTP bookmarks &amp; DPAPI encryption</figcaption></figure>
+        <figure class="shot"><img src="assets/media/shot-desk.png" alt="Marrow Desk native Windows 11 HTTP/API client and latency sparkline"><figcaption><strong>Marrow Desk</strong> — collections, latency sparkline (avg/p95 ms) &amp; JSON preview</figcaption></figure>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div class="eyebrow">Modular toolkit</div>
+        <h2>Use one tool or the whole stack.</h2>
+      </div>
+      <div class="cards">
+        <div class="card"><h3><code>marrow-bindgen</code></h3><p>Generates Blood <code>extern service</code> &amp; constant bindings from C headers/shims with byte-slice collapsing and <code>--check</code> drift mode.</p></div>
+        <div class="card"><h3><code>marrow-cpp2blood</code></h3><p>Scans C++ headers to emit Blood skeletons and hazard reports (templates, virtual dispatch, exceptions, threads, raw pointers).</p></div>
+        <div class="card"><h3><code>marrow.windows</code> + <code>marrow-pack</code></h3><p>DPI, dark mode/High Contrast, DWM Mica &amp; dark titlebars, single-instance guards, plus <code>app.manifest</code>, MSIX &amp; winget output.</p></div>
+        <div class="card"><h3><code>marrow.platform</code> + <code>gfx</code></h3><p>Direct native Win32 + WGL windowing/input (zero GLFW) and OpenGL 3D rendering with perspective, fog, crosshair &amp; bitmap text.</p></div>
+        <div class="card"><h3><code>marrow.audio</code></h3><p>Direct native WinMM PCM audio wrapper (zero miniaudio.h) with zero <code>std.Unsafe</code> in app code.</p></div>
+        <div class="card"><h3><code>marrow.engine</code> + <code>ui_kit</code></h3><p>Fixed-step loop, generational ECS, parallel chunk jobs, docking splits, inspector model, and validated node graphs.</p></div>
+      </div>
+    </section>
   </main>
 
+  <script>
+  (function(){
+    var win = document.getElementById('beat-win');
+    var slot = document.getElementById('beat-chrome-slot');
+    var sub = document.getElementById('beat-sub');
+    var tabs = document.querySelectorAll('.os-tab');
+    var branches = document.querySelectorAll('.code-line[data-branch]');
+    var playBtn = document.createElement('button');
+    playBtn.id = 'beat-play'; playBtn.className = 'beat-play'; playBtn.type = 'button';
+    playBtn.setAttribute('aria-label', 'Play or pause'); playBtn.textContent = '▸';
+    var osMeta = {
+      web:     { sub: 'in a browser tab (WASM).' },
+      mac:     { sub: 'in a macOS Sonoma window.' },
+      linux:   { sub: 'in a Linux Adwaita window.' },
+      windows: { sub: 'in a Windows 11 Mica window.' }
+    };
+    function renderChrome(os){
+      slot.innerHTML = '';
+      if (os === 'windows') {
+        var tb = document.createElement('div'); tb.className = 'win11-titlebar';
+        tb.innerHTML = '<div class="win11-title-left"><span class="win11-app-icon"></span><span>Beat</span></div><div class="win11-captions"><span class="win11-cap-btn">&#x2014;</span><span class="win11-cap-btn">&#x25A1;</span><span class="win11-cap-btn close">&#x2715;</span></div>';
+        var ab = document.createElement('div'); ab.className = 'win11-appbar';
+        var l = document.createElement('div'); l.appendChild(playBtn);
+        var t = document.createElement('div'); t.className = 'win11-app-title'; t.textContent = 'Beat';
+        var r = document.createElement('div');
+        ab.appendChild(l); ab.appendChild(t); ab.appendChild(r);
+        slot.appendChild(tb); slot.appendChild(ab);
+      } else if (os === 'linux') {
+        var h = document.createElement('div'); h.className = 'adw-header';
+        var ld = document.createElement('div'); ld.appendChild(playBtn);
+        var td = document.createElement('div'); td.className = 'adw-title'; td.textContent = 'Beat';
+        var cd = document.createElement('div'); cd.className = 'adw-close'; cd.textContent = '×';
+        h.appendChild(ld); h.appendChild(td); h.appendChild(cd); slot.appendChild(h);
+      } else if (os === 'mac') {
+        var m = document.createElement('div'); m.className = 'mac-titlebar';
+        var ml = document.createElement('div'); ml.className = 'mac-left-group';
+        var lights = document.createElement('span'); lights.className = 'mac-lights';
+        lights.innerHTML = '<i class="mac-r"></i><i class="mac-y"></i><i class="mac-g"></i>';
+        ml.appendChild(lights); ml.appendChild(playBtn);
+        var mt = document.createElement('div'); mt.className = 'mac-title'; mt.textContent = 'Beat';
+        var mr = document.createElement('div');
+        m.appendChild(ml); m.appendChild(mt); m.appendChild(mr); slot.appendChild(m);
+      } else {
+        var ts = document.createElement('div'); ts.className = 'web-tabstrip';
+        ts.innerHTML = '<div class="web-tab"><span class="win11-app-icon"></span><span>Beat — Blood WASM</span></div><span class="web-tab-plus">+</span>';
+        var ob = document.createElement('div'); ob.className = 'web-omnibox-bar';
+        var url = document.createElement('div'); url.className = 'web-url'; url.textContent = 'https://darkshadow1107.github.io/marrow/beat.wasm';
+        ob.appendChild(playBtn); ob.appendChild(url);
+        slot.appendChild(ts); slot.appendChild(ob);
+      }
+    }
+    function setOs(os){
+      win.setAttribute('data-os', os);
+      tabs.forEach(function(t){ t.setAttribute('aria-selected', t.getAttribute('data-os') === os ? 'true' : 'false'); });
+      branches.forEach(function(b){ b.classList.toggle('active-branch', b.getAttribute('data-branch') === os); });
+      sub.innerHTML = osMeta[os].sub + '<span class="arrow">▸</span>tap a drum.';
+      renderChrome(os);
+    }
+    tabs.forEach(function(t){ t.addEventListener('click', function(){ setOs(t.getAttribute('data-os')); }); });
+    var svgsOn = [
+      '<svg class="glyph-on" viewBox="0 0 36 36"><circle cx="18" cy="18" r="11" fill="url(#ruby-orb)"/><circle cx="14" cy="13.5" r="2.4" fill="#fff" opacity="0.88"/></svg>',
+      '<svg class="glyph-on" viewBox="0 0 36 36"><path fill-rule="evenodd" fill="url(#ruby-ring)" d="M18 6a12 12 0 1 0 0 24 12 12 0 1 0 0-24zm0 5.5a6.5 6.5 0 1 1 0 13 6.5 6.5 0 1 1 0-13z"/><ellipse cx="13.5" cy="12" rx="2.6" ry="1.4" transform="rotate(-35 13.5 12)" fill="#fff" opacity="0.82"/></svg>',
+      '<svg class="glyph-on" viewBox="0 0 36 36"><ellipse cx="18" cy="20" rx="14" ry="4.2" fill="url(#ruby-hat)"/><path d="M12.5 19.2c0-4 2.5-6.2 5.5-6.2s5.5 2.2 5.5 6.2" fill="url(#ruby-orb)"/><ellipse cx="15.5" cy="15.2" rx="2" ry="1" fill="#fff" opacity="0.78"/></svg>',
+      '<svg class="glyph-on" viewBox="0 0 36 36"><path d="M18 6C18 6 9 16.2 9 21.8a9 9 0 0 0 18 0C27 16.2 18 6 18 6z" fill="url(#ruby-drop)"/><ellipse cx="14.5" cy="19.5" rx="2" ry="3.6" transform="rotate(12 14.5 19.5)" fill="#fff" opacity="0.78"/></svg>'
+    ];
+    var svgsOff = [
+      '<svg class="glyph-off" viewBox="0 0 36 36"><circle cx="18" cy="18" r="9" fill="url(#stipple-grey)" opacity="0.72"/></svg>',
+      '<svg class="glyph-off" viewBox="0 0 36 36"><path fill-rule="evenodd" fill="url(#stipple-grey)" opacity="0.72" d="M18 8a10 10 0 1 0 0 20 10 10 0 1 0 0-20zm0 5a5 5 0 1 1 0 10 5 5 0 1 1 0-10z"/></svg>',
+      '<svg class="glyph-off" viewBox="0 0 36 36"><ellipse cx="18" cy="20" rx="12" ry="3.4" fill="url(#stipple-grey)" opacity="0.72"/><path d="M14 19c0-2.8 1.8-4.2 4-4.2s4 1.4 4 4.2" fill="url(#stipple-grey)" opacity="0.72"/></svg>',
+      '<svg class="glyph-off" viewBox="0 0 36 36"><path d="M18 9C18 9 11 17.2 11 21.6a7 7 0 0 0 14 0C25 17.2 18 9 18 9z" fill="url(#stipple-grey)" opacity="0.72"/></svg>'
+    ];
+    var presets = {
+      pulse:     [[1,0,0,0,1,0,0,0],[0,0,1,0,0,0,1,0],[1,1,1,1,1,1,1,1],[0,0,0,1,0,0,1,0]],
+      heartbeat: [[1,1,0,0,1,1,0,0],[0,0,0,0,0,0,0,1],[0,0,1,0,0,0,1,0],[1,0,0,0,1,0,0,0]],
+      drip:      [[1,0,0,1,0,0,1,0],[0,0,0,0,1,0,0,0],[1,0,1,0,1,0,1,1],[0,1,0,1,0,1,0,0]],
+      rush:      [[1,0,1,0,1,0,1,0],[0,1,0,1,0,1,0,1],[1,1,1,1,1,1,1,1],[1,0,0,1,1,0,1,0]]
+    };
+    var grid = presets.heartbeat.map(function(r){ return r.slice(); });
+    var rowNames = ['kick','snare','hat','bass'];
+    var rowsEl = document.getElementById('beat-rows');
+    var numEls = document.querySelectorAll('#beat-nums span');
+    var playheadBar = document.getElementById('beat-playhead-bar');
+    var cells = [];
+    rowNames.forEach(function(nm, r){
+      var blk = document.createElement('div'); blk.className = 'beat-row-block';
+      var lbl = document.createElement('div'); lbl.className = 'beat-row-name'; lbl.textContent = nm; blk.appendChild(lbl);
+      var row = document.createElement('div'); row.className = 'beat-row-cells';
+      cells[r] = [];
+      for (var c = 0; c < 8; c++) {
+        (function(rr, cc){
+          var b = document.createElement('button'); b.type = 'button';
+          b.className = 'beat-cell' + (grid[rr][cc] ? ' on' : '');
+          b.setAttribute('aria-label', nm + ' step ' + (cc + 1));
+          b.innerHTML = svgsOn[rr] + svgsOff[rr];
+          b.addEventListener('click', function(){ grid[rr][cc] ^= 1; b.classList.toggle('on'); if (grid[rr][cc]) playDrum(rr); });
+          row.appendChild(b); cells[rr][cc] = b;
+        })(r, c);
+      }
+      blk.appendChild(row); rowsEl.appendChild(blk);
+    });
+    var actx = null, timer = null, step = 3, bpm = 96;
+    var bpmRead = document.getElementById('bpm-read');
+    function setHead(col){
+      playheadBar.classList.add('visible');
+      playheadBar.style.transform = 'translateX(' + (col * 100) + '%)';
+      for (var c = 0; c < 8; c++) {
+        numEls[c].classList.toggle('head', c === col);
+        for (var r = 0; r < 4; r++) cells[r][c].classList.toggle('head', c === col);
+      }
+    }
+    function ensureAudio(){ if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); }
+    function playDrum(r){
+      ensureAudio(); var t = actx.currentTime;
+      var o = actx.createOscillator(), g = actx.createGain();
+      if (r === 0) { o.type='sine'; o.frequency.setValueAtTime(140,t); o.frequency.exponentialRampToValueAtTime(42,t+0.12); g.gain.setValueAtTime(0.28,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.18); }
+      else if (r === 1) { o.type='triangle'; o.frequency.setValueAtTime(220,t); o.frequency.exponentialRampToValueAtTime(110,t+0.08); g.gain.setValueAtTime(0.14,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.1); }
+      else if (r === 2) { o.type='square'; o.frequency.setValueAtTime(1800,t); g.gain.setValueAtTime(0.04,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.04); }
+      else { o.type='sawtooth'; o.frequency.setValueAtTime(82,t); o.frequency.exponentialRampToValueAtTime(55,t+0.14); g.gain.setValueAtTime(0.08,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.16); }
+      o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t+0.2);
+    }
+    function tick(){
+      setHead(step);
+      for (var r = 0; r < 4; r++) if (grid[r][step]) playDrum(r);
+      step = (step + 1) % 8;
+      timer = setTimeout(tick, Math.round(60000 / bpm / 2));
+    }
+    playBtn.addEventListener('click', function(){
+      if (timer) { clearTimeout(timer); timer = null; playBtn.textContent = '▸'; }
+      else { playBtn.textContent = '❚❚'; tick(); }
+    });
+    document.querySelectorAll('.preset-btn').forEach(function(pb){
+      pb.addEventListener('click', function(){
+        document.querySelectorAll('.preset-btn').forEach(function(x){ x.classList.remove('active'); });
+        pb.classList.add('active');
+        grid = presets[pb.getAttribute('data-preset')].map(function(r){ return r.slice(); });
+        for (var r=0;r<4;r++) for (var c=0;c<8;c++) cells[r][c].classList.toggle('on', !!grid[r][c]);
+      });
+    });
+    document.getElementById('bpm-dec').addEventListener('click', function(){ bpm = wasmMod && wasmMod.marrow_beat_clamp_bpm ? wasmMod.marrow_beat_clamp_bpm(bpm - 4) : Math.max(60, bpm - 4); bpmRead.textContent = bpm + ' bpm'; });
+    document.getElementById('bpm-inc').addEventListener('click', function(){ bpm = wasmMod && wasmMod.marrow_beat_clamp_bpm ? wasmMod.marrow_beat_clamp_bpm(bpm + 4) : Math.min(180, bpm + 4); bpmRead.textContent = bpm + ' bpm'; });
+    var wasmMod = null;
+    var wasmStatus = document.getElementById('wasm-status');
+    if (window.WebAssembly && window.fetch) {
+      fetch('assets/media/marrow-island.wasm').then(function(r){ return r.arrayBuffer(); }).then(function(buf){
+        return WebAssembly.instantiate(buf, { wasi_snapshot_preview1: { fd_write: function(){ return 0; }, proc_exit: function(){}, args_sizes_get: function(){ return 0; }, args_get: function(){ return 0; }, environ_sizes_get: function(){ return 0; }, environ_get: function(){ return 0; }, random_get: function(){ return 0; }, clock_time_get: function(){ return 0; } } });
+      }).then(function(res){
+        wasmMod = res.instance.exports;
+        if (wasmStatus) wasmStatus.textContent = 'WASM: marrow-island.wasm active (' + (bufSize || 'Blood') + ')';
+      }).catch(function(){
+        if (wasmStatus) wasmStatus.textContent = 'WASM: JS fallback active';
+      });
+    }
+    var bufSize = 'Blood 0.0.28';
+    setOs('windows');
+    setHead(3);
+    // blood pkg add interactive picker
+    var pkgBoxes = document.querySelectorAll('#pkg-checks input[value]');
+    var pkgAll = document.getElementById('pkg-all');
+    var pkgOut = document.getElementById('pkg-out');
+    var pkgCopy = document.getElementById('pkg-copy');
+    var ffiPkgs = { platform: true, gfx: true, audio: true, windows: true, auth: true, llama: true };
+    function updatePkg(){
+      var lines = [];
+      pkgBoxes.forEach(function(cb){
+        if (!cb.checked) return;
+        var name = cb.value;
+        var flag = ffiPkgs[name] ? ' --allow-ffi' : '';
+        lines.push('blood pkg add github:DarkShadow1107/marrow@v0.3.4 --path packages/' + name + flag);
+      });
+      if (lines.length === 0) lines.push('# Select one or more Marrow packages above');
+      else lines.push('blood pkg lock');
+      pkgOut.textContent = lines.join('\n');
+    }
+    pkgBoxes.forEach(function(cb){ cb.addEventListener('change', updatePkg); });
+    pkgAll.addEventListener('change', function(){ pkgBoxes.forEach(function(cb){ cb.checked = pkgAll.checked; }); updatePkg(); });
+    pkgCopy.addEventListener('click', function(){
+      if (navigator.clipboard) navigator.clipboard.writeText(pkgOut.textContent);
+      pkgCopy.textContent = 'Copied!';
+      setTimeout(function(){ pkgCopy.textContent = 'Copy'; }, 1400);
+    });
+    var badgeCopy = document.getElementById('badge-copy');
+    var badgeOut = document.getElementById('badge-out');
+    badgeCopy.addEventListener('click', function(){
+      if (navigator.clipboard) navigator.clipboard.writeText(badgeOut.textContent);
+      badgeCopy.textContent = 'Copied!';
+      setTimeout(function(){ badgeCopy.textContent = 'Copy'; }, 1400);
+    });
+    updatePkg();
+  })();
+  </script>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({ startOnLoad: true, theme: 'dark', fontFamily: 'JetBrains Mono, monospace', themeVariables: { background: '#0a0a0e', mainBkg: '#111116', primaryColor: '#1b1418', primaryBorderColor: '#e53945', clusterBkg: '#0d0f14', clusterBorder: '#2a2f3d', lineColor: '#8b90a0', edgeLabelBackground: '#0a0a0e', textColor: '#eef0f4' } });
+  </script>
   <footer>
     <div class="wrap">
-      <p>Marrow is a community project, not affiliated with the Blood team · MIT License</p>
-      <p>This site is hand-written HTML for now and will be generated with Blood (see <code>site/SITE-PLAN.md</code> in the repository).</p>
+      <p><strong>Marrow</strong> is a community project, not affiliated with or endorsed by the Blood team (<code>anomalyco/blood</code>) · MIT License</p>
+      <p>Built with Blood + Marrow (<code>tools/site</code>) · <a href="llms.txt">llms.txt</a> · <a href="sitemap.xml">sitemap.xml</a></p>
     </div>
   </footer>
 </body>

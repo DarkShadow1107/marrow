@@ -120,3 +120,13 @@ jobs:
           echo "$OUT" | grep -q "checkout=303"
           echo "$OUT" | grep -q "zero_node=true"
           echo "OK: showcase/brew-lite E2E flow verified."
+
+      - name: E2E py2blood verification
+        run: |
+          set -euo pipefail
+          blood build tools.py2blood.main -o build/marrow-py2blood
+          OUT="$(./build/marrow-py2blood tools/py2blood/fixtures/ai_gateway.py --report)"
+          echo "$OUT"
+          echo "$OUT" | grep -q "Routes detected: 2"
+          echo "$OUT" | grep -q "sidecar"
+          echo "OK: marrow-py2blood fixture scan verified."
