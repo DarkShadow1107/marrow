@@ -1,0 +1,10 @@
+{
+  "module_ns": "sys.win32",
+  "service_name": "Win32",
+  "header": "sys/win32/csrc/win32_shim.c",
+  "symbol_prefix": "marrow_win32_",
+  "const_prefix": "",
+  "const_type": "i32",
+  "strip_prefix": "marrow_win32_",
+  "out_file": ""
+}

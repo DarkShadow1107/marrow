@@ -14,7 +14,7 @@ Marrow is an open-source toolkit for building games, GUI apps and Windows deskto
 
 > **Community project** — not affiliated with or endorsed by the Blood team (`anomalyco/blood`).
 >
-> **Status:** pre-alpha — Phases 0–5 v0.1 implemented; Phases 6–7 (`windows`, `packager`, `voxel-architect-lite`) planned. See [PLAN.md](PLAN.md).
+> **Status:** pre-alpha — Phases 0–6 v0.1 implemented; Phase 7 (`voxel-architect-lite`) planned. See [PLAN.md](PLAN.md).
 
 ## What's inside
 
@@ -33,8 +33,8 @@ Marrow is an open-source toolkit for building games, GUI apps and Windows deskto
 | `packages/ui-kit` | Docking layout, inspector model, validated node graph and theme tokens | **v0.1** (Phase 5) |
 | `packages/engine` | Fixed-step loop, generational ECS (`World`, `ComponentStore`), parallel jobs | **v0.1** (Phase 5) |
 | `examples/voxel-chunk`, `examples/node-editor` | Multithreaded chunk meshing + Mob AI node-editor demos | **v0.1** (Phase 5) |
-| `packages/windows` | Win32 window/message loop, DPI v2, dark mode/Mica, tray, toasts, dialogs, known folders | Planned (Phase 6) |
-| `tools/packager` | `marrow-pack`: manifest, MSIX, installer template, winget manifest, code signing | Planned (Phase 6) |
+| `sys/win32`, `packages/windows` | Win32 DPI, dark mode/High Contrast, DWM Mica/dark titlebar, single-instance guard | **v0.1** (Phase 6) |
+| `tools/packager`, `examples/tray-app` | `marrow-pack` (`app.manifest`, MSIX `AppxManifest.xml`, `winget.yaml`) + Windows probe demo | **v0.1** (Phase 6) |
 
 ## Showcase: `voxel-architect-lite`
 

@@ -8,7 +8,7 @@ slug: index
 
 Marrow is an open-source toolkit for building games, GUI apps and Windows desktop apps in the Blood programming language. Marrow is to Blood what React is to JavaScript — a community library/framework layer built on Blood's public toolchain, not part of the language.
 
-**Community project** — not affiliated with or endorsed by the Blood team (`anomalyco/blood`). **Status:** pre-alpha — Phases 0–5 v0.1 implemented; Phases 6–7 planned.
+**Community project** — not affiliated with or endorsed by the Blood team (`anomalyco/blood`). **Status:** pre-alpha — Phases 0–6 v0.1 implemented; Phase 7 planned.
 
 Tags: `blood-lang` · `blood-language` · `gamedev` · `gui` · `windows` · `win32` · `opengl` · `vulkan` · `bindgen` · `ffi` · `cpp-to-blood` · `wasm`
 
@@ -19,7 +19,7 @@ Tags: `blood-lang` · `blood-language` · `gamedev` · `gui` · `windows` · `wi
 - `packages/platform`, `packages/gfx` (OpenGL v0.1; Vulkan planned), `packages/audio`: safe, effect-typed wrappers (v0.1, Phase 3).
 - `packages/interop` & `tools/cpp2blood`: generational handle table, ABI checks, C++ skeleton/report analyzer (v0.1, Phase 4).
 - `packages/engine`, `packages/ui-kit`: fixed-step loop, generational ECS, docking, inspector, node graph, themes (v0.1, Phase 5).
-- `packages/windows`, `tools/packager`: planned (Phase 6).
+- `sys/win32`, `packages/windows`, `tools/packager`, `examples/tray-app`: DPI, dark mode/Mica, single-instance guard, `app.manifest`, MSIX `AppxManifest.xml`, `winget.yaml` (v0.1, Phase 6).
 
 ## Why Windows
 

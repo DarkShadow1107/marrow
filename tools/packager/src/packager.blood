@@ -1,0 +1,96 @@
+namespace tools.packager
+
+@derive(std.Json)
+pub struct PackConfig {
+    app_name: str
+    display_name: str
+    publisher: str
+    publisher_display_name: str
+    version: str
+    executable: str
+    description: str
+    homepage: str = ""
+    license: str = "MIT"
+    installer_url: str = ""
+    installer_sha256: str = ""
+}
+
+pub fn emit_app_manifest(cfg: PackConfig) -> str {
+    let out = std.bytes.Bytes.new()
+    out.push_str("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n")
+    out.push_str("<assembly xmlns=\"urn:schemas-microsoft-com:asm.v1\" manifestVersion=\"1.0\">\n")
+    out.push_str("  <assemblyIdentity version=\"${cfg.version}\" processorArchitecture=\"amd64\" name=\"${cfg.app_name}\" type=\"win32\"/>\n")
+    out.push_str("  <description>${cfg.description}</description>\n")
+    out.push_str("  <compatibility xmlns=\"urn:schemas-microsoft-com:compatibility.v1\">\n")
+    out.push_str("    <application>\n")
+    out.push_str("      <!-- Windows 10 and Windows 11 -->\n")
+    out.push_str("      <supportedOS Id=\"{8e0f7a12-bfb3-4fe8-b9a5-48fd50a15a9a}\"/>\n")
+    out.push_str("    </application>\n")
+    out.push_str("  </compatibility>\n")
+    out.push_str("  <application xmlns=\"urn:schemas-microsoft-com:asm.v3\">\n")
+    out.push_str("    <windowsSettings>\n")
+    out.push_str("      <dpiAware xmlns=\"http://schemas.microsoft.com/SMI/2005/WindowsSettings\">true/pm</dpiAware>\n")
+    out.push_str("      <dpiAwareness xmlns=\"http://schemas.microsoft.com/SMI/2016/WindowsSettings\">PerMonitorV2</dpiAwareness>\n")
+    out.push_str("      <longPathAware xmlns=\"http://schemas.microsoft.com/SMI/2016/WindowsSettings\">true</longPathAware>\n")
+    out.push_str("    </windowsSettings>\n")
+    out.push_str("  </application>\n")
+    out.push_str("  <dependency>\n")
+    out.push_str("    <dependentAssembly>\n")
+    out.push_str("      <assemblyIdentity type=\"win32\" name=\"Microsoft.Windows.Common-Controls\" version=\"6.0.0.0\" processorArchitecture=\"amd64\" publicKeyToken=\"6595b64144ccf1df\" language=\"*\"/>\n")
+    out.push_str("    </dependentAssembly>\n")
+    out.push_str("  </dependency>\n")
+    out.push_str("</assembly>\n")
+    try { out.to_str()? } catch { _ => "" }
+}
+
+pub fn emit_appx_manifest(cfg: PackConfig) -> str {
+    let out = std.bytes.Bytes.new()
+    out.push_str("<?xml version=\"1.0\" encoding=\"utf-8\"?>\n")
+    out.push_str("<Package xmlns=\"http://schemas.microsoft.com/appx/manifest/foundation/windows10\" xmlns:uap=\"http://schemas.microsoft.com/appx/manifest/uap/windows10\" xmlns:rescap=\"http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities\" IgnorableNamespaces=\"uap rescap\">\n")
+    out.push_str("  <Identity Name=\"${cfg.app_name}\" Publisher=\"${cfg.publisher}\" Version=\"${cfg.version}\" ProcessorArchitecture=\"x64\" />\n")
+    out.push_str("  <Properties>\n")
+    out.push_str("    <DisplayName>${cfg.display_name}</DisplayName>\n")
+    out.push_str("    <PublisherDisplayName>${cfg.publisher_display_name}</PublisherDisplayName>\n")
+    out.push_str("    <Logo>Assets\\StoreLogo.png</Logo>\n")
+    out.push_str("  </Properties>\n")
+    out.push_str("  <Dependencies>\n")
+    out.push_str("    <TargetDeviceFamily Name=\"Windows.Desktop\" MinVersion=\"10.0.19041.0\" MaxVersionTested=\"10.0.26100.0\" />\n")
+    out.push_str("  </Dependencies>\n")
+    out.push_str("  <Applications>\n")
+    out.push_str("    <Application Id=\"App\" Executable=\"${cfg.executable}\" EntryPoint=\"Windows.FullTrustApplication\">\n")
+    out.push_str("      <uap:VisualElements DisplayName=\"${cfg.display_name}\" Description=\"${cfg.description}\" BackgroundColor=\"transparent\" Square150x150Logo=\"Assets\\Square150x150Logo.png\" Square44x44Logo=\"Assets\\Square44x44Logo.png\" />\n")
+    out.push_str("    </Application>\n")
+    out.push_str("  </Applications>\n")
+    out.push_str("  <Capabilities>\n")
+    out.push_str("    <rescap:Capability Name=\"runFullTrust\" />\n")
+    out.push_str("  </Capabilities>\n")
+    out.push_str("</Package>\n")
+    try { out.to_str()? } catch { _ => "" }
+}
+
+pub fn emit_winget_manifest(cfg: PackConfig) -> str {
+    let out = std.bytes.Bytes.new()
+    out.push_str("# yaml-language-server: $$schema=https://aka.ms/winget-manifest.singleton.1.6.0.schema.json\n")
+    out.push_str("PackageIdentifier: ${cfg.publisher_display_name}.${cfg.app_name}\n")
+    out.push_str("PackageVersion: ${cfg.version}\n")
+    out.push_str("PackageLocale: en-US\n")
+    out.push_str("Publisher: ${cfg.publisher_display_name}\n")
+    out.push_str("PackageName: ${cfg.display_name}\n")
+    if cfg.homepage.len() > 0u64 {
+        out.push_str("PackageUrl: ${cfg.homepage}\n")
+    }
+    out.push_str("License: ${cfg.license}\n")
+    out.push_str("ShortDescription: ${cfg.description}\n")
+    out.push_str("Installers:\n")
+    out.push_str("  - Architecture: x64\n")
+    out.push_str("    InstallerType: msix\n")
+    if cfg.installer_url.len() > 0u64 {
+        out.push_str("    InstallerUrl: ${cfg.installer_url}\n")
+    }
+    if cfg.installer_sha256.len() > 0u64 {
+        out.push_str("    InstallerSha256: ${cfg.installer_sha256}\n")
+    }
+    out.push_str("ManifestType: singleton\n")
+    out.push_str("ManifestVersion: 1.6.0\n")
+    try { out.to_str()? } catch { _ => "" }
+}

@@ -1,0 +1,22 @@
+namespace examples.tray_app
+
+pub fn main() fails { std.sys.IoError, marrow.windows.Win32Error } {
+    provide { std.sys.Host } {
+        provide { sys.win32.Win32 } {
+            let dpi = marrow.windows.system_dpi()
+            let scale = marrow.windows.dpi_scale_percent()
+            let theme = marrow.windows.theme_name(marrow.windows.detect_theme())
+            let guard = marrow.windows.acquire_single_instance("marrow_tray_app_demo")?
+            defer guard.release()
+            std.sys.Stdio.write_out("windows: dpi=${dpi} scale=${scale}% theme=${theme} single_instance=ok\n")?
+        }
+    }
+}
+
+test "tray-app probes windows environment" {
+    provide { sys.win32.Win32 } {
+        assert marrow.windows.dpi_scale_percent() >= 100u32
+        let g = marrow.windows.acquire_single_instance("marrow_tray_app_test")?
+        g.release()
+    }
+}

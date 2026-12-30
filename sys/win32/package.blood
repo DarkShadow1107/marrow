@@ -1,0 +1,13 @@
+Package {
+    name: "sys.win32"
+    caps: []
+    ffi: .Some { value: Ffi {
+        symbols: ["marrow_win32_*"]
+        common: Link {
+            c_sources: ["csrc/win32_shim.c"]
+        }
+        windows: Link {
+            libs: ["user32", "dwmapi", "advapi32", "kernel32"]
+        }
+    } }
+}

@@ -1,0 +1,6 @@
+Package {
+    name: "marrow.windows"
+    deps: [
+        Dep { name: "sys.win32", allow_ffi: true }
+    ]
+}

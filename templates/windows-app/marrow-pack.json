@@ -1,0 +1,13 @@
+{
+  "app_name": "MarrowWindowsApp",
+  "display_name": "Marrow Windows App",
+  "publisher": "CN=DarkShadow1107",
+  "publisher_display_name": "LayerlineStudio",
+  "version": "0.1.0.0",
+  "executable": "MarrowWindowsApp.exe",
+  "description": "Lean native Windows desktop app built with Blood and Marrow.",
+  "homepage": "https://DarkShadow1107.github.io/marrow/",
+  "license": "MIT",
+  "installer_url": "https://github.com/DarkShadow1107/marrow/releases/download/v0.1.0/MarrowWindowsApp.msix",
+  "installer_sha256": ""
+}

@@ -1,0 +1,8 @@
+Package {
+    name: "examples.tray_app"
+    entry: "examples.tray_app.main"
+    deps: [
+        Dep { name: "marrow.windows", allow_ffi: true }
+        Dep { name: "sys.win32", allow_ffi: true }
+    ]
+}

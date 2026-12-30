@@ -1,0 +1,40 @@
+namespace sys.win32
+
+pub extern service Win32 {
+    fn system_dpi() -> u32 = "marrow_win32_system_dpi"
+    fn is_dark_mode() -> i32 = "marrow_win32_is_dark_mode"
+    fn is_high_contrast() -> i32 = "marrow_win32_is_high_contrast"
+    fn set_dark_titlebar(hwnd: u64, enabled: i32) -> i32 = "marrow_win32_set_dark_titlebar"
+    fn set_backdrop(hwnd: u64, kind: i32) -> i32 = "marrow_win32_set_backdrop"
+    fn single_instance_acquire_raw(name: [u8]) -> u64 = "marrow_win32_single_instance_acquire"
+    fn single_instance_release(handle: u64) = "marrow_win32_single_instance_release"
+}
+
+pub fn single_instance_acquire(name: str) -> u64 needs { Win32 } {
+    let bytes = std.bytes.of_str(name)
+    Win32.single_instance_acquire_raw(bytes)
+}
+
+test "win32 dpi and theme query" {
+    provide { Win32 } {
+        let dpi = Win32.system_dpi()
+        assert dpi >= 96u32
+        let dark = Win32.is_dark_mode()
+        assert dark == 0i32 || dark == 1i32
+        let hc = Win32.is_high_contrast()
+        assert hc == 0i32 || hc == 1i32
+    }
+}
+
+test "win32 single instance guard" {
+    provide { Win32 } {
+        let h1 = single_instance_acquire("marrow_sys_win32_test_guard")
+        assert h1 != 0u64
+        let h2 = single_instance_acquire("marrow_sys_win32_test_guard")
+        assert h2 == 0u64
+        Win32.single_instance_release(h1)
+        let h3 = single_instance_acquire("marrow_sys_win32_test_guard")
+        assert h3 != 0u64
+        Win32.single_instance_release(h3)
+    }
+}

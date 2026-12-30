@@ -1,0 +1,20 @@
+namespace marrow.windows
+
+test "windows dpi scale and theme detection" {
+    provide { sys.win32.Win32 } {
+        assert dpi_scale_percent() >= 100u32
+        let name = theme_name(detect_theme())
+        assert name == "Light" || name == "Dark" || name == "HighContrast"
+    }
+}
+
+test "windows single instance guard prevents duplicates" {
+    provide { sys.win32.Win32 } {
+        let g = acquire_single_instance("marrow_windows_pkg_test")?
+        let dup = try { acquire_single_instance("marrow_windows_pkg_test")?; false } catch { _ => true }
+        assert dup
+        g.release()
+        let g2 = acquire_single_instance("marrow_windows_pkg_test")?
+        g2.release()
+    }
+}

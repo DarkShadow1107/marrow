@@ -1,0 +1,26 @@
+namespace tools.packager
+
+test "packager emits app, appx, and winget manifests" {
+    let cfg = PackConfig {
+        app_name: "DemoApp"
+        display_name: "Demo App"
+        publisher: "CN=Example"
+        publisher_display_name: "Example"
+        version: "0.1.0.0"
+        executable: "DemoApp.exe"
+        description: "Sample Blood Windows app"
+        homepage: "https://DarkShadow1107.github.io/marrow/"
+        license: "MIT"
+    }
+    let app = emit_app_manifest(cfg)
+    assert app.contains("PerMonitorV2")
+    assert app.contains("longPathAware")
+
+    let appx = emit_appx_manifest(cfg)
+    assert appx.contains("runFullTrust")
+    assert appx.contains("Executable=\"DemoApp.exe\"")
+
+    let wg = emit_winget_manifest(cfg)
+    assert wg.contains("PackageIdentifier: Example.DemoApp")
+    assert wg.contains("InstallerType: msix")
+}

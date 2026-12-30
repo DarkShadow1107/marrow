@@ -67,7 +67,7 @@ jobs:
 
       - name: Run pure & software tests
         run: |
-          blood test marrow.gfx marrow.interop marrow.engine marrow.ui_kit tools.bindgen tools.cpp2blood examples.voxel_chunk examples.node_editor
+          blood test marrow.gfx marrow.interop marrow.engine marrow.ui_kit tools.bindgen tools.cpp2blood tools.packager examples.voxel_chunk examples.node_editor sys.win32 marrow.windows examples.tray_app
           blood test sys.opengl -k constants
 
       - name: Run C FFI version tests (no audio/display hardware)
@@ -77,5 +77,7 @@ jobs:
         run: |
           blood build tools.bindgen.main -o build/marrow-bindgen.exe
           blood build tools.cpp2blood.main -o build/marrow-cpp2blood.exe
+          blood build tools.packager.main -o build/marrow-pack.exe
           blood build examples.sound_player.main -o build/sound-player.exe
           blood build examples.triangle.main -o build/triangle.exe
+          blood build examples.tray_app.main -o build/tray-app.exe

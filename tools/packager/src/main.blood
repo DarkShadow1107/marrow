@@ -1,0 +1,40 @@
+namespace tools.packager
+
+pub fn main() fails { std.sys.IoError, std.Malformed, std.json.Bad } {
+    provide { std.sys.Host } {
+        let args = std.os.args()
+        if args.len() == 0u64 {
+            std.sys.Stdio.eprintln("usage: marrow-pack <marrow-pack.json> [--out DIR]")
+            return
+        }
+        let cfg_path = args[0u64].clone()
+        let out_dir = "dist"
+        let i = 1u64
+        while i < args.len() {
+            let a = args[i].clone()
+            if a == "--out" && i + 1u64 < args.len() {
+                out_dir = args[i + 1u64].clone()
+                i = i + 2u64
+            } else {
+                i = i + 1u64
+            }
+        }
+
+        let cfg_text = std.sys.Fs.read_text(cfg_path)?
+        let cfg = std.json.decode<PackConfig>(cfg_text)?
+        std.sys.Fs.make_dir_all(out_dir)?
+
+        let app_manifest = emit_app_manifest(cfg)
+        let appx_manifest = emit_appx_manifest(cfg)
+        let winget_manifest = emit_winget_manifest(cfg)
+
+        let p_app = std.path.join(out_dir, "app.manifest")
+        let p_appx = std.path.join(out_dir, "AppxManifest.xml")
+        let p_winget = std.path.join(out_dir, "winget.yaml")
+
+        std.sys.write_text(p_app, app_manifest)?
+        std.sys.write_text(p_appx, appx_manifest)?
+        std.sys.write_text(p_winget, winget_manifest)?
+        std.sys.Stdio.write_out("generated app.manifest, AppxManifest.xml, winget.yaml in ${out_dir}\n")?
+    }
+}

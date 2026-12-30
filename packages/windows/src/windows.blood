@@ -1,0 +1,92 @@
+namespace marrow.windows
+
+@derive(Copy, Eq)
+pub enum Backdrop {
+    Auto
+    None
+    Mica
+    Acrylic
+    MicaAlt
+}
+
+@derive(Copy, Eq)
+pub enum AppTheme {
+    Light
+    Dark
+    HighContrast
+}
+
+pub struct Win32Error {
+    hresult: i32
+    detail: str
+}
+
+@derive(Copy, Eq)
+pub struct InstanceGuard {
+    priv handle: u64
+}
+
+fn backdrop_code(b: Backdrop) -> i32 {
+    match b {
+        .Auto => 0i32
+        .None => 1i32
+        .Mica => 2i32
+        .Acrylic => 3i32
+        .MicaAlt => 4i32
+    }
+}
+
+pub fn system_dpi() -> u32 needs { sys.win32.Win32 } {
+    sys.win32.Win32.system_dpi()
+}
+
+pub fn dpi_scale_percent() -> u32 needs { sys.win32.Win32 } {
+    (system_dpi() * 100u32) / 96u32
+}
+
+pub fn detect_theme() -> AppTheme needs { sys.win32.Win32 } {
+    if sys.win32.Win32.is_high_contrast() != 0i32 {
+        return AppTheme.HighContrast
+    }
+    if sys.win32.Win32.is_dark_mode() != 0i32 {
+        return AppTheme.Dark
+    }
+    AppTheme.Light
+}
+
+pub fn theme_name(t: AppTheme) -> str {
+    match t {
+        .Light => "Light"
+        .Dark => "Dark"
+        .HighContrast => "HighContrast"
+    }
+}
+
+pub fn apply_dark_titlebar(hwnd: u64, enabled: bool) needs { sys.win32.Win32 } fails { Win32Error } {
+    let flag = if enabled { 1i32 } else { 0i32 }
+    let hr = sys.win32.Win32.set_dark_titlebar(hwnd, flag)
+    if hr < 0i32 {
+        fail Win32Error { hresult: hr, detail: "DwmSetWindowAttribute(dark titlebar) failed" }
+    }
+}
+
+pub fn apply_backdrop(hwnd: u64, backdrop: Backdrop) needs { sys.win32.Win32 } fails { Win32Error } {
+    let hr = sys.win32.Win32.set_backdrop(hwnd, backdrop_code(backdrop))
+    if hr < 0i32 {
+        fail Win32Error { hresult: hr, detail: "DwmSetWindowAttribute(backdrop) failed" }
+    }
+}
+
+pub fn acquire_single_instance(app_id: str) -> InstanceGuard needs { sys.win32.Win32 } fails { Win32Error } {
+    let h = sys.win32.single_instance_acquire(app_id)
+    if h == 0u64 {
+        fail Win32Error { hresult: -1i32, detail: "another instance is already running" }
+    }
+    InstanceGuard { handle: h }
+}
+
+pub fn InstanceGuard.release(g: InstanceGuard) needs { sys.win32.Win32 } {
+    if g.handle != 0u64 {
+        sys.win32.Win32.single_instance_release(g.handle)
+    }
+}

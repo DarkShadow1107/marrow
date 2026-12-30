@@ -1,18 +1,17 @@
-# `packages/windows`
+# `packages/windows` (`marrow.windows`)
 
-**Status:** Planned — Phase 6
+**Status:** Phase 6 — v0.1 safe, effect-typed Windows desktop layer over `sys.win32` (zero `std.Unsafe`).
 
-## Purpose
+## What v0.1 provides
 
-Safe, effect-typed Windows desktop application layer over `sys/win32` (generated from Microsoft `win32metadata`).
+- `system_dpi()` and `dpi_scale_percent()`
+- `detect_theme()` → `AppTheme` (`Light`, `Dark`, `HighContrast`)
+- `apply_dark_titlebar(hwnd, enabled)` and `apply_backdrop(hwnd, Backdrop)` (`Auto`, `None`, `Mica`, `Acrylic`, `MicaAlt`)
+- `acquire_single_instance(app_id)` / `InstanceGuard.release()`
 
-## Planned contents
+## Planned next
 
-- Native Win32 window and message loop, per-monitor DPI v2, system theme and High Contrast detection
-- Dark title bar, Mica/Acrylic backdrops (DWM), custom title bar hit-testing
-- System tray icon and menus, toast notifications, taskbar progress / jump lists
-- Common file dialogs (`IFileDialog`), clipboard, drag & drop
-- Known Folders / AppData paths, scoped registry access, single-instance and file-association activation
-- Minimal COM helpers (ref-counted handles, `HRESULT` mapped to typed failure effects)
+- System tray icon + context menu, toast notifications, taskbar progress / jump lists
+- Pair with Blood's first-party `ui.desktop` for file dialogs and credentials
 
 See [PLAN.md §4.5](../../PLAN.md#45-windows-app-development-first-class-target).
