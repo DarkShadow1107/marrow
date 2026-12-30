@@ -4,7 +4,7 @@ pub const SITE_BASE: str = "https://DarkShadow1107.github.io/marrow/"
 pub const REPO_URL: str = "https://github.com/DarkShadow1107/marrow"
 
 pub fn software_jsonld() -> str {
-    "  <script type=\"application/ld+json\">\n  {\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"SoftwareSourceCode\",\n    \"name\": \"Marrow\",\n    \"description\": \"Marrow is an open-source toolkit for building games, GUI apps and Windows desktop apps in the Blood programming language.\",\n    \"codeRepository\": \"${REPO_URL}\",\n    \"programmingLanguage\": \"Blood\",\n    \"license\": \"https://opensource.org/licenses/MIT\",\n    \"author\": { \"@type\": \"Person\", \"name\": \"Alexandru Gabriel\" }\n  }\n  </script>\n"
+    "  <script type=\"application/ld+json\">\n  {\n    \"@context\": \"https://schema.org\",\n    \"@type\": \"SoftwareSourceCode\",\n    \"name\": \"Marrow (Blood Programming Language Toolkit)\",\n    \"applicationCategory\": \"DeveloperApplication\",\n    \"operatingSystem\": \"Windows, Linux, macOS, WebAssembly\",\n    \"description\": \"Marrow is an open-source software toolkit for building games, GUI apps and Windows 11 desktop apps in the Blood programming language (not medical bone marrow).\",\n    \"codeRepository\": \"${REPO_URL}\",\n    \"programmingLanguage\": \"Blood\",\n    \"license\": \"https://opensource.org/licenses/MIT\",\n    \"image\": \"${SITE_BASE}assets/media/og-marrow.png\",\n    \"author\": { \"@type\": \"Person\", \"name\": \"Alexandru Gabriel\" }\n  }\n  </script>\n"
 }
 
 pub fn faq_jsonld(items: Vec<FaqItem>) -> str {
@@ -40,14 +40,18 @@ fn page_head(title: str, desc: str, canonical: str, extra_jsonld: str) -> str {
     out.push_str("  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n")
     out.push_str("  <title>${t_esc}</title>\n")
     out.push_str("  <meta name=\"description\" content=\"${d_esc}\">\n")
+    out.push_str("  <meta name=\"keywords\" content=\"blood-lang, blood programming language, marrow toolkit, gamedev, gui, windows desktop apps, win32, opengl, vulkan, ffi, bindgen, cpp2blood\">\n")
+    out.push_str("  <link rel=\"icon\" type=\"image/svg+xml\" href=\"assets/marrow-icon.svg\">\n")
     out.push_str("  <link rel=\"canonical\" href=\"${canonical}\">\n")
     out.push_str("  <meta property=\"og:type\" content=\"website\">\n")
     out.push_str("  <meta property=\"og:title\" content=\"${t_esc}\">\n")
     out.push_str("  <meta property=\"og:description\" content=\"${d_esc}\">\n")
     out.push_str("  <meta property=\"og:url\" content=\"${canonical}\">\n")
+    out.push_str("  <meta property=\"og:image\" content=\"${SITE_BASE}assets/media/og-marrow.png\">\n")
     out.push_str("  <meta name=\"twitter:card\" content=\"summary_large_image\">\n")
     out.push_str("  <meta name=\"twitter:title\" content=\"${t_esc}\">\n")
     out.push_str("  <meta name=\"twitter:description\" content=\"${d_esc}\">\n")
+    out.push_str("  <meta name=\"twitter:image\" content=\"${SITE_BASE}assets/media/og-marrow.png\">\n")
     out.push_str("  <link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n")
     out.push_str("  <link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n")
     out.push_str("  <link rel=\"stylesheet\" href=\"assets/style.css\">\n")
@@ -61,7 +65,7 @@ fn page_head(title: str, desc: str, canonical: str, extra_jsonld: str) -> str {
 fn page_header(slug: str) -> str {
     let out = std.bytes.Bytes.new()
     out.push_str("  <header>\n    <div class=\"wrap\">\n")
-    out.push_str("      <a class=\"brand\" href=\"index.html\"><span class=\"brand-dot\" aria-hidden=\"true\"></span>Marrow</a>\n")
+    out.push_str("      <a class=\"brand\" href=\"index.html\"><img class=\"brand-icon\" src=\"assets/marrow-icon.svg\" alt=\"\" width=\"24\" height=\"24\">Marrow</a>\n")
     out.push_str("      <nav aria-label=\"Main\">\n")
     out.push_str(nav_link("index.html", "Home", slug == "index"))
     out.push_str("        <a href=\"index.html#install\">Install</a>\n")
@@ -323,9 +327,15 @@ pub fn render_landing_page() -> str {
     out.push_str("        <h2>Production-oriented native Windows 11 apps in Blood.</h2>\n")
     out.push_str("        <p><strong>Marrow Pulse</strong> is built and running today with live Win32 telemetry; <strong>Marrow Vault</strong> and <strong>Marrow Desk</strong> are planned for Phase 11. Full-stack Next.js + NestJS migration roadmap: <a href=\"${REPO_URL}/blob/main/docs/ts-next-nest-migration.md\">docs/ts-next-nest-migration.md</a>.</p>\n")
     out.push_str("      </div>\n")
-    out.push_str("      <figure class=\"shot\" style=\"margin-bottom:1.15rem\"><img src=\"assets/media/shot-pulse.png\" alt=\"Marrow Pulse native Windows 11 resource monitor dashboard rendered in Blood\"><figcaption><strong>Marrow Pulse (v0.1 built)</strong> — live Win32 CPU/RAM/RSS telemetry, dual 60-sample sparklines, Windows 11 Mica styling, zero std.Unsafe</figcaption></figure>\n")
+    out.push_str("      <div class=\"hero-media\" style=\"margin-bottom:1.15rem\">\n")
+    out.push_str("        <video autoplay loop muted playsinline controls poster=\"assets/media/shot-pulse.png\">\n")
+    out.push_str("          <source src=\"assets/media/pulse-demo.mp4\" type=\"video/mp4\">\n")
+    out.push_str("          <img src=\"assets/media/shot-pulse.png\" alt=\"Marrow Pulse native Windows 11 resource monitor dashboard rendered in Blood\">\n")
+    out.push_str("        </video>\n")
+    out.push_str("        <div class=\"hero-caption\"><span>Marrow Pulse (v0.1 built) · 60 FPS · Win32 + ui-kit + audio + gfx</span><span>Zero std.Unsafe</span></div>\n")
+    out.push_str("      </div>\n")
     out.push_str("      <div class=\"cards\">\n")
-    out.push_str("        <div class=\"card\"><h3>Marrow Pulse</h3><p>Ultra-lean Windows 11 Mica CPU/RAM/Process monitor with live Win32 telemetry &amp; dual 60-sample sparklines (&lt; 15 MB RAM vs. Electron).</p><span class=\"status-pill\" style=\"border-color:rgba(61,220,132,.45);background:rgba(61,220,132,.12);color:#3ddc84\">v0.1 implemented</span></div>\n")
+    out.push_str("        <div class=\"card\"><h3>Marrow Pulse</h3><p>Ultra-lean Windows 11 Mica CPU/RAM/Process monitor with live Win32 telemetry, dual 60-sample sparklines &amp; explicit bitmap UI.</p><span class=\"status-pill\" style=\"border-color:rgba(61,220,132,.45);background:rgba(61,220,132,.12);color:#3ddc84\">v0.1 implemented</span></div>\n")
     out.push_str("        <div class=\"card\"><h3>Marrow Vault</h3><p>Native Windows 11 Mica <code>.env</code> &amp; local developer secrets manager (workspace switcher, masked values, diff/export, Windows DPAPI / Credential Manager).</p><span class=\"status-pill\">Planned · Phase 11</span></div>\n")
     out.push_str("        <div class=\"card\"><h3>Marrow Desk</h3><p>Native Windows 11 Mica HTTP/API &amp; WebSocket client — lean alternative to Postman/Insomnia (collections, latency timings, JSON inspector, &lt; 25 MB RAM).</p><span class=\"status-pill\">Planned · Phase 11</span></div>\n")
     out.push_str("      </div>\n")
@@ -537,6 +547,80 @@ pub fn render_landing_page() -> str {
     out.push_str("    mermaid.initialize({ startOnLoad: true, theme: 'dark', fontFamily: 'JetBrains Mono, monospace', themeVariables: { background: '#0a0a0e', mainBkg: '#111116', primaryColor: '#1b1418', primaryBorderColor: '#e53945', clusterBkg: '#0d0f14', clusterBorder: '#2a2f3d', lineColor: '#8b90a0', edgeLabelBackground: '#0a0a0e', textColor: '#eef0f4' } });\n")
     out.push_str("  </script>\n")
 
+    out.push_str(page_footer())
+    try { out.to_str()? } catch { _ => "" }
+}
+
+pub fn render_showcase_page() -> str {
+    let out = std.bytes.Bytes.new()
+    out.push_str(page_head(
+        "Showcase — Voxel-Sim Architect Lite & Marrow Pulse",
+        "Watch 60 FPS videos and inspect real screenshots of apps built 100% in the Blood programming language using Marrow.",
+        "${SITE_BASE}showcase.html",
+        software_jsonld(),
+    ))
+    out.push_str(page_header("showcase"))
+    out.push_str("  <main class=\"wrap\">\n")
+    out.push_str("    <section class=\"section\" style=\"border-top:0\">\n")
+    out.push_str("      <div class=\"section-head\">\n")
+    out.push_str("        <div class=\"eyebrow\">Live Showcases · 100% Blood app code</div>\n")
+    out.push_str("        <h1>Built with Marrow</h1>\n")
+    out.push_str("        <p>Every video and screenshot below was captured directly from native Windows executables built with Blood + Marrow and zero <code>std.Unsafe</code> in app code.</p>\n")
+    out.push_str("      </div>\n")
+    out.push_str("    </section>\n")
+
+    // Showcase 1: Voxel-Sim Architect Lite
+    out.push_str("    <section class=\"section\">\n")
+    out.push_str("      <div class=\"section-head\">\n")
+    out.push_str("        <div class=\"eyebrow\">Showcase 1 · 3D Game / Engine</div>\n")
+    out.push_str("        <h2>Voxel-Sim Architect Lite</h2>\n")
+    out.push_str("        <p>Infinite-streaming 7×7 (49 chunks) Minecraft-style 3D voxel world with 6 biomes, caves, ores, cherry/birch/oak trees, cacti, flowers, distance fog, crosshair, and raycast break/place.</p>\n")
+    out.push_str("      </div>\n")
+    out.push_str("      <div class=\"hero-media\" style=\"margin-bottom:1.2rem\">\n")
+    out.push_str("        <video autoplay loop muted playsinline controls poster=\"assets/media/shot-forest.png\">\n")
+    out.push_str("          <source src=\"assets/media/voxel-gameplay.mp4\" type=\"video/mp4\">\n")
+    out.push_str("          <img src=\"assets/media/voxel-flythrough.gif\" alt=\"Voxel-Sim Architect Lite 3D flythrough\">\n")
+    out.push_str("        </video>\n")
+    out.push_str("        <div class=\"hero-caption\"><span>30s · 60 FPS · 960×540 H.264</span><span>blood build showcase.voxel_architect_lite.main</span></div>\n")
+    out.push_str("      </div>\n")
+    out.push_str("      <div class=\"gallery\">\n")
+    out.push_str("        <figure class=\"shot\"><img src=\"assets/media/shot-forest.png\" alt=\"Forest, snow peak and cherry trees\"><figcaption>Forest, snow peak &amp; cherry blossom trees</figcaption></figure>\n")
+    out.push_str("        <figure class=\"shot\"><img src=\"assets/media/shot-mountains.png\" alt=\"Mountains and ore veins\"><figcaption>Mountains biome with exposed stone &amp; ores</figcaption></figure>\n")
+    out.push_str("        <figure class=\"shot\"><img src=\"assets/media/shot-desert.png\" alt=\"Desert dunes and cacti\"><figcaption>Desert dunes with procedural cacti &amp; fog</figcaption></figure>\n")
+    out.push_str("        <figure class=\"shot\"><img src=\"assets/media/shot-volcano.png\" alt=\"Multi-biome vista\"><figcaption>Multi-biome streaming vista</figcaption></figure>\n")
+    out.push_str("      </div>\n")
+    out.push_str("    </section>\n")
+
+    // Showcase 2: Marrow Pulse
+    out.push_str("    <section class=\"section\">\n")
+    out.push_str("      <div class=\"section-head\">\n")
+    out.push_str("        <div class=\"eyebrow\">Showcase 2 · Native Windows 11 App</div>\n")
+    out.push_str("        <h2>Marrow Pulse</h2>\n")
+    out.push_str("        <p>Live Windows 11 Mica resource monitor exercising <code>marrow.windows</code> (Win32 telemetry, DPI, theme, single-instance guard), <code>marrow.ui_kit</code> (<code>split_rect</code>, <code>InspectorModel</code>), <code>marrow.audio</code> (<code>miniaudio</code>), <code>marrow.engine</code>, <code>marrow.platform</code>, and <code>marrow.gfx</code> (explicit 5×7 bitmap text UI + dual 60-sample sparklines).</p>\n")
+    out.push_str("      </div>\n")
+    out.push_str("      <div class=\"hero-media\" style=\"margin-bottom:1.2rem\">\n")
+    out.push_str("        <video autoplay loop muted playsinline controls poster=\"assets/media/shot-pulse.png\">\n")
+    out.push_str("          <source src=\"assets/media/pulse-demo.mp4\" type=\"video/mp4\">\n")
+    out.push_str("          <img src=\"assets/media/shot-pulse.png\" alt=\"Marrow Pulse live Windows 11 resource monitor\">\n")
+    out.push_str("        </video>\n")
+    out.push_str("        <div class=\"hero-caption\"><span>15s · 60 FPS · 960×540 H.264</span><span>blood build showcase.pulse_monitor.main</span></div>\n")
+    out.push_str("      </div>\n")
+    out.push_str("      <figure class=\"shot\"><img src=\"assets/media/shot-pulse.png\" alt=\"Marrow Pulse screenshot showing explicit CPU, RAM and RSS cards\"><figcaption>Marrow Pulse — live Win32 telemetry, KPI cards, peak/avg metrics, 60-sample sparklines</figcaption></figure>\n")
+    out.push_str("    </section>\n")
+
+    // Planned Windows apps
+    out.push_str("    <section class=\"section\">\n")
+    out.push_str("      <div class=\"section-head\">\n")
+    out.push_str("        <div class=\"eyebrow\">Planned Windows Apps · Phase 11</div>\n")
+    out.push_str("        <h2>Next production showcases</h2>\n")
+    out.push_str("      </div>\n")
+    out.push_str("      <div class=\"cards\">\n")
+    out.push_str("        <div class=\"card\"><h3>Marrow Vault</h3><p>Native Windows 11 Mica <code>.env</code> &amp; local developer secrets manager (DPAPI / Credential Manager, masked values, diff/export, MSIX + winget).</p><span class=\"status-pill\">Planned · Phase 11</span></div>\n")
+    out.push_str("        <div class=\"card\"><h3>Marrow Desk</h3><p>Native Windows 11 Mica HTTP/API &amp; WebSocket client — lean native alternative to Postman/Insomnia (collections, timings, JSON inspector).</p><span class=\"status-pill\">Planned · Phase 11</span></div>\n")
+    out.push_str("        <div class=\"card\"><h3>brew-lite</h3><p>Full-stack Filspresso-inspired coffee catalog, cart &amp; order app in Blood (<code>http</code> + <code>sql</code> + <code>web-kit</code> + Caddy TLS).</p><span class=\"status-pill\">Planned · Phase 15</span></div>\n")
+    out.push_str("      </div>\n")
+    out.push_str("    </section>\n")
+    out.push_str("  </main>\n")
     out.push_str(page_footer())
     try { out.to_str()? } catch { _ => "" }
 }

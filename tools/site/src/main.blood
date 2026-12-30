@@ -26,25 +26,26 @@ pub fn main() fails { std.sys.IoError, std.Malformed } {
         let roadmap_md = std.sys.Fs.read_text("site/content/roadmap.md")?
         let showcase_md = std.sys.Fs.read_text("site/content/showcase.md")?
         let style_css = std.sys.Fs.read_text("site/static/assets/style.css")?
+        let icon_svg = std.sys.Fs.read_text("site/static/assets/marrow-icon.svg")?
 
         let p_faq = parse_front_matter(faq_md)
         let p_roadmap = parse_front_matter(roadmap_md)
-        let p_showcase = parse_front_matter(showcase_md)
 
         let faq_items = extract_faq_items(p_faq.body)
 
         std.sys.write_text("site/dist/index.html", render_landing_page())?
         std.sys.write_text("site/dist/faq.html", render_html_page(p_faq, faq_jsonld(faq_items)))?
         std.sys.write_text("site/dist/roadmap.html", render_html_page(p_roadmap, ""))?
-        std.sys.write_text("site/dist/showcase.html", render_html_page(p_showcase, ""))?
+        std.sys.write_text("site/dist/showcase.html", render_showcase_page())?
         std.sys.write_text("site/dist/404.html", render_404_html())?
         std.sys.write_text("site/dist/assets/style.css", style_css)?
+        std.sys.write_text("site/dist/assets/marrow-icon.svg", icon_svg)?
         std.sys.write_text("site/dist/.nojekyll", "\n")?
         std.sys.write_text("site/dist/robots.txt", render_robots_txt())?
         std.sys.write_text("site/dist/sitemap.xml", render_sitemap_xml())?
         std.sys.write_text("site/dist/llms.txt", render_llms_txt())?
         std.sys.write_text("site/dist/llms-full.txt", "${index_md}\n\n---\n\n${faq_md}\n\n---\n\n${roadmap_md}\n\n---\n\n${showcase_md}\n")?
 
-        std.sys.Stdio.write_out("built site in site/dist (11 files + media assets)\n")?
+        std.sys.Stdio.write_out("built site in site/dist (12 files + media assets)\n")?
     }
 }

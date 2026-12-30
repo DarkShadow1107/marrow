@@ -39,6 +39,7 @@ pub extern service Gl {
     fn finish() = "glFinish"
     fn set_fog(r: f32, g: f32, b: f32, density: f32) = "marrow_gl_set_fog"
     fn draw_crosshair(w: i32, h: i32) = "marrow_gl_draw_crosshair"
+    fn draw_text_2d_raw(w: i32, h: i32, x: f32, y: f32, scale: f32, r: f32, g: f32, b: f32, text: [u8]) = "marrow_gl_draw_text_2d"
     fn save_bmp_raw(w: i32, h: i32, path: [u8]) -> i32 = "marrow_gl_save_bmp"
 }
 

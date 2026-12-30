@@ -132,6 +132,11 @@ pub fn draw_crosshair(w: i32, h: i32) needs { sys.opengl.Gl } {
     sys.opengl.Gl.draw_crosshair(w, h)
 }
 
+pub fn draw_text(w: i32, h: i32, x: f32, y: f32, scale: f32, color: Color, text: str) needs { sys.opengl.Gl } {
+    let bytes = std.bytes.of_str(text)
+    sys.opengl.Gl.draw_text_2d_raw(w, h, x, y, scale, color.r, color.g, color.b, bytes)
+}
+
 pub fn save_screenshot_bmp(w: i32, h: i32, path: str) -> bool needs { sys.opengl.Gl } {
     let bytes = std.bytes.of_str(path)
     sys.opengl.Gl.save_bmp_raw(w, h, bytes) == 0i32

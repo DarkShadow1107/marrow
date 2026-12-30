@@ -1,4 +1,4 @@
-# Marrow
+# <img src="site/static/assets/marrow-icon.svg" alt="Marrow icon" width="32" height="32" align="absmiddle"> Marrow
 
 [![Release v0.1.0](https://img.shields.io/badge/release-v0.1.0-blue.svg)](https://github.com/DarkShadow1107/marrow/releases/tag/v0.1.0)
 [![Blood v0.0.26](https://img.shields.io/badge/Blood-v0.0.26-a61e2a.svg)](https://github.com/anomalyco/blood)
@@ -123,6 +123,8 @@ The flagship demo app proving Marrow works is [`showcase/voxel-architect-lite`](
 ### Windows Desktop Showcase Apps
 
 ![Marrow Pulse — Native Windows 11 Resource Monitor](site/static/assets/media/shot-pulse.png)
+
+🎬 **Watch the 60 FPS Marrow Pulse demo video:** [`site/static/assets/media/pulse-demo.mp4`](site/static/assets/media/pulse-demo.mp4) (also embedded on the [Showcase page](https://DarkShadow1107.github.io/marrow/showcase.html)).
 
 | App | Package | Description | Status |
 |---|---|---|---|

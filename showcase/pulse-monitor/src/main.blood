@@ -1,124 +1,184 @@
 namespace showcase.pulse_monitor
 
+fn pad4(n: i32) -> str {
+    if n < 10i32 { "000${n}" }
+    else if n < 100i32 { "00${n}" }
+    else if n < 1000i32 { "0${n}" }
+    else { "${n}" }
+}
+
 fn seed_preview_history(mut hist: PulseHistory, live: marrow.windows.SystemMetrics) {
-    let base_cpu = if live.cpu_pct > 5u32 { live.cpu_pct.to_f32() } else { 24.0f32 }
-    let base_ram = if live.ram_pct > 5u32 { live.ram_pct.to_f32() } else { 52.0f32 }
+    let base_cpu = if live.cpu_pct > 5u32 { live.cpu_pct.to_f32() } else { 28.0f32 }
+    let base_ram = if live.ram_pct > 5u32 { live.ram_pct.to_f32() } else { 62.0f32 }
     let i = 0u64
     while i < MAX_SAMPLES {
         let t = i.to_f32() * 0.28f32
-        let cpu_wave = base_cpu + std.f32.sin(t) * 14.0f32 + std.f32.cos(t * 2.1f32) * 8.0f32
+        let cpu_wave = base_cpu + std.f32.sin(t) * 16.0f32 + std.f32.cos(t * 2.1f32) * 9.0f32
         let ram_wave = base_ram + std.f32.sin(t * 0.35f32) * 4.5f32
-        let c = std.num.clamp<f32>(cpu_wave, 6.0f32, 92.0f32).to_u32()
-        let r = std.num.clamp<f32>(ram_wave, 15.0f32, 94.0f32).to_u32()
+        let c = std.num.clamp<f32>(cpu_wave, 8.0f32, 92.0f32).to_u32()
+        let r = std.num.clamp<f32>(ram_wave, 18.0f32, 94.0f32).to_u32()
         hist.push(c, r)
         i = i + 1u64
     }
     hist.push(live.cpu_pct, live.ram_pct)
 }
 
-pub fn main() fails { std.sys.IoError, marrow.platform.PlatformError, marrow.gfx.GfxError } {
+pub fn main() fails { std.sys.IoError, marrow.platform.PlatformError, marrow.gfx.GfxError, marrow.windows.Win32Error } {
     provide { std.sys.Host } {
         provide { sys.win32.Win32 } {
-            provide { sys.glfw.Glfw } {
-                provide { sys.opengl.Gl } {
-                    let args = std.os.args()
-                    let headless = false
-                    let capture_path = ""
-                    let ai = 0u64
-                    while ai < args.len() {
-                        let a = args[ai].clone()
-                        if a == "--headless" {
-                            headless = true
-                            ai = ai + 1u64
-                        } else if a == "--capture" && ai + 1u64 < args.len() {
-                            capture_path = args[ai + 1u64].clone()
-                            ai = ai + 2u64
-                        } else {
-                            ai = ai + 1u64
+            provide { sys.miniaudio.Miniaudio } {
+                provide { sys.glfw.Glfw } {
+                    provide { sys.opengl.Gl } {
+                        let args = std.os.args()
+                        let headless = false
+                        let capture_path = ""
+                        let video_dir = ""
+                        let video_frames = 900i32
+                        let ai = 0u64
+                        while ai < args.len() {
+                            let a = args[ai].clone()
+                            if a == "--headless" {
+                                headless = true
+                                ai = ai + 1u64
+                            } else if a == "--capture" && ai + 1u64 < args.len() {
+                                capture_path = args[ai + 1u64].clone()
+                                ai = ai + 2u64
+                            } else if a == "--record-video" && ai + 2u64 < args.len() {
+                                video_dir = args[ai + 1u64].clone()
+                                let parsed = try { args[ai + 2u64].clone().parse_i64()? } catch { _ => 900i64 }
+                                video_frames = if parsed > 0i64 { parsed.to_i32() } else { 900i32 }
+                                ai = ai + 3u64
+                            } else {
+                                ai = ai + 1u64
+                            }
                         }
-                    }
 
-                    let dpi = marrow.windows.system_dpi()
-                    let theme = marrow.windows.theme_name(marrow.windows.detect_theme())
-                    let _prime = marrow.windows.sample_metrics()
-                    let metrics = marrow.windows.sample_metrics()
-                    let hist = PulseHistory.new()
-                    let stepper = marrow.engine.FixedStepper.new(marrow.engine.LoopConfig {})
+                        let guard = marrow.windows.acquire_single_instance("marrow_pulse_monitor")?
+                        defer guard.release()
 
-                    marrow.platform.init()?
-                    defer marrow.platform.shutdown()
+                        let dpi = marrow.windows.system_dpi()
+                        let theme = marrow.windows.theme_name(marrow.windows.detect_theme())
+                        let audio_ver = marrow.audio.backend_version()
+                        let _prime = marrow.windows.sample_metrics()
+                        let metrics = marrow.windows.sample_metrics()
+                        let hist = PulseHistory.new()
+                        let stepper = marrow.engine.FixedStepper.new(marrow.engine.LoopConfig {})
 
-                    let show_win = !headless && capture_path.len() == 0u64
-                    let win = marrow.platform.open_window(marrow.platform.WindowConfig {
-                        title: "Marrow Pulse — Native Windows 11 Resource Monitor (F2 Shot, Esc Quit)",
-                        width: 860i32,
-                        height: 520i32,
-                        visible: show_win,
-                    })?
-                    defer marrow.platform.close_window(win)
+                        marrow.platform.init()?
+                        defer marrow.platform.shutdown()
 
-                    if show_win {
-                        let _mica = marrow.windows.style_active_window(true, .Mica)
-                    }
+                        let show_win = !headless && capture_path.len() == 0u64 && video_dir.len() == 0u64
+                        let win = marrow.platform.open_window(marrow.platform.WindowConfig {
+                            title: "Marrow Pulse — Native Windows 11 Resource Monitor (F2 Shot, Esc Quit)",
+                            width: 960i32,
+                            height: 540i32,
+                            visible: show_win,
+                        })?
+                        defer marrow.platform.close_window(win)
 
-                    if capture_path.len() > 0u64 {
-                        seed_preview_history(mut hist, metrics)
-                        let sz = marrow.platform.framebuffer_size(win)
-                        render_dashboard(sz.width, sz.height, hist, metrics)
-                        marrow.gfx.finish()
-                        let _saved = marrow.gfx.save_screenshot_bmp(sz.width, sz.height, capture_path)
-                        marrow.gfx.check_error()?
-                        std.sys.Stdio.write_out("marrow-pulse: captured ${sz.width}x${sz.height} -> ${capture_path}\n")?
-                        return
-                    }
+                        if show_win {
+                            let _mica = marrow.windows.style_active_window(true, .Mica)
+                        }
 
-                    if headless {
-                        let k = 0i32
-                        while k < 5i32 {
-                            metrics = marrow.windows.sample_metrics()
-                            hist.push(metrics.cpu_pct, metrics.ram_pct)
-                            let _s = stepper.step(0.0166667)
+                        if video_dir.len() > 0u64 {
+                            std.sys.Fs.make_dir_all(video_dir)?
+                            seed_preview_history(mut hist, metrics)
                             let sz = marrow.platform.framebuffer_size(win)
-                            render_dashboard(sz.width, sz.height, hist, metrics)
+                            let vf = 0i32
+                            while vf < video_frames {
+                                if vf % 6i32 == 0i32 {
+                                    let t = vf.to_f32() * 0.085f32
+                                    let sim_cpu = std.num.clamp<f32>(
+                                        metrics.cpu_pct.to_f32() * 0.45f32 + 26.0f32 + std.f32.sin(t) * 20.0f32 + std.f32.cos(t * 2.4f32) * 14.0f32,
+                                        6.0f32,
+                                        94.0f32,
+                                    ).to_u32()
+                                    let sim_ram = std.num.clamp<f32>(
+                                        metrics.ram_pct.to_f32() + std.f32.sin(t * 0.4f32) * 5.0f32,
+                                        20.0f32,
+                                        92.0f32,
+                                    ).to_u32()
+                                    hist.push(sim_cpu, sim_ram)
+                                    let live_now = marrow.windows.SystemMetrics {
+                                        cpu_pct: sim_cpu,
+                                        ram_pct: sim_ram,
+                                        ram_used_mb: (metrics.ram_total_mb * sim_ram.to_u64()) / 100u64,
+                                        ram_total_mb: metrics.ram_total_mb,
+                                        app_rss_kb: metrics.app_rss_kb,
+                                        uptime_sec: metrics.uptime_sec + (vf / 60i32).to_u64(),
+                                        logical_cores: metrics.logical_cores,
+                                    }
+                                    render_dashboard(sz.width, sz.height, hist, live_now, dpi, theme, audio_ver)
+                                }
+                                marrow.gfx.finish()
+                                let fname = "p_${pad4(vf)}.bmp"
+                                let _sv = marrow.gfx.save_screenshot_bmp(sz.width, sz.height, std.path.join(video_dir, fname))
+                                vf = vf + 1i32
+                            }
+                            marrow.gfx.check_error()?
+                            std.sys.Stdio.write_out("marrow-pulse: recorded ${video_frames} frames (${sz.width}x${sz.height}) to ${video_dir}\n")?
+                            return
+                        }
+
+                        if capture_path.len() > 0u64 {
+                            seed_preview_history(mut hist, metrics)
+                            let sz = marrow.platform.framebuffer_size(win)
+                            render_dashboard(sz.width, sz.height, hist, metrics, dpi, theme, audio_ver)
+                            marrow.gfx.finish()
+                            let _saved = marrow.gfx.save_screenshot_bmp(sz.width, sz.height, capture_path)
+                            marrow.gfx.check_error()?
+                            std.sys.Stdio.write_out("marrow-pulse: captured ${sz.width}x${sz.height} -> ${capture_path}\n")?
+                            return
+                        }
+
+                        if headless {
+                            let k = 0i32
+                            while k < 5i32 {
+                                metrics = marrow.windows.sample_metrics()
+                                hist.push(metrics.cpu_pct, metrics.ram_pct)
+                                let _s = stepper.step(0.0166667)
+                                let sz = marrow.platform.framebuffer_size(win)
+                                render_dashboard(sz.width, sz.height, hist, metrics, dpi, theme, audio_ver)
+                                marrow.platform.swap_buffers(win)
+                                marrow.platform.poll_events()
+                                k = k + 1i32
+                            }
+                            marrow.gfx.finish()
+                            marrow.gfx.check_error()?
+                            let rss_mb = metrics.app_rss_kb / 1024u64
+                            std.sys.Stdio.write_out("marrow-pulse: cpu=${metrics.cpu_pct}% ram=${metrics.ram_pct}% (${metrics.ram_used_mb}/${metrics.ram_total_mb}MB) app_rss=${rss_mb}MB cores=${metrics.logical_cores} uptime=${metrics.uptime_sec}s dpi=${dpi} theme=${theme} audio=${audio_ver} gl=ok\n")?
+                            return
+                        }
+
+                        let last_t = marrow.platform.time_sec()
+                        let accum_sample = 0.25
+                        let prev_f2 = false
+                        while !marrow.platform.should_close(win) {
+                            if marrow.platform.is_key_down(win, marrow.platform.KEY_ESC) {
+                                marrow.platform.request_close(win)
+                            }
+                            let now = marrow.platform.time_sec()
+                            let dt = std.num.clamp<f64>(now - last_t, 0.0, 0.1)
+                            last_t = now
+                            accum_sample = accum_sample + dt
+                            if accum_sample >= 0.25 {
+                                accum_sample = 0.0
+                                metrics = marrow.windows.sample_metrics()
+                                hist.push(metrics.cpu_pct, metrics.ram_pct)
+                            }
+                            let _steps = stepper.step(dt)
+                            let sz = marrow.platform.framebuffer_size(win)
+                            render_dashboard(sz.width, sz.height, hist, metrics, dpi, theme, audio_ver)
+
+                            let f2 = marrow.platform.is_key_down(win, marrow.platform.KEY_F2)
+                            if f2 && !prev_f2 {
+                                let _shot = marrow.gfx.save_screenshot_bmp(sz.width, sz.height, "pulse-shot.bmp")
+                            }
+                            prev_f2 = f2
+
                             marrow.platform.swap_buffers(win)
                             marrow.platform.poll_events()
-                            k = k + 1i32
                         }
-                        marrow.gfx.finish()
-                        marrow.gfx.check_error()?
-                        let rss_mb = metrics.app_rss_kb / 1024u64
-                        std.sys.Stdio.write_out("marrow-pulse: cpu=${metrics.cpu_pct}% ram=${metrics.ram_pct}% (${metrics.ram_used_mb}/${metrics.ram_total_mb}MB) app_rss=${rss_mb}MB cores=${metrics.logical_cores} uptime=${metrics.uptime_sec}s dpi=${dpi} theme=${theme} gl=ok\n")?
-                        return
-                    }
-
-                    let last_t = marrow.platform.time_sec()
-                    let accum_sample = 0.25
-                    let prev_f2 = false
-                    while !marrow.platform.should_close(win) {
-                        if marrow.platform.is_key_down(win, marrow.platform.KEY_ESC) {
-                            marrow.platform.request_close(win)
-                        }
-                        let now = marrow.platform.time_sec()
-                        let dt = std.num.clamp<f64>(now - last_t, 0.0, 0.1)
-                        last_t = now
-                        accum_sample = accum_sample + dt
-                        if accum_sample >= 0.25 {
-                            accum_sample = 0.0
-                            metrics = marrow.windows.sample_metrics()
-                            hist.push(metrics.cpu_pct, metrics.ram_pct)
-                        }
-                        let _steps = stepper.step(dt)
-                        let sz = marrow.platform.framebuffer_size(win)
-                        render_dashboard(sz.width, sz.height, hist, metrics)
-
-                        let f2 = marrow.platform.is_key_down(win, marrow.platform.KEY_F2)
-                        if f2 && !prev_f2 {
-                            let _shot = marrow.gfx.save_screenshot_bmp(sz.width, sz.height, "pulse-shot.bmp")
-                        }
-                        prev_f2 = f2
-
-                        marrow.platform.swap_buffers(win)
-                        marrow.platform.poll_events()
                     }
                 }
             }
