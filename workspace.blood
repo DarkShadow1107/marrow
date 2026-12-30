@@ -22,5 +22,6 @@ Workspace {
         "examples/node-editor",
         "examples/tray-app",
         "showcase/voxel-architect-lite",
+        "showcase/pulse-monitor",
     ]
 }

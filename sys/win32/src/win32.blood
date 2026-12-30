@@ -8,6 +8,14 @@ pub extern service Win32 {
     fn set_backdrop(hwnd: u64, kind: i32) -> i32 = "marrow_win32_set_backdrop"
     fn single_instance_acquire_raw(name: [u8]) -> u64 = "marrow_win32_single_instance_acquire"
     fn single_instance_release(handle: u64) = "marrow_win32_single_instance_release"
+    fn memory_load_pct() -> u32 = "marrow_win32_memory_load_pct"
+    fn memory_used_mb() -> u64 = "marrow_win32_memory_used_mb"
+    fn memory_total_mb() -> u64 = "marrow_win32_memory_total_mb"
+    fn cpu_sample_pct() -> u32 = "marrow_win32_cpu_sample_pct"
+    fn uptime_sec() -> u64 = "marrow_win32_uptime_sec"
+    fn process_rss_kb() -> u64 = "marrow_win32_process_rss_kb"
+    fn logical_cores() -> u32 = "marrow_win32_logical_cores"
+    fn apply_mica_active(dark: i32, backdrop: i32) -> i32 = "marrow_win32_apply_mica_active"
 }
 
 pub fn single_instance_acquire(name: str) -> u64 needs { Win32 } {
@@ -36,5 +44,18 @@ test "win32 single instance guard" {
         let h3 = single_instance_acquire("marrow_sys_win32_test_guard")
         assert h3 != 0u64
         Win32.single_instance_release(h3)
+    }
+}
+
+test "win32 system telemetry bounds" {
+    provide { Win32 } {
+        let total_mb = Win32.memory_total_mb()
+        assert total_mb > 0u64
+        let cores = Win32.logical_cores()
+        assert cores >= 1u32
+        let ram_pct = Win32.memory_load_pct()
+        assert ram_pct <= 100u32
+        let cpu_pct = Win32.cpu_sample_pct()
+        assert cpu_pct <= 100u32
     }
 }

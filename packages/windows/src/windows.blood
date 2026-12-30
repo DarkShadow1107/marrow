@@ -90,3 +90,31 @@ pub fn InstanceGuard.release(g: InstanceGuard) needs { sys.win32.Win32 } {
         sys.win32.Win32.single_instance_release(g.handle)
     }
 }
+
+@derive(Copy)
+pub struct SystemMetrics {
+    cpu_pct: u32
+    ram_pct: u32
+    ram_used_mb: u64
+    ram_total_mb: u64
+    app_rss_kb: u64
+    uptime_sec: u64
+    logical_cores: u32
+}
+
+pub fn sample_metrics() -> SystemMetrics needs { sys.win32.Win32 } {
+    SystemMetrics {
+        cpu_pct: sys.win32.Win32.cpu_sample_pct(),
+        ram_pct: sys.win32.Win32.memory_load_pct(),
+        ram_used_mb: sys.win32.Win32.memory_used_mb(),
+        ram_total_mb: sys.win32.Win32.memory_total_mb(),
+        app_rss_kb: sys.win32.Win32.process_rss_kb(),
+        uptime_sec: sys.win32.Win32.uptime_sec(),
+        logical_cores: sys.win32.Win32.logical_cores(),
+    }
+}
+
+pub fn style_active_window(dark: bool, backdrop: Backdrop) -> bool needs { sys.win32.Win32 } {
+    let flag = if dark { 1i32 } else { 0i32 }
+    sys.win32.Win32.apply_mica_active(flag, backdrop_code(backdrop)) != 0i32
+}

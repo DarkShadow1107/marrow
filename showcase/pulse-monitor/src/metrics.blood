@@ -1,0 +1,77 @@
+namespace showcase.pulse_monitor
+
+pub const MAX_SAMPLES: u64 = 60u64
+
+pub struct PulseHistory {
+    cpu: Vec<u32>
+    ram: Vec<u32>
+}
+
+pub fn PulseHistory.new() -> PulseHistory {
+    PulseHistory {
+        cpu: Vec.new<u32>(),
+        ram: Vec.new<u32>(),
+    }
+}
+
+pub fn PulseHistory.len(h: PulseHistory) -> u64 {
+    h.cpu.len()
+}
+
+fn clamp_pct(v: u32) -> u32 {
+    if v > 100u32 { 100u32 } else { v }
+}
+
+pub fn PulseHistory.push(mut h: PulseHistory, cpu_pct: u32, ram_pct: u32) {
+    let c = clamp_pct(cpu_pct)
+    let r = clamp_pct(ram_pct)
+    if h.cpu.len() >= MAX_SAMPLES {
+        let next_cpu = Vec.new<u32>()
+        let next_ram = Vec.new<u32>()
+        let i = 1u64
+        while i < h.cpu.len() {
+            next_cpu.push(h.cpu[i])
+            next_ram.push(h.ram[i])
+            i = i + 1u64
+        }
+        h.cpu = next_cpu
+        h.ram = next_ram
+    }
+    h.cpu.push(c)
+    h.ram.push(r)
+}
+
+pub fn PulseHistory.peak_cpu(h: PulseHistory) -> u32 {
+    let best = 0u32
+    for v in h.cpu {
+        if v > best { best = v }
+    }
+    best
+}
+
+pub fn PulseHistory.avg_cpu(h: PulseHistory) -> u32 {
+    if h.cpu.len() == 0u64 { return 0u32 }
+    let sum = 0u64
+    for v in h.cpu {
+        sum = sum + v.to_u64()
+    }
+    (sum / h.cpu.len()).to_u32()
+}
+
+pub fn PulseHistory.peak_ram(h: PulseHistory) -> u32 {
+    let best = 0u32
+    for v in h.ram {
+        if v > best { best = v }
+    }
+    best
+}
+
+pub fn PulseHistory.latest_cpu(h: PulseHistory) -> u32 {
+    let n = h.cpu.len()
+    if n == 0u64 { 0u32 } else { h.cpu[n - 1u64] }
+}
+
+pub fn PulseHistory.latest_ram(h: PulseHistory) -> u32 {
+    let n = h.ram.len()
+    if n == 0u64 { 0u32 } else { h.ram[n - 1u64] }
+}

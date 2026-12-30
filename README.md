@@ -120,13 +120,19 @@ Add this badge to any app built with Marrow templates or packages:
 
 The flagship demo app proving Marrow works is [`showcase/voxel-architect-lite`](showcase/voxel-architect-lite/README.md) — a playable 3D Minecraft-style voxel world written 100% in Blood on top of Marrow (zero `std.Unsafe`).
 
-### Proposed Windows Showcase Apps (Planned — Phase 11)
+### Windows Desktop Showcase Apps
+
+![Marrow Pulse — Native Windows 11 Resource Monitor](site/static/assets/media/shot-pulse.png)
 
 | App | Package | Description | Status |
 |---|---|---|---|
-| **Marrow Pulse** | `showcase/pulse-monitor` | Ultra-lean Windows 11 Mica CPU/RAM/GPU resource monitor with live tray sparkline (< 15 MB RAM vs. Electron monitors) | Planned (Phase 11) |
-| **Marrow Clip** | `showcase/clip-vault` | Instant-launch Windows clipboard & snippet vault with global hotkey, single-instance guard, High Contrast + 125–200% DPI v2, and zero-GC fuzzy search | Planned (Phase 11) |
-| **Marrow Synth** | `showcase/beat-studio` | Native Windows 11 Mica `Beat` drum machine & audio pad powered by `marrow.windows` + low-latency `marrow.audio` + `marrow.gfx` | Planned (Phase 11) |
+| **Marrow Pulse** | [`showcase/pulse-monitor`](showcase/pulse-monitor/README.md) | Ultra-lean Windows 11 Mica CPU/RAM/Process monitor with live Win32 telemetry & dual 60-sample sparklines (< 15 MB RAM vs. Electron) | **v0.1 implemented** |
+| **Marrow Vault** | `showcase/env-vault` | Native Windows 11 Mica `.env` & local developer secrets manager (workspace switcher, masked values, diff/export, Windows DPAPI / Credential Manager, MSIX + winget) | Planned (Phase 11) |
+| **Marrow Desk** | `showcase/api-desk` | Native Windows 11 Mica HTTP/API & WebSocket client (lean native alternative to Postman/Insomnia: collections, latency timings, JSON inspector, < 25 MB RAM vs. 600 MB+ Electron) | Planned (Phase 11) |
+
+### Full-Stack Web Migration (Next.js + NestJS → Blood)
+
+See [docs/ts-next-nest-migration.md](docs/ts-next-nest-migration.md) for the strangler-pattern migration plan (Phases 13–15: `tools/ts2blood`, audited C crypto/auth bridge, `packages/web-kit`, and the Filspresso-inspired `showcase/brew-lite`).
 
 ## Why Windows
 

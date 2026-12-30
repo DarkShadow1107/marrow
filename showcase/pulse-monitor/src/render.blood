@@ -1,0 +1,150 @@
+namespace showcase.pulse_monitor
+
+fn draw_rect(x0: f32, y0: f32, x1: f32, y1: f32, col: marrow.gfx.Color) needs { sys.opengl.Gl } {
+    marrow.gfx.emit_quad_3d(x0, y0, 0.0f32, x1, y0, 0.0f32, x1, y1, 0.0f32, x0, y1, 0.0f32, col)
+}
+
+fn draw_card_border(x0: f32, y0: f32, x1: f32, y1: f32, t: f32, col: marrow.gfx.Color) needs { sys.opengl.Gl } {
+    draw_rect(x0, y1 - t, x1, y1, col)
+    draw_rect(x0, y0, x1, y0 + t, col)
+    draw_rect(x0, y0, x0 + t, y1, col)
+    draw_rect(x1 - t, y0, x1, y1, col)
+}
+
+fn draw_chart(
+    x0: f32, y0: f32, x1: f32, y1: f32,
+    samples: Vec<u32>,
+    bar_col: marrow.gfx.Color,
+    peak_col: marrow.gfx.Color,
+    grid_col: marrow.gfx.Color,
+) needs { sys.opengl.Gl } {
+    let pad = 0.025f32
+    let cx0 = x0 + pad
+    let cx1 = x1 - pad
+    let cy0 = y0 + pad
+    let cy1 = y1 - pad
+    let cw = cx1 - cx0
+    let ch = cy1 - cy0
+
+    // Horizontal reference gridlines at 25%, 50%, 75%, 100%
+    let g = 1i32
+    while g <= 4i32 {
+        let gy = cy0 + ch * (g.to_f32() * 0.25f32)
+        draw_rect(cx0, gy - 0.002f32, cx1, gy + 0.002f32, grid_col)
+        g = g + 1i32
+    }
+
+    let count = samples.len()
+    if count == 0u64 { return }
+
+    let slot_w = cw / MAX_SAMPLES.to_f32()
+    let gap = slot_w * 0.22f32
+    let start_slot = MAX_SAMPLES - count
+
+    let best_idx = 0u64
+    let best_val = 0u32
+    let i = 0u64
+    while i < count {
+        if samples[i] >= best_val {
+            best_val = samples[i]
+            best_idx = i
+        }
+        i = i + 1u64
+    }
+
+    let j = 0u64
+    while j < count {
+        let v = samples[j]
+        let norm = v.to_f32() / 100.0f32
+        let bh = ch * norm
+        let bx0 = cx0 + (start_slot + j).to_f32() * slot_w
+        let bx1 = bx0 + slot_w - gap
+        let by1 = cy0 + bh
+        let col = if j == best_idx { peak_col } else { bar_col }
+        if bh > 0.005f32 {
+            draw_rect(bx0, cy0, bx1, by1, col)
+            // Subtle bright cap on top of each sample bar
+            let cap_y0 = if by1 - 0.012f32 > cy0 { by1 - 0.012f32 } else { cy0 }
+            draw_rect(bx0, cap_y0, bx1, by1, peak_col)
+        }
+        j = j + 1u64
+    }
+}
+
+pub fn render_dashboard(w: i32, h: i32, hist: PulseHistory, metrics: marrow.windows.SystemMetrics) needs { sys.opengl.Gl } {
+    marrow.gfx.set_viewport(0i32, 0i32, w, h)
+    // Dark Windows 11 Mica base canvas (#101218)
+    let bg = marrow.gfx.Color.rgb(0.063f32, 0.071f32, 0.094f32)
+    marrow.gfx.clear(bg)
+
+    let header_bg = marrow.gfx.Color.rgb(0.088f32, 0.098f32, 0.130f32)
+    let card_bg = marrow.gfx.Color.rgb(0.095f32, 0.105f32, 0.138f32)
+    let border_col = marrow.gfx.Color.rgb(0.180f32, 0.195f32, 0.245f32)
+    let track_bg = marrow.gfx.Color.rgb(0.135f32, 0.148f32, 0.190f32)
+    let grid_col = marrow.gfx.Color.rgb(0.145f32, 0.158f32, 0.205f32)
+
+    let crimson = marrow.gfx.Color.rgb(0.898f32, 0.224f32, 0.271f32)
+    let crimson_hi = marrow.gfx.Color.rgb(1.000f32, 0.420f32, 0.467f32)
+    let emerald = marrow.gfx.Color.rgb(0.180f32, 0.720f32, 0.440f32)
+    let emerald_hi = marrow.gfx.Color.rgb(0.320f32, 0.900f32, 0.580f32)
+    let cyan = marrow.gfx.Color.rgb(0.280f32, 0.680f32, 0.940f32)
+    let cyan_hi = marrow.gfx.Color.rgb(0.500f32, 0.840f32, 1.000f32)
+
+    marrow.gfx.begin_quads()
+
+    // Top header bar
+    draw_rect(-1.0f32, 0.82f32, 1.0f32, 1.0f32, header_bg)
+    draw_rect(-1.0f32, 0.816f32, 1.0f32, 0.82f32, border_col)
+    // Crimson brand dot + subtle accent bar
+    draw_rect(-0.92f32, 0.885f32, -0.885f32, 0.935f32, crimson_hi)
+    draw_rect(-0.855f32, 0.902f32, -0.60f32, 0.918f32, marrow.gfx.Color.rgb(0.75f32, 0.78f32, 0.85f32))
+    draw_rect(0.76f32, 0.896f32, 0.92f32, 0.924f32, border_col)
+    draw_rect(0.76f32, 0.896f32, 0.80f32, 0.924f32, emerald)
+
+    // 3 KPI Metric Cards (top row)
+    // Card 1: CPU % (crimson)
+    draw_rect(-0.92f32, 0.42f32, -0.33f32, 0.74f32, card_bg)
+    draw_card_border(-0.92f32, 0.42f32, -0.33f32, 0.74f32, 0.006f32, border_col)
+    draw_rect(-0.87f32, 0.65f32, -0.68f32, 0.675f32, crimson_hi)
+    draw_rect(-0.87f32, 0.49f32, -0.38f32, 0.56f32, track_bg)
+    let cpu_fill = -0.87f32 + 0.49f32 * (metrics.cpu_pct.to_f32() / 100.0f32)
+    draw_rect(-0.87f32, 0.49f32, cpu_fill, 0.56f32, crimson)
+
+    // Card 2: RAM % (emerald)
+    draw_rect(-0.295f32, 0.42f32, 0.295f32, 0.74f32, card_bg)
+    draw_card_border(-0.295f32, 0.42f32, 0.295f32, 0.74f32, 0.006f32, border_col)
+    draw_rect(-0.245f32, 0.65f32, -0.055f32, 0.675f32, emerald_hi)
+    draw_rect(-0.245f32, 0.49f32, 0.245f32, 0.56f32, track_bg)
+    let ram_fill = -0.245f32 + 0.49f32 * (metrics.ram_pct.to_f32() / 100.0f32)
+    draw_rect(-0.245f32, 0.49f32, ram_fill, 0.56f32, emerald)
+
+    // Card 3: Marrow Pulse App RSS MB (cyan, scaled against 64 MB budget)
+    draw_rect(0.33f32, 0.42f32, 0.92f32, 0.74f32, card_bg)
+    draw_card_border(0.33f32, 0.42f32, 0.92f32, 0.74f32, 0.006f32, border_col)
+    draw_rect(0.38f32, 0.65f32, 0.57f32, 0.675f32, cyan_hi)
+    draw_rect(0.38f32, 0.49f32, 0.87f32, 0.56f32, track_bg)
+    let rss_mb = metrics.app_rss_kb.to_f32() / 1024.0f32
+    let rss_norm = std.num.clamp<f32>(rss_mb / 64.0f32, 0.04f32, 1.0f32)
+    let rss_fill = 0.38f32 + 0.49f32 * rss_norm
+    draw_rect(0.38f32, 0.49f32, rss_fill, 0.56f32, cyan)
+
+    // Middle chart card: CPU 60-sample sparkline (crimson)
+    draw_rect(-0.92f32, -0.20f32, 0.92f32, 0.34f32, card_bg)
+    draw_card_border(-0.92f32, -0.20f32, 0.92f32, 0.34f32, 0.006f32, border_col)
+    draw_rect(-0.88f32, 0.285f32, -0.68f32, 0.305f32, crimson_hi)
+    draw_chart(-0.90f32, -0.18f32, 0.90f32, 0.26f32, hist.cpu.clone(), crimson, crimson_hi, grid_col)
+
+    // Bottom chart card: RAM 60-sample sparkline (emerald)
+    draw_rect(-0.92f32, -0.84f32, 0.92f32, -0.28f32, card_bg)
+    draw_card_border(-0.92f32, -0.84f32, 0.92f32, -0.28f32, 0.006f32, border_col)
+    draw_rect(-0.88f32, -0.335f32, -0.68f32, -0.315f32, emerald_hi)
+    draw_chart(-0.90f32, -0.82f32, 0.90f32, -0.36f32, hist.ram.clone(), emerald, emerald_hi, grid_col)
+
+    // Subtle status footer bar
+    draw_rect(-1.0f32, -1.0f32, 1.0f32, -0.90f32, header_bg)
+    draw_rect(-1.0f32, -0.904f32, 1.0f32, -0.90f32, border_col)
+    draw_rect(-0.92f32, -0.962f32, -0.62f32, -0.942f32, border_col)
+    draw_rect(0.70f32, -0.962f32, 0.92f32, -0.942f32, border_col)
+
+    marrow.gfx.end_quads()
+}

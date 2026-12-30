@@ -1,0 +1,10 @@
+{
+  "name": "MarrowPulse",
+  "display_name": "Marrow Pulse — Native Windows Resource Monitor",
+  "publisher": "CN=DarkShadow1107",
+  "publisher_display_name": "Alexandru Gabriel",
+  "version": "0.1.0.0",
+  "description": "Ultra-lean Windows 11 Mica CPU, RAM and process monitor written in Blood with Marrow.",
+  "exe": "MarrowPulse.exe",
+  "package_id": "DarkShadow1107.MarrowPulse"
+}

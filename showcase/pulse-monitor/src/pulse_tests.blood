@@ -1,0 +1,26 @@
+namespace showcase.pulse_monitor
+
+test "pulse history tracks ring cap peak and average" {
+    let h = PulseHistory.new()
+    assert h.len() == 0u64
+    let i = 0u64
+    while i < 70u64 {
+        h.push((i % 100u64).to_u32(), 50u32)
+        i = i + 1u64
+    }
+    assert h.len() == MAX_SAMPLES
+    assert h.latest_cpu() == 69u32
+    assert h.peak_cpu() == 69u32
+    assert h.peak_ram() == 50u32
+    assert h.avg_cpu() >= 30u32
+}
+
+test "live win32 metrics return sane values" {
+    provide { sys.win32.Win32 } {
+        let m = marrow.windows.sample_metrics()
+        assert m.ram_total_mb > 0u64
+        assert m.logical_cores >= 1u32
+        assert m.ram_pct <= 100u32
+        assert m.cpu_pct <= 100u32
+    }
+}
