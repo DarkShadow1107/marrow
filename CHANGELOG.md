@@ -4,6 +4,15 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.4.0] - 2026-12-31
+
+### Added (Phase 20 — Live HTTP/1.1 Server, Outbound Client & Chunked SSE Passthrough)
+
+- **`packages/web-kit/src/transport.blood`**: HTTP/1.1 request & response parsers, chunked transfer-encoding decoder (`decode_chunked_body`), SSE event formatters (`format_sse_event`, `format_sse_done`), and live TCP client `http1_roundtrip_tcp` on Blood `std.sys.Net` (zero `std.Unsafe`).
+- **`packages/ai/src/transport.blood`**: SSE passthrough headers/chunk helpers (`build_sse_response_headers`, `format_sse_passthrough_chunk`) and live TCP `send_chat_tcp` for `llama-server` / OpenAI-compatible containers.
+- **Roadmap (`v0.4.0`–`v0.4.5`)**: Added the 6-phase Production Backend & Filspresso Migration Track (Phases 20–25) to `PLAN.md` and `site/content/roadmap.md`.
+- **Site & installs**: Updated `MARROW_VERSION`, `README.md`, starter template pins, and `site/static/` to **`v0.4.0`**.
+
 ## [0.3.4] - 2026-12-31
 
 ### Added (Phase 19 — LangChain-Core Orchestration & `tools/py2blood`)

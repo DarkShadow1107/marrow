@@ -1,0 +1,32 @@
+namespace marrow.ai
+
+pub fn build_sse_response_headers() -> str {
+    "HTTP/1.1 200 OK\r\nContent-Type: text/event-stream; charset=utf-8\r\nCache-Control: no-cache\r\nConnection: keep-alive\r\nX-Accel-Buffering: no\r\n\r\n"
+}
+
+pub fn format_sse_passthrough_chunk(token: str) -> str {
+    "data: {\"choices\":[{\"delta\":{\"content\":\"${escape_json(token)}\"}}]}\n\n"
+}
+
+pub fn send_chat_tcp(ip: str, port: u16, host_hdr: str, path: str, api_key: str, req: ChatRequest) -> str needs { std.sys.Net } fails { std.sys.IoError, std.Malformed } {
+    let is_stream = req.stream
+    let body = build_chat_payload(req)
+    let wire = build_http1_chat_request(host_hdr, path, api_key, body, is_stream)
+    let addr = std.sys.SocketAddr.parse_ip(ip, port)?
+    let fd = std.sys.Net.connect(addr, .None)?
+    defer std.sys.Net.close_quiet(move fd)
+    let req_bytes = std.bytes.Bytes.new()
+    req_bytes.push_str(wire)
+    let _sent = std.sys.Net.send(fd, req_bytes.view_of())?
+    let resp = std.bytes.Bytes.new()
+    let chunk = std.bytes.Bytes.new()
+    loop {
+        chunk.clear()
+        let n = std.sys.Net.recv(fd, mut chunk)?
+        if n == 0u64 {
+            break
+        }
+        resp.push_bytes(chunk.view_of())
+    }
+    try { resp.to_str()? } catch { _ => "" }
+}
