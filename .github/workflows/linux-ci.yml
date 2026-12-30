@@ -30,6 +30,9 @@ jobs:
       - name: Check workspace
         run: blood check
 
+      - name: Install OpenGL dev headers (libGL)
+        run: sudo apt-get update && sudo apt-get install -y libgl1-mesa-dev
+
       - name: Run portable & stubbed tests
         run: |
           blood test marrow.platform marrow.audio marrow.gfx marrow.interop marrow.engine marrow.ui_kit marrow.windows tools.bindgen tools.cpp2blood tools.packager tools.site examples.sound_player examples.voxel_chunk examples.node_editor examples.tray_app examples.vulkan_probe sys.win32 sys.vulkan showcase.voxel_architect_lite showcase.pulse_monitor

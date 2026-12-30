@@ -572,8 +572,16 @@ int32_t marrow_win32_is_dark_mode(void) { return 0; }
 int32_t marrow_win32_is_high_contrast(void) { return 0; }
 int32_t marrow_win32_set_dark_titlebar(uint64_t hwnd, int32_t enabled) { (void)hwnd; (void)enabled; return 0; }
 int32_t marrow_win32_set_backdrop(uint64_t hwnd, int32_t kind) { (void)hwnd; (void)kind; return 0; }
-uint64_t marrow_win32_single_instance_acquire(const uint8_t* name, size_t name_len) { (void)name; (void)name_len; return 1; }
-void marrow_win32_single_instance_release(uint64_t handle) { (void)handle; }
+static int32_t g_stub_locked = 0;
+uint64_t marrow_win32_single_instance_acquire(const uint8_t* name, size_t name_len) {
+    (void)name; (void)name_len;
+    if (g_stub_locked) return 0u;
+    g_stub_locked = 1;
+    return 1u;
+}
+void marrow_win32_single_instance_release(uint64_t handle) {
+    if (handle != 0u) g_stub_locked = 0;
+}
 uint32_t marrow_win32_memory_load_pct(void) { return 42u; }
 uint64_t marrow_win32_memory_used_mb(void) { return 6800u; }
 uint64_t marrow_win32_memory_total_mb(void) { return 16384u; }
