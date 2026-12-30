@@ -2,7 +2,9 @@ Package {
     name: "examples.triangle"
     entry: "examples.triangle.main"
     deps: [
-        Dep { name: "sys.glfw", allow_ffi: true }
+        Dep { name: "marrow.platform", allow_ffi: true }
+        Dep { name: "marrow.gfx", allow_ffi: true }
+        Dep { name: "sys.win32", allow_ffi: true }
         Dep { name: "sys.opengl", allow_ffi: true }
     ]
 }

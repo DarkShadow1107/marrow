@@ -69,9 +69,7 @@ pub fn main() fails { std.sys.IoError, marrow.platform.PlatformError, marrow.gfx
     provide { std.sys.Host } {
         provide { std.tasks.PoolTasks } {
             provide { sys.win32.Win32 } {
-                provide { sys.miniaudio.Miniaudio } {
-                    provide { sys.glfw.Glfw } {
-                        provide { sys.opengl.Gl } {
+                provide { sys.opengl.Gl } {
                             let args = std.os.args()
                             let headless = false
                             let capture_dir = ""
@@ -337,6 +335,4 @@ pub fn main() fails { std.sys.IoError, marrow.platform.PlatformError, marrow.gfx
                     }
                 }
             }
-        }
-    }
 }

@@ -4,6 +4,17 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.2.0] - 2026-12-30
+
+### Changed & Removed (99%+ Less C/C++)
+
+- **Removed vendored `sys/glfw` (GLFW 3.3.8 — 44 files, 1.21 MB) and `sys/miniaudio` (miniaudio 0.11.23 — 6 files, 4.10 MB).**
+- **Direct native Win32 + WGL windowing, input, QPC timer, and WinMM PCM audio** moved directly into `sys/win32/csrc/win32_shim.c` (linking OS built-ins `gdi32`, `opengl32`, `winmm` — zero third-party C/C++ libraries!).
+- Rewired `marrow.platform`, `marrow.audio`, `examples/triangle`, `examples/sound-player`, `showcase/voxel-architect-lite`, `showcase/pulse-monitor`, and `templates/game` onto `sys.win32` with the same safe zero-`std.Unsafe` APIs.
+- Workspace streamlined from 22 to **20** Blood packages.
+- Upgraded `showcase/pulse-monitor` (`Marrow Pulse`) with explicit bitmap UI labels (`marrow.gfx.draw_text`), `marrow.ui_kit`, `marrow.audio`, and 60 FPS video (`pulse-demo.mp4`).
+- Added official Marrow SVG/PNG icon, `og-marrow.png` social preview card, dedicated `showcase.html`, and Google Search Console verification.
+
 ## [0.1.0] - 2026-12-30
 
 ### Added

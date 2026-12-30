@@ -10,8 +10,3 @@
 *.wasm binary
 *.msix binary
 *.wav binary
-
-sys/miniaudio/csrc/miniaudio.h linguist-vendored
-sys/glfw/csrc/glfw/** linguist-vendored
-sys/glfw/csrc/glfw/src/* linguist-vendored
-sys/glfw/csrc/glfw/include/GLFW/* linguist-vendored

@@ -2,6 +2,7 @@ Package {
     name: "examples.sound_player"
     entry: "examples.sound_player.main"
     deps: [
-        Dep { name: "sys.miniaudio", allow_ffi: true }
+        Dep { name: "marrow.audio", allow_ffi: true }
+        Dep { name: "sys.win32", allow_ffi: true }
     ]
 }

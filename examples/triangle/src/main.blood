@@ -1,23 +1,18 @@
 namespace examples.triangle
 
 fn render_frame(w: i32, h: i32) needs { sys.opengl.Gl } {
-    sys.opengl.Gl.viewport(0i32, 0i32, w, h)
-    sys.opengl.Gl.clear_color(0.09f32, 0.10f32, 0.13f32, 1.0f32)
-    sys.opengl.Gl.clear(sys.opengl.GL_COLOR_BUFFER_BIT)
-
-    sys.opengl.Gl.begin(sys.opengl.GL_TRIANGLES)
-    sys.opengl.Gl.color3f(0.95f32, 0.30f32, 0.35f32)
-    sys.opengl.Gl.vertex2f(-0.6f32, -0.5f32)
-    sys.opengl.Gl.color3f(0.25f32, 0.85f32, 0.45f32)
-    sys.opengl.Gl.vertex2f(0.6f32, -0.5f32)
-    sys.opengl.Gl.color3f(0.30f32, 0.55f32, 0.98f32)
-    sys.opengl.Gl.vertex2f(0.0f32, 0.6f32)
-    sys.opengl.Gl.end()
+    marrow.gfx.set_viewport(0i32, 0i32, w, h)
+    marrow.gfx.clear(marrow.gfx.Color.rgb(0.09f32, 0.10f32, 0.13f32))
+    marrow.gfx.draw_triangle_2d(
+        marrow.gfx.Vertex2D { x: -0.6f32, y: -0.5f32, color: marrow.gfx.Color.rgb(0.95f32, 0.30f32, 0.35f32) },
+        marrow.gfx.Vertex2D { x: 0.6f32, y: -0.5f32, color: marrow.gfx.Color.rgb(0.25f32, 0.85f32, 0.45f32) },
+        marrow.gfx.Vertex2D { x: 0.0f32, y: 0.6f32, color: marrow.gfx.Color.rgb(0.30f32, 0.55f32, 0.98f32) },
+    )
 }
 
-pub fn main() fails { std.sys.IoError } {
+pub fn main() fails { std.sys.IoError, marrow.platform.PlatformError, marrow.gfx.GfxError } {
     provide { std.sys.Host } {
-        provide { sys.glfw.Glfw } {
+        provide { sys.win32.Win32 } {
             provide { sys.opengl.Gl } {
                 let args = std.os.args()
                 let headless = false
@@ -27,48 +22,37 @@ pub fn main() fails { std.sys.IoError } {
                     }
                 }
 
-                if !sys.glfw.init() {
-                    std.sys.Stdio.eprintln("error: glfwInit failed")
-                    return
-                }
-                defer sys.glfw.Glfw.terminate()
+                marrow.platform.init()?
+                defer marrow.platform.shutdown()
 
-                if headless {
-                    sys.glfw.Glfw.window_hint(sys.glfw.GLFW_VISIBLE, sys.glfw.GLFW_FALSE)
-                }
-
-                let win = sys.glfw.create_window(800i32, 600i32, "Marrow — Triangle")
-                if win == 0u64 {
-                    std.sys.Stdio.eprintln("error: glfwCreateWindow failed")
-                    return
-                }
-                defer sys.glfw.Glfw.destroy_window(win)
-
-                sys.glfw.Glfw.make_context_current(win)
-                sys.glfw.Glfw.swap_interval(1i32)
+                let win = marrow.platform.open_window(marrow.platform.WindowConfig {
+                    title: "Marrow — Triangle (Native Win32 + WGL)",
+                    width: 800i32,
+                    height: 600i32,
+                    visible: !headless,
+                })?
+                defer marrow.platform.close_window(win)
 
                 if headless {
                     let i = 0i32
                     while i < 3i32 {
-                        let w = sys.glfw.Glfw.get_framebuffer_width(win)
-                        let h = sys.glfw.Glfw.get_framebuffer_height(win)
-                        render_frame(w, h)
-                        sys.glfw.Glfw.swap_buffers(win)
-                        sys.glfw.Glfw.poll_events()
+                        let sz = marrow.platform.framebuffer_size(win)
+                        render_frame(sz.width, sz.height)
+                        marrow.platform.swap_buffers(win)
+                        marrow.platform.poll_events()
                         i = i + 1i32
                     }
-                    sys.opengl.Gl.finish()
-                    let err = sys.opengl.Gl.get_error()
-                    std.sys.Stdio.write_out("rendered 3 frames gl_error=${err}\n")?
+                    marrow.gfx.finish()
+                    marrow.gfx.check_error()?
+                    std.sys.Stdio.write_out("rendered 3 frames gl_error=0 (win32-native)\n")?
                     return
                 }
 
-                while !sys.glfw.window_should_close(win) {
-                    let w = sys.glfw.Glfw.get_framebuffer_width(win)
-                    let h = sys.glfw.Glfw.get_framebuffer_height(win)
-                    render_frame(w, h)
-                    sys.glfw.Glfw.swap_buffers(win)
-                    sys.glfw.Glfw.poll_events()
+                while !marrow.platform.should_close(win) {
+                    let sz = marrow.platform.framebuffer_size(win)
+                    render_frame(sz.width, sz.height)
+                    marrow.platform.swap_buffers(win)
+                    marrow.platform.poll_events()
                 }
             }
         }
@@ -76,18 +60,20 @@ pub fn main() fails { std.sys.IoError } {
 }
 
 test "triangle renders headless with no GL error" {
-    provide { sys.glfw.Glfw } {
+    provide { sys.win32.Win32 } {
         provide { sys.opengl.Gl } {
-            assert sys.glfw.init()
-            sys.glfw.Glfw.window_hint(sys.glfw.GLFW_VISIBLE, sys.glfw.GLFW_FALSE)
-            let win = sys.glfw.create_window(320i32, 240i32, "Marrow Test")
-            assert win != 0u64
-            sys.glfw.Glfw.make_context_current(win)
+            marrow.platform.init()?
+            let win = marrow.platform.open_window(marrow.platform.WindowConfig {
+                title: "Marrow Test",
+                width: 320i32,
+                height: 240i32,
+                visible: false,
+            })?
             render_frame(320i32, 240i32)
-            sys.opengl.Gl.finish()
-            assert sys.opengl.Gl.get_error() == sys.opengl.GL_NO_ERROR
-            sys.glfw.Glfw.destroy_window(win)
-            sys.glfw.Glfw.terminate()
+            marrow.gfx.finish()
+            marrow.gfx.check_error()?
+            marrow.platform.close_window(win)
+            marrow.platform.shutdown()
         }
     }
 }

@@ -16,11 +16,37 @@ pub extern service Win32 {
     fn process_rss_kb() -> u64 = "marrow_win32_process_rss_kb"
     fn logical_cores() -> u32 = "marrow_win32_logical_cores"
     fn apply_mica_active(dark: i32, backdrop: i32) -> i32 = "marrow_win32_apply_mica_active"
+    fn platform_init() -> i32 = "marrow_win32_platform_init"
+    fn platform_shutdown() = "marrow_win32_platform_shutdown"
+    fn win_create_raw(w: i32, h: i32, visible: i32, resizable: i32, vsync: i32, title: [u8]) -> u64 = "marrow_win32_win_create"
+    fn win_destroy(handle: u64) = "marrow_win32_win_destroy"
+    fn win_should_close(handle: u64) -> i32 = "marrow_win32_win_should_close"
+    fn win_request_close(handle: u64) = "marrow_win32_win_request_close"
+    fn win_swap_buffers(handle: u64) = "marrow_win32_win_swap_buffers"
+    fn win_poll_events() = "marrow_win32_win_poll_events"
+    fn win_fb_width(handle: u64) -> i32 = "marrow_win32_win_fb_width"
+    fn win_fb_height(handle: u64) -> i32 = "marrow_win32_win_fb_height"
+    fn time_sec() -> f64 = "marrow_win32_time_sec"
+    fn win_is_key_down(handle: u64, key: i32) -> i32 = "marrow_win32_win_is_key_down"
+    fn win_is_mouse_down(handle: u64, button: i32) -> i32 = "marrow_win32_win_is_mouse_down"
+    fn win_set_cursor_locked(handle: u64, locked: i32) = "marrow_win32_win_set_cursor_locked"
+    fn win_cursor_x(handle: u64) -> f64 = "marrow_win32_win_cursor_x"
+    fn win_cursor_y(handle: u64) -> f64 = "marrow_win32_win_cursor_y"
+    fn audio_probe() -> i32 = "marrow_win32_audio_probe"
+    fn audio_play_tone_ms(freq_hz: f64, duration_ms: u32, volume: f32) -> i32 = "marrow_win32_audio_play_tone_ms"
 }
 
 pub fn single_instance_acquire(name: str) -> u64 needs { Win32 } {
     let bytes = std.bytes.of_str(name)
     Win32.single_instance_acquire_raw(bytes)
+}
+
+pub fn win_create(w: i32, h: i32, visible: bool, resizable: bool, vsync: bool, title: str) -> u64 needs { Win32 } {
+    let bytes = std.bytes.of_str(title)
+    let vis = if visible { 1i32 } else { 0i32 }
+    let res = if resizable { 1i32 } else { 0i32 }
+    let vs = if vsync { 1i32 } else { 0i32 }
+    Win32.win_create_raw(w, h, vis, res, vs, bytes)
 }
 
 test "win32 dpi and theme query" {
@@ -57,5 +83,14 @@ test "win32 system telemetry bounds" {
         assert ram_pct <= 100u32
         let cpu_pct = Win32.cpu_sample_pct()
         assert cpu_pct <= 100u32
+    }
+}
+
+test "win32 native platform init and audio probe" {
+    provide { Win32 } {
+        assert Win32.platform_init() != 0i32
+        assert Win32.time_sec() >= 0.0
+        assert Win32.audio_probe() == 0i32
+        Win32.platform_shutdown()
     }
 }

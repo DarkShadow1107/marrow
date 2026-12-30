@@ -1,9 +1,9 @@
 namespace marrow.audio
 
 test "audio backend version and device probe" {
-    provide { sys.miniaudio.Miniaudio } {
+    provide { sys.win32.Win32 } {
         let ver = backend_version()
-        assert ver.starts_with("0.11")
+        assert ver.starts_with("winmm-native")
         probe_device()?
     }
 }
