@@ -2,5 +2,6 @@ Package {
     name: "marrow.gfx"
     deps: [
         Dep { name: "sys.opengl", allow_ffi: true }
+        Dep { name: "sys.vulkan", allow_ffi: true }
     ]
 }

@@ -1,0 +1,90 @@
+name: Security & Boundary Audit
+
+on:
+  push:
+    branches: [main, "release/**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  audit:
+    name: Zero-Unsafe, C Footprint & E2E Audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Verify zero std.Unsafe outside FFI boundary
+        run: |
+          set -euo pipefail
+          if grep -rnE "(needs|provide)\s*\{[^}]*std\.Unsafe" \
+            packages/platform packages/gfx packages/audio packages/engine \
+            packages/ui-kit packages/windows examples showcase tools; then
+            echo "::error::std.Unsafe effect found in safe package, example, showcase, or tool!"
+            exit 1
+          fi
+          echo "OK: zero std.Unsafe effects outside sys/ and packages/interop."
+
+      - name: Verify zero third-party vendored C libs & < 100 KB sys C footprint
+        run: |
+          set -euo pipefail
+          if [ -d sys/glfw ] || [ -d sys/miniaudio ]; then
+            echo "::error::Removed third-party vendored C library directory reappeared!"
+            exit 1
+          fi
+          TOTAL_BYTES="$(find sys -type f \( -name '*.c' -o -name '*.h' \) -printf '%s\n' | awk '{s+=$1} END {print s+0}')"
+          echo "Total sys/ C/H footprint: ${TOTAL_BYTES} bytes"
+          if [ "$TOTAL_BYTES" -gt 102400 ]; then
+            echo "::error::sys/ C/H footprint (${TOTAL_BYTES} bytes) exceeds 100 KB budget!"
+            exit 1
+          fi
+          echo "OK: C footprint well within 100 KB budget."
+
+      - name: Install Blood v0.0.28
+        run: |
+          set -euo pipefail
+          curl -fsSL -o /tmp/blood.tar.gz "https://github.com/anomalyco/blood/releases/download/v0.0.28/blood-0.0.28-linux-x86_64.tar.gz"
+          echo "6722f48ec0407017595c0539682077132385607710f1657e3766884a6483365b  /tmp/blood.tar.gz" | sha256sum -c -
+          mkdir -p /tmp/blood
+          tar -xzf /tmp/blood.tar.gz -C /tmp/blood
+          BLOOD_BIN="$(dirname "$(find /tmp/blood -name blood -type f | head -n 1)")"
+          echo "$BLOOD_BIN" >> "$GITHUB_PATH"
+
+      - name: E2E site generation & SEO/favicon/media verification
+        run: |
+          set -euo pipefail
+          blood build tools.site.main -o build/marrow-site
+          ./build/marrow-site
+          for f in \
+            site/dist/index.html \
+            site/dist/showcase.html \
+            site/dist/roadmap.html \
+            site/dist/faq.html \
+            site/dist/404.html \
+            site/dist/favicon.ico \
+            site/dist/favicon-48x48.png \
+            site/dist/favicon-192x192.png \
+            site/dist/apple-touch-icon.png \
+            site/dist/assets/marrow-icon.svg \
+            site/dist/assets/media/og-marrow.png \
+            site/dist/assets/media/voxel-gameplay.mp4 \
+            site/dist/assets/media/pulse-demo.mp4 \
+            site/dist/sitemap.xml \
+            site/dist/robots.txt \
+            site/dist/llms.txt; do
+            test -s "$f" || { echo "::error::Missing or empty generated file: $f"; exit 1; }
+          done
+          echo "OK: all 16 critical site/dist artifacts present and non-empty."
+
+      - name: E2E packager verification (voxel-architect-lite & pulse-monitor)
+        run: |
+          set -euo pipefail
+          blood build tools.packager.main -o build/marrow-pack
+          ./build/marrow-pack showcase/voxel-architect-lite/marrow-pack.json --out build/pack-voxel
+          ./build/marrow-pack showcase/pulse-monitor/marrow-pack.json --out build/pack-pulse
+          for d in build/pack-voxel build/pack-pulse; do
+            test -s "$d/app.manifest" || { echo "::error::Missing $d/app.manifest"; exit 1; }
+            test -s "$d/AppxManifest.xml" || { echo "::error::Missing $d/AppxManifest.xml"; exit 1; }
+            test -s "$d/winget.yaml" || { echo "::error::Missing $d/winget.yaml"; exit 1; }
+          done
+          echo "OK: packager manifests generated cleanly for both showcases."

@@ -1,0 +1,111 @@
+namespace marrow.gfx
+
+@derive(Copy, Eq)
+pub enum GpuKind {
+    Other
+    Integrated
+    Discrete
+    Virtual
+    Cpu
+}
+
+@derive(Copy)
+pub struct VulkanInfo {
+    available: bool
+    device_count: u32
+    api_major: u32
+    api_minor: u32
+    api_patch: u32
+    gpu_kind: GpuKind
+    has_compute_queue: bool
+}
+
+fn map_gpu_kind(raw: u32) -> GpuKind {
+    match raw {
+        1u32 => GpuKind.Integrated
+        2u32 => GpuKind.Discrete
+        3u32 => GpuKind.Virtual
+        4u32 => GpuKind.Cpu
+        _ => GpuKind.Other
+    }
+}
+
+pub fn gpu_kind_name(k: GpuKind) -> str {
+    match k {
+        .Other => "Other"
+        .Integrated => "Integrated"
+        .Discrete => "Discrete"
+        .Virtual => "Virtual"
+        .Cpu => "CPU"
+    }
+}
+
+pub fn backend_name(b: Backend) -> str {
+    match b {
+        .OpenGL => "OpenGL"
+        .Vulkan => "Vulkan"
+    }
+}
+
+pub fn probe_vulkan() -> VulkanInfo needs { sys.vulkan.Vulkan } {
+    if !sys.vulkan.is_available() {
+        return VulkanInfo {
+            available: false,
+            device_count: 0u32,
+            api_major: 0u32,
+            api_minor: 0u32,
+            api_patch: 0u32,
+            gpu_kind: GpuKind.Other,
+            has_compute_queue: false,
+        }
+    }
+    let inst = sys.vulkan.Vulkan.create_instance()
+    if inst == 0u64 {
+        return VulkanInfo {
+            available: true,
+            device_count: 0u32,
+            api_major: 0u32,
+            api_minor: 0u32,
+            api_patch: 0u32,
+            gpu_kind: GpuKind.Other,
+            has_compute_queue: false,
+        }
+    }
+    defer sys.vulkan.Vulkan.destroy_instance(inst)
+
+    let count = sys.vulkan.Vulkan.device_count(inst)
+    if count == 0u32 {
+        return VulkanInfo {
+            available: true,
+            device_count: 0u32,
+            api_major: 0u32,
+            api_minor: 0u32,
+            api_patch: 0u32,
+            gpu_kind: GpuKind.Other,
+            has_compute_queue: false,
+        }
+    }
+
+    let ver = sys.vulkan.Vulkan.device_api_version(inst, 0u32)
+    let dtype = sys.vulkan.Vulkan.device_type(inst, 0u32)
+    let has_compute = sys.vulkan.Vulkan.device_has_compute_raw(inst, 0u32) != 0i32
+    VulkanInfo {
+        available: true,
+        device_count: count,
+        api_major: sys.vulkan.api_major(ver),
+        api_minor: sys.vulkan.api_minor(ver),
+        api_patch: sys.vulkan.api_patch(ver),
+        gpu_kind: map_gpu_kind(dtype),
+        has_compute_queue: has_compute,
+    }
+}
+
+pub fn select_backend(prefer_vulkan: bool) -> Backend needs { sys.vulkan.Vulkan } {
+    if prefer_vulkan {
+        let info = probe_vulkan()
+        if info.available && info.device_count > 0u32 {
+            return Backend.Vulkan
+        }
+    }
+    Backend.OpenGL
+}

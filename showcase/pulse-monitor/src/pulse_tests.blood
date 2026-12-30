@@ -24,3 +24,31 @@ test "live win32 metrics return sane values" {
         assert m.cpu_pct <= 100u32
     }
 }
+
+test "pulse history clamps out-of-range values and handles empty" {
+    let empty = PulseHistory.new()
+    assert empty.latest_cpu() == 0u32
+    assert empty.latest_ram() == 0u32
+    assert empty.avg_cpu() == 0u32
+    assert empty.peak_cpu() == 0u32
+
+    empty.push(250u32, 180u32)
+    assert empty.latest_cpu() == 100u32
+    assert empty.latest_ram() == 100u32
+    assert empty.peak_cpu() == 100u32
+    assert empty.peak_ram() == 100u32
+}
+
+test "pulse host inspector exposes four runtime fields" {
+    let m = marrow.windows.SystemMetrics {
+        cpu_pct: 25u32,
+        ram_pct: 50u32,
+        ram_used_mb: 8000u64,
+        ram_total_mb: 16000u64,
+        app_rss_kb: 8192u64,
+        uptime_sec: 120u64,
+        logical_cores: 8u32,
+    }
+    let insp = build_host_inspector(m, 96u32, "Dark", "winmm-native-0.2")
+    assert insp.field_count() == 4u64
+}

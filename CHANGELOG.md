@@ -4,6 +4,24 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.2.2] - 2026-12-30
+
+### Added (Phase 10 — Vulkan Foundation & Multi-GPU `marrow.gfx`)
+
+- **`sys/vulkan`**: Zero-SDK dynamic Vulkan loader shim (`vulkan-1.dll` via `LoadLibraryA` + `vkGetInstanceProcAddr` on Windows, clean stubs on Linux/macOS CI). Supports instance lifecycle, physical GPU enumeration, API version decoding, device type inspection, and compute queue family probing.
+- **`marrow.gfx` (`packages/gfx/src/vulkan.blood`)**: Safe, zero-`std.Unsafe` `VulkanInfo`, `GpuKind`, `probe_vulkan()`, `select_backend(prefer_vulkan)`, `backend_name()`, and `gpu_kind_name()`.
+- **`examples/vulkan-probe`**: Safe CLI probe verifying live Vulkan hardware and backend fallback (`marrow-vk-probe.exe`, included in CI and release archives).
+- **CI & Releases**: Added `sys.vulkan`, `examples.vulkan_probe`, and `marrow-vk-probe.exe` to `.github/workflows/ci.yml` and `.github/workflows/release.yml`.
+
+## [0.2.1] - 2026-12-30
+
+### Added (Phase 9 Core, Releases & Favicons)
+
+- Dynamic OpenGL 3.3+ loader (`wglGetProcAddress`), GLSL shader compiler, uniforms, and VBO helpers (`packages/gfx/src/gl3.blood`).
+- Greedy chunk meshing, per-vertex Ambient Occlusion, and horizontal frustum culling in `showcase/voxel-architect-lite` (`75,290 → 52,457` quads, −30.3%).
+- Automated Blood-style GitHub Releases (`.github/workflows/release.yml`) attaching Windows x86_64 `.zip` + `SHA256SUMS.txt`.
+- Multi-size PNG/ICO/Apple touch favicons and `WebSite` JSON-LD for Google Search.
+
 ## [0.2.0] - 2026-12-30
 
 ### Changed & Removed (99%+ Less C/C++)

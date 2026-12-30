@@ -9,3 +9,32 @@ test "gfx color and vertex constructors" {
     assert v.x == -0.5f32
     assert active_backend() == Backend.OpenGL
 }
+
+test "gfx vulkan probe and backend selection" {
+    provide { sys.vulkan.Vulkan } {
+        assert backend_name(Backend.OpenGL) == "OpenGL"
+        assert backend_name(Backend.Vulkan) == "Vulkan"
+        assert select_backend(false) == Backend.OpenGL
+        let info = probe_vulkan()
+        if info.available && info.device_count > 0u32 {
+            assert select_backend(true) == Backend.Vulkan
+            assert info.api_major >= 1u32
+        } else {
+            assert select_backend(true) == Backend.OpenGL
+        }
+    }
+}
+
+test "gfx glsl 330 shader templates and gpu kind names" {
+    let vs = default_voxel_vertex_shader()
+    let fs = default_voxel_fragment_shader()
+    assert vs.contains("#version 330 core")
+    assert vs.contains("uMvp")
+    assert fs.contains("#version 330 core")
+    assert fs.contains("FragColor")
+    assert gpu_kind_name(GpuKind.Other) == "Other"
+    assert gpu_kind_name(GpuKind.Integrated) == "Integrated"
+    assert gpu_kind_name(GpuKind.Discrete) == "Discrete"
+    assert gpu_kind_name(GpuKind.Virtual) == "Virtual"
+    assert gpu_kind_name(GpuKind.Cpu) == "CPU"
+}

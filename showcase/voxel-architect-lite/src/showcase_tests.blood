@@ -100,3 +100,37 @@ test "frustum culling keeps chunks ahead and rejects chunks behind" {
     assert is_chunk_in_frustum(0i32, -4i32, cam)
     assert !is_chunk_in_frustum(0i32, 4i32, cam)
 }
+
+test "world_to_chunk handles positive and negative coordinates" {
+    assert world_to_chunk(0i32) == 0i32
+    assert world_to_chunk(15i32) == 0i32
+    assert world_to_chunk(16i32) == 1i32
+    assert world_to_chunk(-1i32) == -1i32
+    assert world_to_chunk(-16i32) == -1i32
+    assert world_to_chunk(-17i32) == -2i32
+}
+
+test "block_color stays in unit range and top is brighter than bottom" {
+    let top = block_color(BLK_GRASS, 2u8)
+    let bot = block_color(BLK_GRASS, 3u8)
+    assert top.r >= 0.0f32 && top.r <= 1.0f32
+    assert top.g >= 0.0f32 && top.g <= 1.0f32
+    assert top.b >= 0.0f32 && top.b <= 1.0f32
+    assert top.g > bot.g
+}
+
+test "greedy quads have valid dimensions and AO factors" {
+    let m = build_chunk_mesh(ChunkJob { seed: 99u64, cx: 0i32, cz: 0i32 })
+    let i = 0u64
+    let n = m.quads.len()
+    assert n > 0u64
+    while i < n {
+        let q = m.quads[i]
+        assert q.w >= 1.0f32 && q.h >= 1.0f32
+        assert q.ao0 >= 0.5f32 && q.ao0 <= 1.0f32
+        assert q.ao1 >= 0.5f32 && q.ao1 <= 1.0f32
+        assert q.ao2 >= 0.5f32 && q.ao2 <= 1.0f32
+        assert q.ao3 >= 0.5f32 && q.ao3 <= 1.0f32
+        i = i + 1u64
+    }
+}

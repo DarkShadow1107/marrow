@@ -7,3 +7,10 @@ test "audio backend version and device probe" {
         probe_device()?
     }
 }
+
+test "audio tone spec defaults are sensible" {
+    let t = ToneSpec {}
+    assert t.freq_hz == 440.0
+    assert t.duration_ms == 250u32
+    assert t.volume > 0.0f32 && t.volume <= 1.0f32
+}

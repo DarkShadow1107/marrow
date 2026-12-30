@@ -2,6 +2,7 @@ Workspace {
     toolchain: "0.0.28"
     members: [
         "sys/opengl",
+        "sys/vulkan",
         "sys/win32",
         "packages/platform",
         "packages/gfx",
@@ -19,6 +20,7 @@ Workspace {
         "examples/voxel-chunk",
         "examples/node-editor",
         "examples/tray-app",
+        "examples/vulkan-probe",
         "showcase/voxel-architect-lite",
         "showcase/pulse-monitor",
     ]

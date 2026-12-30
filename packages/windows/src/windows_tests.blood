@@ -18,3 +18,20 @@ test "windows single instance guard prevents duplicates" {
         g2.release()
     }
 }
+
+test "windows theme names cover all variants" {
+    assert theme_name(AppTheme.Light) == "Light"
+    assert theme_name(AppTheme.Dark) == "Dark"
+    assert theme_name(AppTheme.HighContrast) == "HighContrast"
+}
+
+test "windows system metrics satisfy physical bounds" {
+    provide { sys.win32.Win32 } {
+        let m = sample_metrics()
+        assert m.ram_total_mb > 0u64
+        assert m.ram_used_mb <= m.ram_total_mb
+        assert m.logical_cores >= 1u32
+        assert m.cpu_pct <= 100u32
+        assert m.ram_pct <= 100u32
+    }
+}

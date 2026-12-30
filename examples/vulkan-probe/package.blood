@@ -1,0 +1,8 @@
+Package {
+    name: "examples.vulkan_probe"
+    entry: "examples.vulkan_probe.main"
+    deps: [
+        Dep { name: "marrow.gfx", allow_ffi: true }
+        Dep { name: "sys.vulkan", allow_ffi: true }
+    ]
+}
