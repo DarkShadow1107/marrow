@@ -1,0 +1,180 @@
+namespace marrow.web_kit
+
+@derive(Copy, Eq)
+pub enum HttpMethod {
+    Get
+    Post
+    Put
+    Patch
+    Delete
+}
+
+pub struct Header {
+    name: str
+    value: str
+}
+
+pub struct Request {
+    method: HttpMethod
+    path: str
+    query: str
+    body: str
+    headers: Vec<Header>
+}
+
+pub struct Response {
+    status: u16
+    content_type: str
+    body: str
+    headers: Vec<Header>
+}
+
+pub struct RouteMatch {
+    matched: bool
+    param_key: str
+    param_val: str
+}
+
+fn ascii_lower_str(s: str) -> str {
+    let out = std.bytes.Bytes.new()
+    let i = 0u64
+    let n = s.len()
+    while i < n {
+        let b = s.byte(i)
+        if b >= 65u8 && b <= 90u8 {
+            out.push_byte(b + 32u8)
+        } else {
+            out.push_byte(b)
+        }
+        i = i + 1u64
+    }
+    try { out.to_str()? } catch { _ => "" }
+}
+
+pub fn header_get(headers: Vec<Header>, name: str) -> str {
+    let target = ascii_lower_str(name)
+    let i = 0u64
+    let n = headers.len()
+    while i < n {
+        if ascii_lower_str(headers[i].name.clone()) == target {
+            return headers[i].value.clone()
+        }
+        i = i + 1u64
+    }
+    ""
+}
+
+fn split_segments(path: str) -> Vec<str> {
+    let segs: Vec<str> = []
+    let n = path.len()
+    let i = 0u64
+    while i < n {
+        while i < n && path.byte(i) == 47u8 {
+            i = i + 1u64
+        }
+        let start = i
+        while i < n && path.byte(i) != 47u8 {
+            i = i + 1u64
+        }
+        if i > start {
+            segs.push(path[start..i].clone())
+        }
+    }
+    segs
+}
+
+pub fn match_route(pattern: str, path: str) -> RouteMatch {
+    let psegs = split_segments(pattern)
+    let rsegs = split_segments(path)
+    if psegs.len() != rsegs.len() {
+        return RouteMatch { matched: false, param_key: "", param_val: "" }
+    }
+    let param_key = ""
+    let param_val = ""
+    let i = 0u64
+    while i < psegs.len() {
+        let ps = psegs[i].clone()
+        let rs = rsegs[i].clone()
+        if ps.starts_with(":") {
+            param_key = ps[1u64..ps.len()].clone()
+            param_val = rs
+        } else if ps != rs {
+            return RouteMatch { matched: false, param_key: "", param_val: "" }
+        }
+        i = i + 1u64
+    }
+    RouteMatch { matched: true, param_key: param_key, param_val: param_val }
+}
+
+pub fn html_response(status: u16, html: str) -> Response {
+    Response {
+        status: status,
+        content_type: "text/html; charset=utf-8",
+        body: html.clone(),
+        headers: [],
+    }
+}
+
+pub fn json_response(status: u16, json: str) -> Response {
+    Response {
+        status: status,
+        content_type: "application/json; charset=utf-8",
+        body: json.clone(),
+        headers: [],
+    }
+}
+
+pub fn text_response(status: u16, text: str) -> Response {
+    Response {
+        status: status,
+        content_type: "text/plain; charset=utf-8",
+        body: text.clone(),
+        headers: [],
+    }
+}
+
+pub fn redirect_response(location: str) -> Response {
+    let hs: Vec<Header> = [Header { name: "Location", value: location.clone() }]
+    Response {
+        status: 303u16,
+        content_type: "text/plain; charset=utf-8",
+        body: "",
+        headers: hs,
+    }
+}
+
+pub fn not_found_response(path: str) -> Response {
+    let safe = escape_html(path)
+    html_response(404u16, "<h1>404 Not Found</h1><p>${safe}</p>")
+}
+
+fn reason_phrase(status: u16) -> str {
+    match status {
+        200u16 => "OK"
+        201u16 => "Created"
+        204u16 => "No Content"
+        303u16 => "See Other"
+        400u16 => "Bad Request"
+        403u16 => "Forbidden"
+        404u16 => "Not Found"
+        429u16 => "Too Many Requests"
+        500u16 => "Internal Server Error"
+        _ => "OK"
+    }
+}
+
+pub fn serialize_http1(res: Response) -> str {
+    let out = std.bytes.Bytes.new()
+    let reason = reason_phrase(res.status)
+    out.push_str("HTTP/1.1 ${res.status} ${reason}\r\n")
+    out.push_str("Content-Type: ${res.content_type}\r\n")
+    out.push_str("Content-Length: ${res.body.len()}\r\n")
+    let i = 0u64
+    while i < res.headers.len() {
+        out.push_str("${res.headers[i].name}: ${res.headers[i].value}\r\n")
+        i = i + 1u64
+    }
+    out.push_str("\r\n")
+    out.push_str(res.body)
+    try { out.to_str()? } catch { _ => "" }
+}

@@ -67,7 +67,7 @@ jobs:
 
       - name: Run pure & software tests
         run: |
-          blood test marrow.platform marrow.audio marrow.gfx marrow.interop marrow.engine marrow.ui_kit marrow.auth tools.bindgen tools.cpp2blood tools.ts2blood tools.packager tools.site examples.sound_player examples.voxel_chunk examples.node_editor sys.win32 sys.vulkan sys.argon2 sys.sodium marrow.windows examples.tray_app examples.vulkan_probe examples.wasm_island showcase.voxel_architect_lite showcase.pulse_monitor showcase.marrow_files showcase.api_desk
+          blood test marrow.platform marrow.audio marrow.gfx marrow.interop marrow.engine marrow.ui_kit marrow.auth marrow.web_kit tools.bindgen tools.cpp2blood tools.ts2blood tools.packager tools.site examples.sound_player examples.voxel_chunk examples.node_editor sys.win32 sys.vulkan sys.argon2 sys.sodium marrow.windows examples.tray_app examples.vulkan_probe examples.wasm_island examples.ssr_app showcase.voxel_architect_lite showcase.pulse_monitor showcase.marrow_files showcase.api_desk
           blood test sys.opengl -k constants
 
       - name: Build smoke checks
@@ -81,6 +81,7 @@ jobs:
           blood build examples.triangle.main -o build/triangle.exe
           blood build examples.tray_app.main -o build/tray-app.exe
           blood build examples.vulkan_probe.main -o build/marrow-vk-probe.exe
+          blood build examples.ssr_app.main -o build/ssr-app.exe
           blood build showcase.voxel_architect_lite.main -o build/VoxelArchitectLite.exe
           blood build showcase.pulse_monitor.main -o build/MarrowPulse.exe
           blood build showcase.marrow_files.main -o build/MarrowFiles.exe
@@ -94,6 +95,7 @@ jobs:
           .\build\tray-app.exe
           .\build\marrow-vk-probe.exe
           .\build\marrow-ts2blood.exe tools/ts2blood/fixtures/orders.controller.ts --report
+          .\build\ssr-app.exe
           .\build\marrow-site.exe
           .\build\marrow-pack.exe showcase/pulse-monitor/marrow-pack.json --out build/pack-smoke
           if (-not (Test-Path build/pack-smoke/AppxManifest.xml)) { throw "Missing AppxManifest.xml" }

@@ -1,0 +1,7 @@
+Package {
+    name: "examples.ssr_app"
+    entry: "examples.ssr_app.main"
+    deps: [
+        Dep { name: "marrow.web_kit" }
+    ]
+}

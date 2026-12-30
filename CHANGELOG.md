@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [0.2.6] - 2026-12-31
+
+### Added (Phase 14 — `packages/web-kit` SSR Layer & `examples/ssr-app`)
+
+- **`packages/web-kit` (`marrow.web_kit`)**: Pure-Blood (`caps: []`, zero `std.Unsafe`, zero Node.js) SSR toolkit featuring HTML/attribute escaping, document layouts, progressive WASM islands (`render_island`), static & `:param` route matching, HTTP/1.1 response serialization, `HttpOnly`/`Secure`/`SameSite` cookie helpers, constant-time `ct_eq` CSRF verification (header or `_csrf` form field + same-origin check), CSP/security headers, and `guard_action` form-action helpers.
+- **`examples/ssr-app`**: Zero-Node.js SSR demo wiring `/`, `/catalog/:slug` (XSS-escaped), `/actions/cart-add` (CSRF `403` reject / `303` redirect accept), and a progressive `marrow-island.wasm` placeholder.
+- **Workspace & CI**: Expanded to **31 lean Blood workspace members**; added `marrow.web_kit` and `examples.ssr_app` to `ci.yml`, `linux-ci.yml`, `security-audit.yml` (including zero-`std.Unsafe` and E2E CSRF checks), and `release.yml`.
+
 ## [0.2.5] - 2026-12-31
 
 ### Added (Phase 13 — `tools/ts2blood`, Audited Crypto/Auth Bridge & Caddy Template)

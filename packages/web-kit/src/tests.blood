@@ -1,0 +1,118 @@
+namespace marrow.web_kit
+
+test "escape_html and escape_attr neutralize special characters" {
+    let raw = "<script>alert(\"x&'y'\")</script>"
+    let esc = escape_html(raw)
+    assert !esc.contains("<script>")
+    assert esc.contains("&lt;script&gt;")
+    assert esc.contains("&amp;")
+    assert esc.contains("&quot;")
+    assert esc.contains("&#39;")
+}
+
+test "render_layout and render_island emit valid progressive HTML" {
+    let island = render_island(WasmIsland {
+        id: "beat-island",
+        module_url: "/assets/marrow-island.wasm",
+        props_json: "{\"bpm\":120}",
+        fallback_html: "<p>Beat</p>",
+    })
+    assert island.contains("data-marrow-island=\"/assets/marrow-island.wasm\"")
+    assert island.contains("<p>Beat</p>")
+
+    let page = render_layout(LayoutProps {
+        title: "Marrow <SSR>",
+        description: "Zero Node.js",
+        lang: "en",
+        stylesheet_href: "/style.css",
+        body_html: island,
+        island_wasm_url: "/assets/marrow-island.wasm",
+    })
+    assert page.contains("<!doctype html>")
+    assert page.contains("Marrow &lt;SSR&gt;")
+    assert page.contains("WebAssembly.instantiate")
+}
+
+test "match_route matches static and dynamic param segments" {
+    let m1 = match_route("/catalog", "/catalog")
+    assert m1.matched
+    assert m1.param_key == ""
+
+    let m2 = match_route("/catalog/:slug", "/catalog/espresso")
+    assert m2.matched
+    assert m2.param_key == "slug"
+    assert m2.param_val == "espresso"
+
+    let m3 = match_route("/catalog/:slug", "/other/espresso")
+    assert !m3.matched
+}
+
+test "cookie formatting parsing and constant-time equality" {
+    let c = format_set_cookie("sid", "abc123", default_session_cookie_options())
+    assert c.contains("sid=abc123")
+    assert c.contains("HttpOnly")
+    assert c.contains("Secure")
+    assert c.contains("SameSite=Lax")
+    assert parse_cookie("foo=bar; sid=abc123; theme=dark", "sid") == "abc123"
+    assert parse_cookie("foo=bar", "sid") == ""
+    assert ct_eq("secret-token", "secret-token")
+    assert !ct_eq("secret-token", "secret-tokeN")
+    assert !ct_eq("short", "longer")
+}
+
+test "verify_csrf and guard_action enforce token and same-origin checks" {
+    let get_req = Request { method: HttpMethod.Get, path: "/", query: "", body: "", headers: [] }
+    assert verify_csrf(get_req, "tok123")
+
+    let missing_post = Request { method: HttpMethod.Post, path: "/actions/cart", query: "", body: "sku=espresso", headers: [] }
+    assert !verify_csrf(missing_post, "tok123")
+    assert guard_action(missing_post, "tok123").status == 403u16
+
+    let hdr_post = Request {
+        method: HttpMethod.Post,
+        path: "/actions/cart",
+        query: "",
+        body: "sku=espresso",
+        headers: [
+            Header { name: "Host", value: "example.com" },
+            Header { name: "Origin", value: "https://example.com" },
+            Header { name: "X-CSRF-Token", value: "tok123" },
+        ],
+    }
+    assert verify_csrf(hdr_post, "tok123")
+    assert guard_action(hdr_post, "tok123").ok
+
+    let bad_origin = Request {
+        method: HttpMethod.Post,
+        path: "/actions/cart",
+        query: "",
+        body: "_csrf=tok123&sku=espresso",
+        headers: [
+            Header { name: "Host", value: "example.com" },
+            Header { name: "Origin", value: "https://evil.example" },
+        ],
+    }
+    assert !verify_csrf(bad_origin, "tok123")
+
+    let form_post = Request {
+        method: HttpMethod.Post,
+        path: "/actions/cart",
+        query: "",
+        body: "_csrf=tok123&sku=house+blend",
+        headers: [],
+    }
+    assert verify_csrf(form_post, "tok123")
+    let fields = parse_form_urlencoded("sku=house+blend&_csrf=tok123")
+    assert form_get(fields, "sku") == "house blend"
+}
+
+test "serialize_http1 and apply_security_headers emit complete response" {
+    let res = html_response(200u16, "<p>ok</p>")
+    apply_security_headers(mut res)
+    let raw = serialize_http1(res)
+    assert raw.starts_with("HTTP/1.1 200 OK\r\n")
+    assert raw.contains("X-Content-Type-Options: nosniff\r\n")
+    assert raw.contains("X-Frame-Options: DENY\r\n")
+    assert raw.contains("Content-Length: 9\r\n")
+    assert raw.ends_with("\r\n\r\n<p>ok</p>")
+}

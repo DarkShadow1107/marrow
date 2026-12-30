@@ -1,0 +1,87 @@
+namespace marrow.web_kit
+
+pub struct FormField {
+    key: str
+    value: str
+}
+
+fn decode_plus(s: str) -> str {
+    let out = std.bytes.Bytes.new()
+    let i = 0u64
+    let n = s.len()
+    while i < n {
+        let b = s.byte(i)
+        if b == 43u8 {
+            out.push_byte(32u8)
+        } else {
+            out.push_byte(b)
+        }
+        i = i + 1u64
+    }
+    try { out.to_str()? } catch { _ => "" }
+}
+
+pub fn parse_form_urlencoded(body: str) -> Vec<FormField> {
+    let fields: Vec<FormField> = []
+    let n = body.len()
+    let i = 0u64
+    while i < n {
+        let start = i
+        while i < n && body.byte(i) != 38u8 {
+            i = i + 1u64
+        }
+        let pair = body[start..i].clone()
+        if pair.len() > 0u64 {
+            let eq = 0u64
+            while eq < pair.len() && pair.byte(eq) != 61u8 {
+                eq = eq + 1u64
+            }
+            if eq > 0u64 && eq < pair.len() {
+                fields.push(FormField {
+                    key: decode_plus(pair[0u64..eq].clone()),
+                    value: decode_plus(pair[eq + 1u64..pair.len()].clone()),
+                })
+            }
+        }
+        if i < n {
+            i = i + 1u64
+        }
+    }
+    fields
+}
+
+pub fn form_get(fields: Vec<FormField>, key: str) -> str {
+    let i = 0u64
+    let n = fields.len()
+    while i < n {
+        if fields[i].key == key {
+            return fields[i].value.clone()
+        }
+        i = i + 1u64
+    }
+    ""
+}
+
+pub struct ActionResult {
+    ok: bool
+    status: u16
+    message: str
+    redirect_to: str
+}
+
+pub fn guard_action(req: Request, expected_csrf: str) -> ActionResult {
+    if !verify_csrf(req, expected_csrf) {
+        return ActionResult {
+            ok: false,
+            status: 403u16,
+            message: "Invalid or missing CSRF token",
+            redirect_to: "",
+        }
+    }
+    ActionResult {
+        ok: true,
+        status: 200u16,
+        message: "ok",
+        redirect_to: "",
+    }
+}
