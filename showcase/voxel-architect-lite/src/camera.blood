@@ -1,0 +1,32 @@
+namespace showcase.voxel_architect_lite
+
+@derive(Copy)
+pub struct FlyCamera {
+    x: f32 = 32.0f32
+    y: f32 = 22.0f32
+    z: f32 = 52.0f32
+    yaw: f32 = 0.0f32
+    pitch: f32 = -22.0f32
+    speed: f32 = 16.0f32
+}
+
+pub fn FlyCamera.look(mut c: FlyCamera, dx: f32, dy: f32) {
+    c.yaw = c.yaw - dx * 0.18f32
+    c.pitch = std.num.clamp<f32>(c.pitch - dy * 0.18f32, -85.0f32, 85.0f32)
+}
+
+pub fn FlyCamera.move_local(mut c: FlyCamera, forward: f32, right: f32, up: f32, dt: f32) {
+    let pi = 3.14159265f32
+    let rad = c.yaw * (pi / 180.0f32)
+    let sin_y = std.f32.sin(rad)
+    let cos_y = std.f32.cos(rad)
+    let step = c.speed * dt
+    // Forward direction at yaw=0 points along -Z
+    let fx = -sin_y
+    let fz = -cos_y
+    let rx = cos_y
+    let rz = -sin_y
+    c.x = c.x + (fx * forward + rx * right) * step
+    c.z = c.z + (fz * forward + rz * right) * step
+    c.y = c.y + up * step
+}

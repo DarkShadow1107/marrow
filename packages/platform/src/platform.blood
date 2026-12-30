@@ -87,6 +87,33 @@ pub fn framebuffer_size(w: WindowHandle) -> Size needs { sys.glfw.Glfw } {
     }
 }
 
+pub const KEY_SPACE: i32 = sys.glfw.KEY_SPACE
+pub const KEY_W: i32 = sys.glfw.KEY_W
+pub const KEY_A: i32 = sys.glfw.KEY_A
+pub const KEY_S: i32 = sys.glfw.KEY_S
+pub const KEY_D: i32 = sys.glfw.KEY_D
+pub const KEY_R: i32 = sys.glfw.KEY_R
+pub const KEY_ESC: i32 = sys.glfw.KEY_ESCAPE
+pub const KEY_TAB: i32 = sys.glfw.KEY_TAB
+pub const KEY_SHIFT: i32 = sys.glfw.KEY_LEFT_SHIFT
+
 pub fn time_sec() -> f64 needs { sys.glfw.Glfw } {
     sys.glfw.Glfw.get_time()
+}
+
+pub fn is_key_down(w: WindowHandle, key: i32) -> bool needs { sys.glfw.Glfw } {
+    sys.glfw.Glfw.get_key(w.raw, key) == sys.glfw.GLFW_PRESS
+}
+
+pub fn set_cursor_locked(w: WindowHandle, locked: bool) needs { sys.glfw.Glfw } {
+    let flag = if locked { 1i32 } else { 0i32 }
+    sys.glfw.Glfw.set_cursor_locked(w.raw, flag)
+}
+
+pub fn cursor_x(w: WindowHandle) -> f64 needs { sys.glfw.Glfw } {
+    sys.glfw.Glfw.get_cursor_x(w.raw)
+}
+
+pub fn cursor_y(w: WindowHandle) -> f64 needs { sys.glfw.Glfw } {
+    sys.glfw.Glfw.get_cursor_y(w.raw)
 }

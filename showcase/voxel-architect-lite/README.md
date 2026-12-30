@@ -1,26 +1,31 @@
-# `voxel-architect-lite` — Flagship Showcase
+# `voxel-architect-lite` — Playable 3D Minecraft-Style Voxel World
 
-**Status:** Phase 7 — v0.1 implemented (100 % Blood app code on top of Marrow, zero `std.Unsafe`).
+**Status:** Phase 7 — v0.2 playable 3D world written **100 % in Blood** on top of Marrow (zero `std.Unsafe` in app code).
 
-`voxel-architect-lite` is the end-to-end integration app proving Marrow works together on Windows. It exercises every layer of the toolkit in one binary:
+## What it does
 
-| Layer | How it is used |
+- Generates a **4×4 grid of 16×24×16 voxel chunks** (`64×64` blocks) in parallel across CPU threads via `std.tasks.PoolTasks`.
+- Smooth value-noise terrain across **6 biomes** (`Polar`, `Desert`, `Forest`, `Mountains`, `Volcano`, `Plains`) with water/lava basins, snow peaks, procedural trees, and desert cacti.
+- Face-culled 3D rendering with OpenGL depth testing, backface culling, directional face shading, and a cycling day/night sky.
+- Exercises every Marrow layer: `marrow.platform` (`sys.glfw`), `marrow.gfx` (`sys.opengl`), `marrow.audio` (`sys.miniaudio`), `marrow.engine`, `marrow.ui_kit`, `marrow.windows` (`sys.win32`), and `tools/packager`.
+
+## Controls
+
+| Key / Input | Action |
 |---|---|
-| `marrow.platform` (`sys.glfw`) | Window creation, swap interval, framebuffer size, event loop |
-| `marrow.gfx` (`sys.opengl`) | Viewport, clear, 2D peak draw, `check_error()` |
-| `marrow.audio` (`sys.miniaudio`) | Audio backend version probe (`0.11.23`) |
-| `marrow.engine` | `World` ECS (3 mob entities), `FixedStepper`, parallel chunk generation (`std.tasks.PoolTasks`) |
-| `marrow.ui_kit` | Docked 75/25 viewport/inspector split, `InspectorModel`, 4-node Mob AI `NodeGraph` |
-| `marrow.windows` (`sys.win32`) | System DPI query, dark/light/High Contrast detection, single-instance guard |
-| `tools/packager` (`marrow-pack`) | Generates `app.manifest`, MSIX `AppxManifest.xml`, and `winget.yaml` from `marrow-pack.json` |
-| Voxel-Sim parity | Seeded 16×16×16 chunks, 6 biomes, face culling, and `RlePair` compression matching `Compression.hpp` |
+| `W` / `A` / `S` / `D` | Fly forward / left / back / right |
+| `Space` / `Left Shift` | Fly up / down |
+| Mouse | Look around |
+| `Tab` | Toggle cursor lock |
+| `R` | Regenerate world with a new seed |
+| `Esc` | Quit |
 
 ## Build & run
 
 ```powershell
 blood build showcase.voxel_architect_lite.main -o build/VoxelArchitectLite.exe
-.\build\VoxelArchitectLite.exe --headless
 .\build\VoxelArchitectLite.exe
+.\build\VoxelArchitectLite.exe --headless
 ```
 
 ## Package Windows manifests
@@ -28,5 +33,3 @@ blood build showcase.voxel_architect_lite.main -o build/VoxelArchitectLite.exe
 ```powershell
 .\build\marrow-pack.exe showcase/voxel-architect-lite/marrow-pack.json --out build/showcase-pack
 ```
-
-See [PLAN.md §5](../../PLAN.md#5-showcase-project--proof-the-toolkit-works).

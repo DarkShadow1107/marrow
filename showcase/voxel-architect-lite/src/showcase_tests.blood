@@ -41,10 +41,26 @@ test "seeded chunk generation is deterministic and parallel" {
             assert a[i].solid_voxels == b[i].solid_voxels
             assert a[i].visible_faces == b[i].visible_faces
             assert a[i].rle_pairs == b[i].rle_pairs
-            assert a[i].rle_pairs < 4096u64
+            assert a[i].visible_faces > 0u64
             i = i + 1u64
         }
     }
+}
+
+test "build_chunk_mesh emits face-culled 3d quads" {
+    let m = build_chunk_mesh(ChunkJob { seed: 1337u64, cx: 0i32, cz: 0i32 })
+    assert m.quads.len() == m.summary.visible_faces
+    assert m.quads.len() > 0u64
+    assert m.quads.len() < m.summary.solid_voxels * 6u64
+}
+
+test "fly camera clamps pitch and moves forward" {
+    let cam = FlyCamera {}
+    let z0 = cam.z
+    cam.look(0.0f32, -10000.0f32)
+    assert cam.pitch <= 85.0f32
+    cam.move_local(1.0f32, 0.0f32, 0.0f32, 0.5f32)
+    assert cam.z < z0
 }
 
 test "editor state wires docking, inspector, and mob ai graph" {

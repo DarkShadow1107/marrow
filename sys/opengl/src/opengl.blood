@@ -3,6 +3,13 @@ namespace sys.opengl
 pub const GL_COLOR_BUFFER_BIT: u32 = 0x00004000u32
 pub const GL_DEPTH_BUFFER_BIT: u32 = 0x00000100u32
 pub const GL_TRIANGLES: u32 = 0x0004u32
+pub const GL_QUADS: u32 = 0x0007u32
+pub const GL_DEPTH_TEST: u32 = 0x0B71u32
+pub const GL_CULL_FACE: u32 = 0x0B44u32
+pub const GL_LEQUAL: u32 = 0x0203u32
+pub const GL_BACK: u32 = 0x0405u32
+pub const GL_MODELVIEW: u32 = 0x1700u32
+pub const GL_PROJECTION: u32 = 0x1701u32
 pub const GL_NO_ERROR: u32 = 0u32
 pub const GL_VENDOR: u32 = 0x1F00u32
 pub const GL_RENDERER: u32 = 0x1F01u32
@@ -18,6 +25,16 @@ pub extern service Gl {
     fn end() = "glEnd"
     fn color3f(r: f32, g: f32, b: f32) = "glColor3f"
     fn vertex2f(x: f32, y: f32) = "glVertex2f"
+    fn vertex3f(x: f32, y: f32, z: f32) = "glVertex3f"
+    fn enable(cap: u32) = "glEnable"
+    fn disable(cap: u32) = "glDisable"
+    fn depth_func(func: u32) = "glDepthFunc"
+    fn cull_face(mode: u32) = "glCullFace"
+    fn matrix_mode(mode: u32) = "glMatrixMode"
+    fn load_identity() = "glLoadIdentity"
+    fn frustum(left: f64, right: f64, bottom: f64, top: f64, z_near: f64, z_far: f64) = "glFrustum"
+    fn rotatef(angle: f32, x: f32, y: f32, z: f32) = "glRotatef"
+    fn translatef(x: f32, y: f32, z: f32) = "glTranslatef"
     fn flush() = "glFlush"
     fn finish() = "glFinish"
 }

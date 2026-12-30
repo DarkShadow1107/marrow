@@ -106,3 +106,34 @@ int32_t marrow_glfw_get_framebuffer_height(uint64_t win) {
 double marrow_glfw_get_time(void) {
     return glfwGetTime();
 }
+
+int32_t marrow_glfw_get_key(uint64_t win, int32_t key) {
+    if (win == 0) {
+        return 0;
+    }
+    return (int32_t)glfwGetKey((GLFWwindow*)(uintptr_t)win, key);
+}
+
+void marrow_glfw_set_cursor_locked(uint64_t win, int32_t locked) {
+    if (win != 0) {
+        glfwSetInputMode((GLFWwindow*)(uintptr_t)win, GLFW_CURSOR, locked ? GLFW_CURSOR_DISABLED : GLFW_CURSOR_NORMAL);
+    }
+}
+
+double marrow_glfw_get_cursor_x(uint64_t win) {
+    double x = 0.0;
+    double y = 0.0;
+    if (win != 0) {
+        glfwGetCursorPos((GLFWwindow*)(uintptr_t)win, &x, &y);
+    }
+    return x;
+}
+
+double marrow_glfw_get_cursor_y(uint64_t win) {
+    double x = 0.0;
+    double y = 0.0;
+    if (win != 0) {
+        glfwGetCursorPos((GLFWwindow*)(uintptr_t)win, &x, &y);
+    }
+    return y;
+}

@@ -2,10 +2,21 @@ namespace sys.glfw
 
 pub const GLFW_FALSE: i32 = 0i32
 pub const GLFW_TRUE: i32 = 1i32
+pub const GLFW_PRESS: i32 = 1i32
 pub const GLFW_RESIZABLE: i32 = 0x00020003i32
 pub const GLFW_VISIBLE: i32 = 0x00020004i32
 pub const GLFW_CONTEXT_VERSION_MAJOR: i32 = 0x00022002i32
 pub const GLFW_CONTEXT_VERSION_MINOR: i32 = 0x00022003i32
+
+pub const KEY_SPACE: i32 = 32i32
+pub const KEY_W: i32 = 87i32
+pub const KEY_A: i32 = 65i32
+pub const KEY_S: i32 = 83i32
+pub const KEY_D: i32 = 68i32
+pub const KEY_R: i32 = 82i32
+pub const KEY_ESCAPE: i32 = 256i32
+pub const KEY_TAB: i32 = 258i32
+pub const KEY_LEFT_SHIFT: i32 = 340i32
 
 pub extern service Glfw {
     fn version_major() -> u32 = "marrow_glfw_version_major"
@@ -25,6 +36,10 @@ pub extern service Glfw {
     fn get_framebuffer_width(win: u64) -> i32 = "marrow_glfw_get_framebuffer_width"
     fn get_framebuffer_height(win: u64) -> i32 = "marrow_glfw_get_framebuffer_height"
     fn get_time() -> f64 = "marrow_glfw_get_time"
+    fn get_key(win: u64, key: i32) -> i32 = "marrow_glfw_get_key"
+    fn set_cursor_locked(win: u64, locked: i32) = "marrow_glfw_set_cursor_locked"
+    fn get_cursor_x(win: u64) -> f64 = "marrow_glfw_get_cursor_x"
+    fn get_cursor_y(win: u64) -> f64 = "marrow_glfw_get_cursor_y"
 }
 
 pub fn version_string() -> str needs { Glfw } {

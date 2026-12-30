@@ -1,14 +1,63 @@
 namespace showcase.voxel_architect_lite
 
-fn render_scene(w: i32, h: i32, tick: u64) needs { sys.opengl.Gl } {
-    marrow.gfx.set_viewport(0i32, 0i32, w, h)
-    let pulse = (tick % 60u64).to_f32() / 60.0f32
-    marrow.gfx.clear(marrow.gfx.Color.rgb(0.08f32 + pulse * 0.05f32, 0.12f32 + pulse * 0.08f32, 0.20f32 + pulse * 0.12f32))
+fn draw_chunk_mesh(mesh: ChunkMesh) needs { sys.opengl.Gl } {
+    marrow.gfx.begin_quads()
+    for q in mesh.quads {
+        let x0 = q.x
+        let y0 = q.y
+        let z0 = q.z
+        let x1 = x0 + 1.0f32
+        let y1 = y0 + 1.0f32
+        let z1 = z0 + 1.0f32
+        let col = block_color(q.block_type, q.dir)
+        match q.dir {
+            // +X
+            0u8 => marrow.gfx.emit_quad_3d(x1, y0, z1, x1, y0, z0, x1, y1, z0, x1, y1, z1, col)
+            // -X
+            1u8 => marrow.gfx.emit_quad_3d(x0, y0, z0, x0, y0, z1, x0, y1, z1, x0, y1, z0, col)
+            // +Y (top)
+            2u8 => marrow.gfx.emit_quad_3d(x0, y1, z1, x1, y1, z1, x1, y1, z0, x0, y1, z0, col)
+            // -Y (bottom)
+            3u8 => marrow.gfx.emit_quad_3d(x0, y0, z0, x1, y0, z0, x1, y0, z1, x0, y0, z1, col)
+            // +Z
+            4u8 => marrow.gfx.emit_quad_3d(x0, y0, z1, x1, y0, z1, x1, y1, z1, x0, y1, z1, col)
+            // -Z
+            _ => marrow.gfx.emit_quad_3d(x1, y0, z0, x0, y0, z0, x0, y1, z0, x1, y1, z0, col)
+        }
+    }
+    marrow.gfx.end_quads()
+}
 
-    let a = marrow.gfx.Vertex2D { x: -0.75f32, y: -0.55f32, color: marrow.gfx.Color.rgb(0.24f32, 0.56f32, 0.30f32) }
-    let b = marrow.gfx.Vertex2D { x: 0.75f32, y: -0.55f32, color: marrow.gfx.Color.rgb(0.18f32, 0.42f32, 0.26f32) }
-    let c = marrow.gfx.Vertex2D { x: 0.0f32, y: 0.55f32, color: marrow.gfx.Color.rgb(0.88f32, 0.92f32, 0.96f32) }
-    marrow.gfx.draw_triangle_2d(a, b, c)
+fn build_world_meshes(seed: u64) -> Vec<ChunkMesh> needs { std.tasks.Tasks } {
+    let jobs: Vec<ChunkJob> = Vec.new()
+    let cx = 0i32
+    while cx < 4i32 {
+        let cz = 0i32
+        while cz < 4i32 {
+            jobs.push(ChunkJob { seed: seed, cx: cx, cz: cz })
+            cz = cz + 1i32
+        }
+        cx = cx + 1i32
+    }
+    std.tasks.par_map(jobs, build_chunk_mesh)
+}
+
+fn render_world(w: i32, h: i32, cam: FlyCamera, meshes: Vec<ChunkMesh>, tick: u64) needs { sys.opengl.Gl } {
+    let aspect = if h > 0i32 { w.to_f64() / h.to_f64() } else { 16.0 / 9.0 }
+    marrow.gfx.set_viewport(0i32, 0i32, w, h)
+    // Gentle day sky gradient cycling over time
+    let cycle = 0.5f32 + 0.5f32 * std.f32.sin(tick.to_f32() * 0.002f32)
+    let sky = marrow.gfx.Color.rgb(
+        0.16f32 + cycle * 0.32f32,
+        0.24f32 + cycle * 0.44f32,
+        0.40f32 + cycle * 0.50f32,
+    )
+    marrow.gfx.clear_3d(sky)
+    marrow.gfx.set_perspective(70.0, aspect, 0.1, 200.0)
+    marrow.gfx.set_camera(cam.x, cam.y, cam.z, cam.yaw, cam.pitch)
+    for m in meshes {
+        draw_chunk_mesh(m)
+    }
 }
 
 pub fn main() fails { std.sys.IoError, marrow.platform.PlatformError, marrow.gfx.GfxError, marrow.windows.Win32Error } {
@@ -32,24 +81,14 @@ pub fn main() fails { std.sys.IoError, marrow.platform.PlatformError, marrow.gfx
                             defer guard.release()
 
                             let seed = 1337u64
-                            let jobs: Vec<ChunkJob> = Vec.new()
-                            let cx = 0i32
-                            while cx < 4i32 {
-                                let cz = 0i32
-                                while cz < 4i32 {
-                                    jobs.push(ChunkJob { seed: seed, cx: cx, cz: cz })
-                                    cz = cz + 1i32
-                                }
-                                cx = cx + 1i32
-                            }
-                            let summaries = std.tasks.par_map(jobs, generate_chunk)
+                            let meshes = build_world_meshes(seed)
                             let total_solid = 0u64
                             let total_faces = 0u64
                             let total_rle = 0u64
-                            for s in summaries {
-                                total_solid = total_solid + s.solid_voxels
-                                total_faces = total_faces + s.visible_faces
-                                total_rle = total_rle + s.rle_pairs
+                            for m in meshes {
+                                total_solid = total_solid + m.summary.solid_voxels
+                                total_faces = total_faces + m.summary.visible_faces
+                                total_rle = total_rle + m.summary.rle_pairs
                             }
 
                             let ecs = marrow.engine.World.new()
@@ -64,33 +103,89 @@ pub fn main() fails { std.sys.IoError, marrow.platform.PlatformError, marrow.gfx
                             defer marrow.platform.shutdown()
 
                             let win = marrow.platform.open_window(marrow.platform.WindowConfig {
-                                title: "Voxel-Sim Architect Lite (Blood + Marrow)",
+                                title: "Voxel-Sim Architect Lite — 3D World (WASD + Mouse, Space/Shift, R=Seed, Tab=Cursor, Esc=Quit)",
                                 width: 1280i32,
                                 height: 720i32,
                                 visible: !headless,
                             })?
                             defer marrow.platform.close_window(win)
 
+                            marrow.gfx.enable_3d()
+                            let cam = FlyCamera {}
+
                             if headless {
                                 let i = 0i32
                                 while i < 3i32 {
                                     let _steps = stepper.step(0.0166667)
                                     let sz = marrow.platform.framebuffer_size(win)
-                                    render_scene(sz.width, sz.height, stepper.tick)
+                                    render_world(sz.width, sz.height, cam, meshes, stepper.tick)
                                     marrow.platform.swap_buffers(win)
                                     marrow.platform.poll_events()
                                     i = i + 1i32
                                 }
                                 marrow.gfx.finish()
                                 marrow.gfx.check_error()?
-                                std.sys.Stdio.write_out("voxel-architect-lite: chunks=${summaries.len()} solid=${total_solid} faces=${total_faces} rle=${total_rle} mobs=${ecs.alive_count()} nodes=${editor.ai_graph.node_count()} audio=${audio_ver} dpi=${dpi} theme=${theme} gl=ok\n")?
+                                std.sys.Stdio.write_out("voxel-architect-lite: 3d chunks=${meshes.len()} solid=${total_solid} quads=${total_faces} rle=${total_rle} mobs=${ecs.alive_count()} nodes=${editor.ai_graph.node_count()} audio=${audio_ver} dpi=${dpi} theme=${theme} gl=ok\n")?
                                 return
                             }
 
+                            let cursor_locked = true
+                            marrow.platform.set_cursor_locked(win, true)
+                            let last_cx = marrow.platform.cursor_x(win)
+                            let last_cy = marrow.platform.cursor_y(win)
+                            let last_t = marrow.platform.time_sec()
+                            let prev_tab = false
+                            let prev_r = false
+
                             while !marrow.platform.should_close(win) {
-                                let _steps = stepper.step(0.0166667)
+                                let now = marrow.platform.time_sec()
+                                let dt = std.num.clamp<f64>(now - last_t, 0.0, 0.1).to_f32()
+                                last_t = now
+
+                                if marrow.platform.is_key_down(win, marrow.platform.KEY_ESC) {
+                                    marrow.platform.request_close(win)
+                                }
+
+                                let tab_down = marrow.platform.is_key_down(win, marrow.platform.KEY_TAB)
+                                if tab_down && !prev_tab {
+                                    cursor_locked = !cursor_locked
+                                    marrow.platform.set_cursor_locked(win, cursor_locked)
+                                    last_cx = marrow.platform.cursor_x(win)
+                                    last_cy = marrow.platform.cursor_y(win)
+                                }
+                                prev_tab = tab_down
+
+                                let r_down = marrow.platform.is_key_down(win, marrow.platform.KEY_R)
+                                if r_down && !prev_r {
+                                    seed = seed + 17u64
+                                    meshes = build_world_meshes(seed)
+                                }
+                                prev_r = r_down
+
+                                let cx_now = marrow.platform.cursor_x(win)
+                                let cy_now = marrow.platform.cursor_y(win)
+                                if cursor_locked {
+                                    let dx = (cx_now - last_cx).to_f32()
+                                    let dy = (cy_now - last_cy).to_f32()
+                                    cam.look(dx, dy)
+                                }
+                                last_cx = cx_now
+                                last_cy = cy_now
+
+                                let fwd = 0.0f32
+                                if marrow.platform.is_key_down(win, marrow.platform.KEY_W) { fwd = fwd + 1.0f32 }
+                                if marrow.platform.is_key_down(win, marrow.platform.KEY_S) { fwd = fwd - 1.0f32 }
+                                let right = 0.0f32
+                                if marrow.platform.is_key_down(win, marrow.platform.KEY_D) { right = right + 1.0f32 }
+                                if marrow.platform.is_key_down(win, marrow.platform.KEY_A) { right = right - 1.0f32 }
+                                let up = 0.0f32
+                                if marrow.platform.is_key_down(win, marrow.platform.KEY_SPACE) { up = up + 1.0f32 }
+                                if marrow.platform.is_key_down(win, marrow.platform.KEY_SHIFT) { up = up - 1.0f32 }
+                                cam.move_local(fwd, right, up, dt)
+
+                                let _steps = stepper.step(dt.to_f64())
                                 let sz = marrow.platform.framebuffer_size(win)
-                                render_scene(sz.width, sz.height, stepper.tick)
+                                render_world(sz.width, sz.height, cam, meshes, stepper.tick)
                                 marrow.platform.swap_buffers(win)
                                 marrow.platform.poll_events()
                             }
