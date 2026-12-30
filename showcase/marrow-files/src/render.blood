@@ -1,0 +1,155 @@
+namespace showcase.marrow_files
+
+fn draw_rect(x0: f32, y0: f32, x1: f32, y1: f32, col: marrow.gfx.Color) needs { sys.opengl.Gl } {
+    marrow.gfx.emit_quad_3d(x0, y0, 0.0f32, x1, y0, 0.0f32, x1, y1, 0.0f32, x0, y1, 0.0f32, col)
+}
+
+fn px_to_ndc_x(px: f32, w: i32) -> f32 {
+    if w <= 0i32 { return 0.0f32 }
+    (px / w.to_f32()) * 2.0f32 - 1.0f32
+}
+
+fn px_to_ndc_y(py: f32, h: i32) -> f32 {
+    if h <= 0i32 { return 0.0f32 }
+    1.0f32 - (py / h.to_f32()) * 2.0f32
+}
+
+fn draw_rect_px(w: i32, h: i32, x: f32, y: f32, rw: f32, rh: f32, col: marrow.gfx.Color) needs { sys.opengl.Gl } {
+    let x0 = px_to_ndc_x(x, w)
+    let x1 = px_to_ndc_x(x + rw, w)
+    let y1 = px_to_ndc_y(y, h)
+    let y0 = px_to_ndc_y(y + rh, h)
+    draw_rect(x0, y0, x1, y1, col)
+}
+
+fn draw_border_px(w: i32, h: i32, x: f32, y: f32, rw: f32, rh: f32, t: f32, col: marrow.gfx.Color) needs { sys.opengl.Gl } {
+    draw_rect_px(w, h, x, y, rw, t, col)
+    draw_rect_px(w, h, x, y + rh - t, rw, t, col)
+    draw_rect_px(w, h, x, y, t, rh, col)
+    draw_rect_px(w, h, x + rw - t, y, t, rh, col)
+}
+
+pub fn render_explorer(
+    w: i32,
+    h: i32,
+    current_path: str,
+    entries: Vec<FileEntry>,
+    bookmarks: Vec<RemoteBookmark>,
+    selected_idx: u64,
+    dpapi_ok: bool,
+) needs { sys.opengl.Gl } {
+    marrow.gfx.set_viewport(0i32, 0i32, w, h)
+    let bg = marrow.gfx.Color.rgb(0.055f32, 0.063f32, 0.086f32)
+    marrow.gfx.clear(bg)
+
+    let fw = w.to_f32()
+    let fh = h.to_f32()
+    let header_bg = marrow.gfx.Color.rgb(0.082f32, 0.092f32, 0.125f32)
+    let side_bg = marrow.gfx.Color.rgb(0.072f32, 0.080f32, 0.110f32)
+    let card_bg = marrow.gfx.Color.rgb(0.090f32, 0.100f32, 0.135f32)
+    let row_sel = marrow.gfx.Color.rgb(0.180f32, 0.110f32, 0.135f32)
+    let row_alt = marrow.gfx.Color.rgb(0.078f32, 0.088f32, 0.118f32)
+    let border_col = marrow.gfx.Color.rgb(0.185f32, 0.205f32, 0.260f32)
+
+    let crimson = marrow.gfx.Color.rgb(0.950f32, 0.300f32, 0.355f32)
+    let emerald = marrow.gfx.Color.rgb(0.240f32, 0.820f32, 0.500f32)
+    let amber = marrow.gfx.Color.rgb(0.960f32, 0.720f32, 0.260f32)
+    let cyan = marrow.gfx.Color.rgb(0.380f32, 0.760f32, 0.980f32)
+    let fg = marrow.gfx.Color.rgb(0.945f32, 0.955f32, 0.975f32)
+    let muted = marrow.gfx.Color.rgb(0.590f32, 0.625f32, 0.700f32)
+
+    let root = marrow.ui_kit.Rect { x: 0.0f32, y: 0.0f32, w: fw, h: fh }
+    let (hdr_r, below) = marrow.ui_kit.split_rect(root, .Vertical, 0.095f32)
+    let (body_r, ftr_r) = marrow.ui_kit.split_rect(below, .Vertical, 0.92f32)
+    let (side_r, main_r) = marrow.ui_kit.split_rect(body_r, .Horizontal, 0.275f32)
+
+    marrow.gfx.begin_quads()
+
+    // Header + Footer
+    draw_rect_px(w, h, hdr_r.x, hdr_r.y, hdr_r.w, hdr_r.h, header_bg)
+    draw_rect_px(w, h, 0.0f32, hdr_r.h - 1.0f32, fw, 1.0f32, border_col)
+    draw_rect_px(w, h, 18.0f32, 16.0f32, 14.0f32, 14.0f32, crimson)
+
+    // DPAPI badge
+    let badge_col = if dpapi_ok { emerald } else { amber }
+    draw_rect_px(w, h, fw - 156.0f32, 14.0f32, 138.0f32, 22.0f32, marrow.gfx.Color.rgb(0.08f32, 0.21f32, 0.15f32))
+    draw_border_px(w, h, fw - 156.0f32, 14.0f32, 138.0f32, 22.0f32, 1.0f32, badge_col)
+
+    draw_rect_px(w, h, ftr_r.x, ftr_r.y, ftr_r.w, ftr_r.h, header_bg)
+    draw_rect_px(w, h, 0.0f32, ftr_r.y, fw, 1.0f32, border_col)
+
+    // Sidebar background
+    draw_rect_px(w, h, side_r.x, side_r.y, side_r.w, side_r.h, side_bg)
+    draw_rect_px(w, h, side_r.x + side_r.w - 1.0f32, side_r.y, 1.0f32, side_r.h, border_col)
+
+    // Active Quick Access highlight
+    draw_rect_px(w, h, side_r.x + 10.0f32, side_r.y + 38.0f32, side_r.w - 22.0f32, 26.0f32, row_sel)
+    draw_rect_px(w, h, side_r.x + 10.0f32, side_r.y + 38.0f32, 3.0f32, 26.0f32, crimson)
+
+    // Main pane card
+    draw_rect_px(w, h, main_r.x + 12.0f32, main_r.y + 12.0f32, main_r.w - 24.0f32, main_r.h - 24.0f32, card_bg)
+    draw_border_px(w, h, main_r.x + 12.0f32, main_r.y + 12.0f32, main_r.w - 24.0f32, main_r.h - 24.0f32, 1.0f32, border_col)
+    draw_rect_px(w, h, main_r.x + 12.0f32, main_r.y + 42.0f32, main_r.w - 24.0f32, 1.0f32, border_col)
+
+    // Entry rows (up to 13 visible)
+    let row_y = main_r.y + 46.0f32
+    let max_rows = 13u64
+    let r = 0u64
+    let count = entries.len()
+    while r < count && r < max_rows {
+        let ry = row_y + r.to_f32() * 29.0f32
+        if r == selected_idx {
+            draw_rect_px(w, h, main_r.x + 14.0f32, ry, main_r.w - 28.0f32, 26.0f32, row_sel)
+            draw_rect_px(w, h, main_r.x + 14.0f32, ry, 3.0f32, 26.0f32, crimson)
+        } else if (r % 2u64) == 1u64 {
+            draw_rect_px(w, h, main_r.x + 14.0f32, ry, main_r.w - 28.0f32, 26.0f32, row_alt)
+        }
+        r = r + 1u64
+    }
+
+    marrow.gfx.end_quads()
+
+    // Text pass
+    marrow.gfx.draw_text(w, h, 40.0f32, 16.0f32, 2.0f32, fg, "MARROW FILES")
+    marrow.gfx.draw_text(w, h, 240.0f32, 20.0f32, 1.2f32, muted, "PATH: ${current_path} | ${count} ITEMS")
+    marrow.gfx.draw_text(w, h, fw - 144.0f32, 20.0f32, 1.2f32, badge_col, if dpapi_ok { "DPAPI LOCKED" } else { "LOCAL MODE" })
+
+    // Sidebar labels
+    marrow.gfx.draw_text(w, h, side_r.x + 16.0f32, side_r.y + 16.0f32, 1.2f32, crimson, "QUICK ACCESS")
+    marrow.gfx.draw_text(w, h, side_r.x + 22.0f32, side_r.y + 46.0f32, 1.2f32, fg, "WORKSPACE")
+    marrow.gfx.draw_text(w, h, side_r.x + 22.0f32, side_r.y + 76.0f32, 1.2f32, muted, "SHOWCASE")
+    marrow.gfx.draw_text(w, h, side_r.x + 22.0f32, side_r.y + 106.0f32, 1.2f32, muted, "PACKAGES")
+    marrow.gfx.draw_text(w, h, side_r.x + 22.0f32, side_r.y + 136.0f32, 1.2f32, muted, "SYS / WIN32")
+    marrow.gfx.draw_text(w, h, side_r.x + 22.0f32, side_r.y + 166.0f32, 1.2f32, muted, "DOCS")
+
+    marrow.gfx.draw_text(w, h, side_r.x + 16.0f32, side_r.y + 214.0f32, 1.2f32, cyan, "REMOTE (FTP/SFTP)")
+    let bi = 0u64
+    while bi < bookmarks.len() && bi < 4u64 {
+        let by = side_r.y + 244.0f32 + bi.to_f32() * 44.0f32
+        let bm_proto = proto_label(bookmarks[bi].proto)
+        marrow.gfx.draw_text(w, h, side_r.x + 18.0f32, by, 1.15f32, emerald, "${bm_proto} : ${bookmarks[bi].port}")
+        marrow.gfx.draw_text(w, h, side_r.x + 18.0f32, by + 16.0f32, 1.05f32, muted, bookmarks[bi].host.clone())
+        bi = bi + 1u64
+    }
+
+    // Main pane column headers
+    marrow.gfx.draw_text(w, h, main_r.x + 26.0f32, main_r.y + 22.0f32, 1.2f32, muted, "TYPE")
+    marrow.gfx.draw_text(w, h, main_r.x + 98.0f32, main_r.y + 22.0f32, 1.2f32, muted, "NAME")
+    marrow.gfx.draw_text(w, h, main_r.x + main_r.w - 110.0f32, main_r.y + 22.0f32, 1.2f32, muted, "SIZE")
+
+    // Entry rows text
+    let ti = 0u64
+    while ti < count && ti < max_rows {
+        let ty = row_y + ti.to_f32() * 29.0f32 + 8.0f32
+        let item = FileEntry { name: entries[ti].name.clone(), is_dir: entries[ti].is_dir, size_bytes: entries[ti].size_bytes }
+        let tag = if item.is_dir { "[DIR]" } else { "[FILE]" }
+        let tcol = if item.is_dir { amber } else { cyan }
+        let sz_txt = if item.is_dir { "-" } else { format_size(item.size_bytes) }
+        marrow.gfx.draw_text(w, h, main_r.x + 26.0f32, ty, 1.15f32, tcol, tag)
+        marrow.gfx.draw_text(w, h, main_r.x + 98.0f32, ty, 1.2f32, fg, item.name)
+        marrow.gfx.draw_text(w, h, main_r.x + main_r.w - 110.0f32, ty, 1.15f32, muted, sz_txt)
+        ti = ti + 1u64
+    }
+
+    marrow.gfx.draw_text(w, h, 18.0f32, ftr_r.y + 11.0f32, 1.2f32, muted, "MARROW FILES v0.2.3 | ZERO STD.UNSAFE | FTP/SFTP + DPAPI | [F2] SHOT [ESC] QUIT")
+}

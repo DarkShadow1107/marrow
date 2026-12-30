@@ -1,0 +1,117 @@
+namespace showcase.api_desk
+
+pub const MAX_LAT_SAMPLES: u64 = 40u64
+
+@derive(Copy, Eq)
+pub enum HttpMethod {
+    Get
+    Post
+    Put
+    Delete
+}
+
+pub fn method_name(m: HttpMethod) -> str {
+    match m {
+        .Get => "GET"
+        .Post => "POST"
+        .Put => "PUT"
+        .Delete => "DEL"
+    }
+}
+
+pub struct ApiRequest {
+    name: str
+    method: HttpMethod
+    url: str
+}
+
+@derive(Copy)
+pub struct ApiResponse {
+    status: u32
+    latency_ms: u32
+    body_bytes: u32
+}
+
+pub struct LatencyHistory {
+    samples: Vec<u32>
+}
+
+pub fn LatencyHistory.new() -> LatencyHistory {
+    LatencyHistory { samples: Vec.new<u32>() }
+}
+
+pub fn LatencyHistory.len(h: LatencyHistory) -> u64 {
+    h.samples.len()
+}
+
+pub fn LatencyHistory.push(mut h: LatencyHistory, ms: u32) {
+    if h.samples.len() >= MAX_LAT_SAMPLES {
+        let next = Vec.new<u32>()
+        let i = 1u64
+        while i < h.samples.len() {
+            next.push(h.samples[i])
+            i = i + 1u64
+        }
+        h.samples = next
+    }
+    h.samples.push(ms)
+}
+
+pub fn LatencyHistory.avg_ms(h: LatencyHistory) -> u32 {
+    if h.samples.len() == 0u64 { return 0u32 }
+    let sum = 0u64
+    for v in h.samples {
+        sum = sum + v.to_u64()
+    }
+    (sum / h.samples.len()).to_u32()
+}
+
+pub fn LatencyHistory.peak_ms(h: LatencyHistory) -> u32 {
+    let best = 0u32
+    for v in h.samples {
+        if v > best { best = v }
+    }
+    best
+}
+
+pub fn LatencyHistory.p95_ms(h: LatencyHistory) -> u32 {
+    let n = h.samples.len()
+    if n == 0u64 { return 0u32 }
+    let sorted = h.samples.clone()
+    let i = 0u64
+    while i < n {
+        let j = i + 1u64
+        while j < n {
+            if sorted[j] < sorted[i] {
+                let a = sorted[i]
+                let b = sorted[j]
+                let _1 = try { std.Vec.replace(mut sorted, i, b)? } catch { _ => 0u32 }
+                let _2 = try { std.Vec.replace(mut sorted, j, a)? } catch { _ => 0u32 }
+            }
+            j = j + 1u64
+        }
+        i = i + 1u64
+    }
+    let idx = ((n * 95u64) / 100u64)
+    let clamped = if idx >= n { n - 1u64 } else { idx }
+    sorted[clamped]
+}
+
+pub fn default_collection() -> Vec<ApiRequest> {
+    let out: Vec<ApiRequest> = Vec.new()
+    out.push(ApiRequest { name: "/marrow/", method: HttpMethod.Get, url: "https://darkshadow1107.github.io/marrow/" })
+    out.push(ApiRequest { name: "/sitemap.xml", method: HttpMethod.Get, url: "https://darkshadow1107.github.io/marrow/sitemap.xml" })
+    out.push(ApiRequest { name: "/api/orders", method: HttpMethod.Post, url: "https://api.example.dev/v1/orders" })
+    out.push(ApiRequest { name: "/cache/purge", method: HttpMethod.Delete, url: "https://api.example.dev/v1/cache" })
+    out
+}
+
+pub fn seed_latency_history(mut h: LatencyHistory) {
+    let i = 0u64
+    while i < MAX_LAT_SAMPLES {
+        let t = i.to_f32() * 0.42f32
+        let ms = 16.0f32 + std.f32.sin(t) * 7.0f32 + std.f32.cos(t * 2.1f32) * 5.0f32
+        h.push(std.num.clamp<f32>(ms, 8.0f32, 60.0f32).to_u32())
+        i = i + 1u64
+    }
+}

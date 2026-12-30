@@ -1,0 +1,13 @@
+{
+  "app_name": "MarrowFiles",
+  "display_name": "Marrow Files",
+  "publisher": "CN=DarkShadow1107",
+  "publisher_display_name": "AlexandruGabriel",
+  "version": "0.2.3.0",
+  "executable": "MarrowFiles.exe",
+  "description": "Ultra-fast native Windows 11 file manager with FTP/SFTP bookmarks and DPAPI credential protection, built in Blood with Marrow.",
+  "homepage": "https://DarkShadow1107.github.io/marrow/showcase.html",
+  "license": "MIT",
+  "installer_url": "https://github.com/DarkShadow1107/marrow/releases/download/v0.2.3/marrow-v0.2.3-windows-x86_64.zip",
+  "installer_sha256": ""
+}

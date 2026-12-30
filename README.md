@@ -1,6 +1,6 @@
 # <img src="site/static/assets/marrow-icon.svg" alt="Marrow icon" width="32" height="32" align="absmiddle"> Marrow
 
-[![Release v0.2.2](https://img.shields.io/badge/release-v0.2.2-blue.svg)](https://github.com/DarkShadow1107/marrow/releases/tag/v0.2.2)
+[![Release v0.2.3](https://img.shields.io/badge/release-v0.2.3-blue.svg)](https://github.com/DarkShadow1107/marrow/releases/tag/v0.2.3)
 [![Blood v0.0.28](https://img.shields.io/badge/Blood-v0.0.28-a61e2a.svg)](https://github.com/anomalyco/blood)
 [![CI](https://github.com/DarkShadow1107/marrow/actions/workflows/ci.yml/badge.svg)](https://github.com/DarkShadow1107/marrow/actions/workflows/ci.yml)
 [![Docs](https://img.shields.io/badge/docs-GitHub%20Pages-blue.svg)](https://DarkShadow1107.github.io/marrow/)
@@ -26,7 +26,7 @@ Marrow is an open-source toolkit for building games, GUI apps and Windows deskto
 
 > **Community project** — not affiliated with or endorsed by the Blood team (`anomalyco/blood`).
 >
-> **Status:** **v0.2.2** (pre-alpha) — **0 third-party C/C++ libraries**, direct Win32+WGL+WinMM shims, **GL 3.3+ loader + greedy meshing/AO**, **zero-SDK dynamic Vulkan probe (`sys/vulkan`)**, **22 lean Blood workspace members**, playable 3D voxel world + Marrow Pulse Windows monitor, starter templates, and Blood-generated GitHub Pages site. See [PLAN.md](PLAN.md) and [CHANGELOG.md](CHANGELOG.md).
+> **Status:** **v0.2.3** (pre-alpha) — **0 third-party C/C++ libraries**, direct Win32+WGL+WinMM+DPAPI shims, **GL 3.3+ loader + greedy meshing/AO**, **zero-SDK dynamic Vulkan loader (`sys/vulkan`)**, **24 lean Blood workspace members**, 4 native Windows 11 showcases (`Voxel-Sim Architect Lite`, `Marrow Pulse`, `Marrow Files`, `Marrow Desk`), starter templates, and Blood-generated GitHub Pages site. See [PLAN.md](PLAN.md) and [CHANGELOG.md](CHANGELOG.md).
 
 ## Install with `blood pkg`
 
@@ -34,13 +34,13 @@ Blood uses Git-based package dependencies (`package.blood` + `package.lock`) rat
 
 ```bash
 # Individual packages
-blood pkg add github:DarkShadow1107/marrow@v0.2.2 --path packages/platform --allow-ffi
-blood pkg add github:DarkShadow1107/marrow@v0.2.2 --path packages/gfx --allow-ffi
-blood pkg add github:DarkShadow1107/marrow@v0.2.2 --path packages/audio --allow-ffi
-blood pkg add github:DarkShadow1107/marrow@v0.2.2 --path packages/windows --allow-ffi
-blood pkg add github:DarkShadow1107/marrow@v0.2.2 --path packages/engine
-blood pkg add github:DarkShadow1107/marrow@v0.2.2 --path packages/ui-kit
-blood pkg add github:DarkShadow1107/marrow@v0.2.2 --path packages/interop
+blood pkg add github:DarkShadow1107/marrow@v0.2.3 --path packages/platform --allow-ffi
+blood pkg add github:DarkShadow1107/marrow@v0.2.3 --path packages/gfx --allow-ffi
+blood pkg add github:DarkShadow1107/marrow@v0.2.3 --path packages/audio --allow-ffi
+blood pkg add github:DarkShadow1107/marrow@v0.2.3 --path packages/windows --allow-ffi
+blood pkg add github:DarkShadow1107/marrow@v0.2.3 --path packages/engine
+blood pkg add github:DarkShadow1107/marrow@v0.2.3 --path packages/ui-kit
+blood pkg add github:DarkShadow1107/marrow@v0.2.3 --path packages/interop
 
 # Lock dependencies
 blood pkg lock
@@ -127,9 +127,13 @@ The flagship demo app proving Marrow works is [`showcase/voxel-architect-lite`](
 
 | App | Package | Description | Status |
 |---|---|---|---|
-| **Marrow Pulse** | [`showcase/pulse-monitor`](showcase/pulse-monitor/README.md) | Ultra-lean Windows 11 Mica CPU/RAM/Process monitor with live Win32 telemetry & dual 60-sample sparklines (< 15 MB RAM vs. Electron) | **v0.1 implemented** |
-| **Marrow Vault** | `showcase/env-vault` | Native Windows 11 Mica `.env` & local developer secrets manager (workspace switcher, masked values, diff/export, Windows DPAPI / Credential Manager, MSIX + winget) | Planned (Phase 11) |
-| **Marrow Desk** | `showcase/api-desk` | Native Windows 11 Mica HTTP/API & WebSocket client (lean native alternative to Postman/Insomnia: collections, latency timings, JSON inspector, < 25 MB RAM vs. 600 MB+ Electron) | Planned (Phase 11) |
+| **Marrow Pulse** | [`showcase/pulse-monitor`](showcase/pulse-monitor/README.md) | Ultra-lean Windows 11 Mica CPU/RAM/Process monitor with live Win32 telemetry & dual 60-sample sparklines | **v0.2.3 implemented** |
+| **Marrow Files** | [`showcase/marrow-files`](showcase/marrow-files/README.md) | Ultra-fast native Windows 11 Mica file manager with fuzzy search, `ftp://`/`sftp://` bookmarks & DPAPI credential protection (standalone `Marrow-Files` extraction target) | **v0.2.3 implemented** |
+| **Marrow Desk** | [`showcase/api-desk`](showcase/api-desk/README.md) | Native Windows 11 Mica HTTP/API client & latency inspector (collections, 40-sample sparkline, avg/p95 ms, JSON preview) | **v0.2.3 implemented** |
+
+| Marrow Files (FTP/SFTP + DPAPI) | Marrow Desk (API & Latency) |
+| :---: | :---: |
+| ![Marrow Files](site/static/assets/media/shot-files.png) | ![Marrow Desk](site/static/assets/media/shot-desk.png) |
 
 ### Full-Stack Web Migration (Next.js + NestJS → Blood)
 

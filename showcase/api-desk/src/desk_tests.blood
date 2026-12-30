@@ -1,0 +1,27 @@
+namespace showcase.api_desk
+
+test "latency history computes average peak and p95" {
+    let h = LatencyHistory.new()
+    assert h.len() == 0u64
+    assert h.avg_ms() == 0u32
+    assert h.p95_ms() == 0u32
+
+    h.push(10u32)
+    h.push(20u32)
+    h.push(30u32)
+    h.push(40u32)
+    h.push(100u32)
+    assert h.len() == 5u64
+    assert h.avg_ms() == 40u32
+    assert h.peak_ms() == 100u32
+    assert h.p95_ms() == 100u32
+}
+
+test "default collection and method labels" {
+    let c = default_collection()
+    assert c.len() == 4u64
+    assert method_name(HttpMethod.Get) == "GET"
+    assert method_name(HttpMethod.Post) == "POST"
+    assert method_name(HttpMethod.Put) == "PUT"
+    assert method_name(HttpMethod.Delete) == "DEL"
+}

@@ -35,3 +35,12 @@ test "windows system metrics satisfy physical bounds" {
         assert m.ram_pct <= 100u32
     }
 }
+
+test "windows dpapi and desktop capability probes" {
+    provide { sys.win32.Win32 } {
+        assert dpapi_protect_verify("marrow-files-sftp-token")
+        assert dpapi_blob_size("marrow-files-sftp-token") > 23u32
+        assert file_dialog_available()
+        assert send_tray_notification("Marrow", "Phase 11 ready")
+    }
+}

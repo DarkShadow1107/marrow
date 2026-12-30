@@ -82,7 +82,9 @@ jobs:
           blood build tools.packager.main -o build/marrow-pack
           ./build/marrow-pack showcase/voxel-architect-lite/marrow-pack.json --out build/pack-voxel
           ./build/marrow-pack showcase/pulse-monitor/marrow-pack.json --out build/pack-pulse
-          for d in build/pack-voxel build/pack-pulse; do
+          ./build/marrow-pack showcase/marrow-files/marrow-pack.json --out build/pack-files
+          ./build/marrow-pack showcase/api-desk/marrow-pack.json --out build/pack-desk
+          for d in build/pack-voxel build/pack-pulse build/pack-files build/pack-desk; do
             test -s "$d/app.manifest" || { echo "::error::Missing $d/app.manifest"; exit 1; }
             test -s "$d/AppxManifest.xml" || { echo "::error::Missing $d/AppxManifest.xml"; exit 1; }
             test -s "$d/winget.yaml" || { echo "::error::Missing $d/winget.yaml"; exit 1; }

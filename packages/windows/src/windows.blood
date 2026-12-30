@@ -118,3 +118,31 @@ pub fn style_active_window(dark: bool, backdrop: Backdrop) -> bool needs { sys.w
     let flag = if dark { 1i32 } else { 0i32 }
     sys.win32.Win32.apply_mica_active(flag, backdrop_code(backdrop)) != 0i32
 }
+
+pub fn dpapi_protect_verify(secret: str) -> bool needs { sys.win32.Win32 } {
+    sys.win32.dpapi_roundtrip_ok(secret)
+}
+
+pub fn dpapi_blob_size(secret: str) -> u32 needs { sys.win32.Win32 } {
+    sys.win32.dpapi_protected_size(secret)
+}
+
+pub fn copy_to_clipboard(text: str) -> bool needs { sys.win32.Win32 } {
+    sys.win32.clipboard_set_text(text)
+}
+
+pub fn clipboard_has_text() -> bool needs { sys.win32.Win32 } {
+    sys.win32.Win32.clipboard_has_text() != 0i32
+}
+
+pub fn send_tray_notification(title: str, body: str) -> bool needs { sys.win32.Win32 } {
+    sys.win32.tray_notify(title, body)
+}
+
+pub fn file_dialog_available() -> bool needs { sys.win32.Win32 } {
+    sys.win32.Win32.file_dialog_available() != 0i32
+}
+
+pub fn probe_hotkey(id: i32, mods: u32, vk: u32) -> bool needs { sys.win32.Win32 } {
+    sys.win32.Win32.hotkey_probe(id, mods, vk) != 0i32
+}
